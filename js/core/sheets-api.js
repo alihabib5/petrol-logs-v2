@@ -124,6 +124,17 @@ const Gs={
     if(i<0)return;
     await this.call(`${SHEETS}/${this.id}:batchUpdate`,{requests:[{deleteDimension:{range:{sheetId:sid,dimension:"ROWS",startIndex:i,endIndex:i+1}}}]});
   },
+  /* many rows in one go (restore): a few hundred per request */
+  async addLogs({plate,logs}){
+    await this.ensure();
+    for(let i=0;i<logs.length;i+=200)await this.call(`${SHEETS}/${this.id}/values/${enc(A1(plate)+"!A3")}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,{values:logs.slice(i,i+200).map(logRow)});
+    await this.evHead(plate,logs.find(x=>x.src)||{});await this.rcHead(plate,logs.find(x=>x.receipt)||{},"L2");
+  },
+  async addServices({logs}){
+    await this.svcTab();
+    for(let i=0;i<logs.length;i+=200)await this.call(`${SHEETS}/${this.id}/values/${enc(A1(SVC_TAB)+"!A3")}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,{values:logs.slice(i,i+200).map(svcRow)});
+    await this.rcHead(SVC_TAB,logs.find(x=>x.receipt)||{},"M2");
+  },
   async addLog({plate,log:l}){
     await this.ensure();
     await this.call(`${SHEETS}/${this.id}/values/${enc(A1(plate)+"!A3")}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,

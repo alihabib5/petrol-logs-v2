@@ -2,14 +2,14 @@
    - App files and fonts/libraries: served from cache, refreshed in the background.
    - Pages: network first, cache when offline.
    - Google sign-in, Sheets, Drive and Supabase calls are never touched. */
-const CACHE = "safri-v3";
+const CACHE = "safri-v6";
 const SHELL = [
   "/app", "/index.html", "/app.html", "/manifest.webmanifest",
-  "/css/tokens.css", "/css/base.css", "/css/components.css", "/css/dashboard.css", "/css/landing.css",
+  "/css/fonts.css", "/fonts/lexend-latin.woff2", "/css/tokens.css", "/css/base.css", "/css/components.css", "/css/dashboard.css", "/css/landing.css",
   "/img/safri-icon-192.png", "/img/safri-icon-512.png", "/img/favicon-64.png", "/img/apple-touch-icon.png",
   "/js/config.js", "/js/core/prefs.js", "/js/core/storage.js", "/js/core/auth.js", "/js/core/track.js", "/js/core/sheets-api.js", "/js/core/receipts.js",
   "/js/services/vehicle.service.js", "/js/services/fuel-log.service.js", "/js/services/service-log.service.js",
-  "/js/services/outbox.js", "/js/services/sync.service.js", "/js/services/analytics.service.js", "/js/services/report.service.js",
+  "/js/services/outbox.js", "/js/services/sync.service.js", "/js/services/analytics.service.js", "/js/services/report.service.js", "/js/services/backup.service.js", "/js/ui/backup.js",
   "/js/gateway.js", "/js/ui/state.js", "/js/ui/calendar.js", "/js/ui/components.js", "/js/ui/service-form.js",
   "/js/ui/views/home.js", "/js/ui/views/log.js", "/js/ui/views/service.js", "/js/ui/views/reports.js",
   "/js/ui/views/vehicles.js", "/js/ui/views/account.js", "/js/ui/views/login.js",
@@ -18,7 +18,7 @@ const SHELL = [
   "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
 ];
-const CDN = ["cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"];
+const CDN = ["cdnjs.cloudflare.com"];
 
 self.addEventListener("install", e => {
   /* One missing file must not block install, so add them one by one. */

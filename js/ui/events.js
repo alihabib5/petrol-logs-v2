@@ -5,7 +5,7 @@ document.addEventListener("click",async e=>{
   if(t.id==="sheet"&&e.target===t)return closeSheet();
   if(t.dataset.t){S.tab=t.dataset.t;S.svcForm=null;S.flash="";scrollTo(0,0);return render()}
   if(t.dataset.theme){Prefs.set("theme",t.dataset.theme);return render()}
-  if(t.dataset.del){try{await api("DELETE","/logs/"+t.dataset.del)}catch(e){alert(e.message)}return refresh()}
+  if(t.dataset.del){const rec=findLog(t.dataset.del);try{await api("DELETE","/logs/"+t.dataset.del);if(rec)undoToast([rec])}catch(e){alert(e.message)}return refresh()}
   if(t.dataset.rmcar){if(confirm("Remove this vehicle and all its entries?")){try{await api("DELETE","/vehicles/"+encodeURIComponent(t.dataset.rmcar))}catch(e){alert(e.message)}refresh()}return}
   if(t.dataset.cal)return Cal.open(t);
   if(t.dataset.evset)return evForm(S.vehicles.find(v=>v.id===t.dataset.evset));
@@ -17,14 +17,18 @@ document.addEventListener("click",async e=>{
     const ids=[...S.sel];if(!ids.length||S.deleting)return;
     if(!confirm("Delete "+ids.length+" "+(ids.length>1?UL(curV()).fills:UL(curV()).fill)+"? This cannot be undone."))return;
     S.deleting=true;drawLog();
-    for(const id of ids){try{await api("DELETE","/logs/"+id);S.sel.delete(id)}catch(err){alert(err.message);break}}
-    S.deleting=false;refresh();return}
+    const gone=[];
+    for(const id of ids){const rec=findLog(id);try{await api("DELETE","/logs/"+id);S.sel.delete(id);if(rec)gone.push(rec)}catch(err){alert(err.message);break}}
+    S.deleting=false;if(gone.length)undoToast(gone);refresh();return}
   if(t.dataset.edit)return logForm(S.data.rows.find(x=>x.id===t.dataset.edit));
   if(t.dataset.sedit){S.svcForm=t.dataset.sedit;S.flash="";S.tab="svc";scrollTo(0,0);return render()}
   if(t.dataset.sdel){const x=S.svc.find(s=>s.id===t.dataset.sdel);if(!x||!confirm("Delete the service on "+fmtDate(x.date)+"? This cannot be undone."))return;
     try{await api("DELETE","/services/"+x.id);S.flash="Service on "+fmtDate(x.date)+" deleted"}catch(e){alert(e.message)}return refresh()}
   const a=t.dataset.act;if(!a)return;
   if(a==="close")closeSheet();
+  if(a==="backup")downloadBackup();
+  if(a==="restorepick")$("#rs_f").click();
+  if(a==="dorestore")guard(()=>runRestore(t));
   if(a==="addlog")logForm();
   if(a==="addcar")carForm();
   if(a==="saveev")guard(async()=>{await api("PUT","/vehicles/"+encodeURIComponent(t.dataset.id),{cap:$("#e_c").value,rate:$("#e_r").value});closeSheet();refresh()});
@@ -57,7 +61,7 @@ document.addEventListener("click",async e=>{
   if(a==="signout"){Auth.signOut();S.sync="";S.vid=null;refresh()}
   if(a==="pull")doSync();
   if(a==="reconnect")doReconnect();
-  if(["xlsx","pdf","csv"].includes(a))exportReport(a);
+  if(["xlsx","pdf","csv"].includes(a))exportReport(a).catch(err=>alert(err.message));
 });
 document.addEventListener("input",e=>{
   const i=e.target.id;
@@ -65,6 +69,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{
   const i=e.target.id;
+  if(i==="rs_f")return startRestore(e.target);
   if(e.target.dataset&&e.target.dataset.row){const on=e.target.checked;on?S.sel.add(e.target.dataset.row):S.sel.delete(e.target.dataset.row);e.target.closest(".dt-r").classList.toggle("on",on);drawSel();return}
   if(i==="dt_all"){const on=e.target.checked;logFiltered().forEach(x=>on?S.sel.add(x.id):S.sel.delete(x.id));document.querySelectorAll("#dtBody .dt-ck").forEach(c=>{c.checked=on;c.closest(".dt-r").classList.toggle("on",on)});drawSel();return}
   if(i==="cur"){Prefs.set("cur",e.target.value);render()}

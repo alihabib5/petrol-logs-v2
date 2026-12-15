@@ -10,6 +10,8 @@ function viewAccount(){
   <div class="btns">${g&&Gs.id?`<a class="lnk" href="https://docs.google.com/spreadsheets/d/${Gs.id}" target="_blank" rel="noopener">Open my Google Sheet</a>`:""}<button class="ghost" data-act="signout">${g?"Sign out":"Back to sign-in"}</button></div>
   ${g&&Gs.id?inlineSync():`<div class="err" style="color:var(--mute)">${esc(S.sync||"")}</div>`}</div>
   ${vehicles}
+  <h2>Backup</h2><div class="card"><p class="s" style="margin:0 0 12px;color:var(--mute);font-size:14px">One file with all your vehicles, fill-ups and services. Keep it somewhere safe, or use it to move to another device. Restoring only adds, so nothing you have is replaced. Receipt photos stay in your Drive; the file keeps their links.</p>
+  <div class="btns"><button class="ghost" data-act="backup">Download backup</button><button class="ghost" data-act="restorepick">Restore from backup</button></div><input id="rs_f" type="file" accept=".json,application/json" hidden aria-label="Choose a Safri backup file"></div>
   <h2>About</h2><div class="card"><a class="row lnkrow" href="privacy.html"><span class="t">Privacy Policy</span><span class="s" aria-hidden="true">›</span></a><a class="row lnkrow" href="terms.html"><span class="t">Terms of Service</span><span class="s" aria-hidden="true">›</span></a></div>
   <h2>Appearance</h2><div class="card"><label style="margin-top:0">Theme</label>
   <div class="seg" role="group" aria-label="Theme">${[["system","System"],["light","Light"],["dark","Dark"]].map(([k,l])=>`<button data-theme="${k}" aria-pressed="${th===k}">${l}</button>`).join("")}</div>

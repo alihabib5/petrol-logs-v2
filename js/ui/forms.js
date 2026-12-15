@@ -12,8 +12,8 @@ function logForm(e){
   ${ev?`<div class="two"><div><label for="f_bs">Battery % at plug-in</label><input id="f_bs" type="number" inputmode="numeric" min="0" max="100" placeholder="e.g. 20" value="${e&&e.bs!=null?e.bs:""}"></div>
   <div><label for="f_be">Battery % at unplug</label><input id="f_be" type="number" inputmode="numeric" min="0" max="100" placeholder="e.g. 90" value="${e&&e.be!=null?e.be:""}"></div></div><div class="hint" id="f_bh"></div>`:""}
   <div id="f_pub">
-  <div class="two"><div><label>Price per ${L.per} (${Prefs.sym()})</label><input id="f_p" type="number" inputmode="decimal" step="0.01" min="0" value="${e&&e.src!=="home"?e.price:last?last.price:""}"></div><div><label>Total amount (${Prefs.sym()})</label><input id="f_a" type="number" inputmode="decimal" step="0.01" min="0"></div></div>
-  <label>${L.amount}${ev?" charged":""}</label><input id="f_l" type="number" inputmode="decimal" step="0.01" min="0" value="${e&&e.src!=="home"?e.liters:""}">
+  <div class="two"><div><label for="f_p">Price per ${L.per} (${Prefs.sym()})</label><input id="f_p" type="number" inputmode="decimal" step="0.01" min="0" value="${e&&e.src!=="home"?e.price:last?last.price:""}"></div><div><label for="f_a">Total amount (${Prefs.sym()})</label><input id="f_a" type="number" inputmode="decimal" step="0.01" min="0"></div></div>
+  <label for="f_l">${L.amount}${ev?" charged":""}</label><input id="f_l" type="number" inputmode="decimal" step="0.01" min="0" value="${e&&e.src!=="home"?e.liters:""}">
   <div class="hint" id="f_h" aria-live="polite" hidden></div>
   ${showSub?`<div class="sw"><label id="f_subl" for="f_sub">Government subsidy applied?</label><input id="f_sub" type="checkbox" role="switch" aria-labelledby="f_subl" ${e&&e.subsidy?"checked":""}></div>
   <div id="f_sw" ${e&&e.subsidy?"":"hidden"}><label for="f_s">Subsidy amount (${Prefs.sym()}, deducted from total)</label><input id="f_s" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" oninput="tot()" value="${e&&e.subsidy?e.subsidy:""}"></div>`:""}
@@ -61,7 +61,7 @@ function evForm(v){
   ["#e_u","#e_a"].forEach(x=>$(x).addEventListener("input",calc));
 }
 function carForm(){
-  sheet(`<h1 style="font-size:24px;margin:0 0 4px">New vehicle</h1><label>Plate number (required, used as the sheet tab name)</label><input id="c_p" placeholder="e.g. LEA-1234" autocapitalize="characters" autocomplete="off"><label>Vehicle name</label><input id="c_n" placeholder="e.g. Suzuki Alto">
+  sheet(`<h1 style="font-size:24px;margin:0 0 4px">New vehicle</h1><label for="c_p">Plate number (required, used as the sheet tab name)</label><input id="c_p" placeholder="e.g. LEA-1234" autocapitalize="characters" autocomplete="off"><label for="c_n">Vehicle name</label><input id="c_n" placeholder="e.g. Suzuki Alto">
   <label for="c_t">Type</label><select id="c_t">${VTYPES.map(([k,l])=>`<option value="${k}">${l}</option>`).join("")}</select>
   <div class="hint" style="margin-top:6px">Electric vehicles log charging in kWh and show km per kWh.</div><div class="err" id="ferr"></div>
   <div class="two" style="margin-top:8px"><button data-act="close">Cancel</button><button class="pri" data-act="savecar">Save</button></div>`);

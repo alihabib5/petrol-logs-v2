@@ -16,6 +16,7 @@ const Outbox={
   retryable(e){return navigator.onLine===false||(e&&e.name==="TypeError"&&/fetch|network|load failed/i.test(e.message))||/could not load|reconnect/i.test((e&&e.message)||"")},
   push(op,plate,id,log){
     const q=this.list(),i=q.findIndex(o=>o.id===id);
+    if(op==="addLog"&&i>=0&&q[i].op==="deleteLog"){q.splice(i,1);this.save();return}   /* deleted while offline, then undone: the sheet row was never removed */
     if(op==="deleteLog"){
       const was=i>=0?q[i].op:null;
       if(i>=0)q.splice(i,1);

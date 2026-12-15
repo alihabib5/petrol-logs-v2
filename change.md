@@ -2,6 +2,19 @@
 
 All notable changes to Safri (formerly Sawari and Petrol Log). Newest first.
 
+## [2.19.0] - 2026-12-16
+### Changed
+- **Easier to see in the sun.** The edges of text fields, date buttons, switches and checkboxes were a very pale grey (1.5:1 against white); they now meet the 3:1 rule for interface edges (3.4:1 in the light theme, 3.3:1 in the dark one). Text colours were checked pair by pair and already meet WCAG AA (4.5:1) in both themes.
+- **Bigger touch targets.** The date picker (arrows, month name, days, Today and Clear), the Home/Public charger chooser, the theme chooser, the sidebar buttons and the service form's replace-every boxes are now 44 px tall.
+- **Faster start.** The Excel and PDF libraries are no longer loaded when the app opens; they are fetched the first time a report is exported (and kept for offline use). If the download fails, the report button says so instead of doing nothing.
+- **Own font.** The Lexend font (wordmark and headings, 39 KB) is now served from Safri's own site, so opening the app or the landing page makes no request to Google Fonts. Faster on a slow connection, and one less outside party.
+- **Screen readers.** The price, total amount and litres fields in the fill-up form, and the plate and name fields in the new vehicle form, now have their label attached.
+
+## [2.18.0] - 2026-12-16
+### Added
+- **Backup and restore.** Account page → Backup: **Download backup** saves one file with every vehicle, fill-up, charge and service (receipt photos stay in your Drive; the file keeps their links). **Restore from backup** shows a preview first, then adds what is missing. Restoring only adds: an entry that is already here (same id, or the same date, odometer and amounts) is skipped, so a file can be loaded twice or onto a device that already has data. Every record goes through the normal checks, and anything refused is listed with the reason. In a Google account the rows are added to the sheet in batches. Works in offline mode too.
+- **Undo for deleted fill-ups.** Deleting one or several fill-ups or charges shows "Deleted. Undo" for ten seconds; Undo puts them back with the same ids, also when the delete was made offline and has not reached the sheet yet.
+
 ## [2.17.0] - 2026-12-16
 ### Added
 - **Receipt photos.** Attach a photo of a fuel, charging or workshop receipt to a fill-up or a service. It is shrunk on the phone (about 200 KB) and saved in a "Safri receipts" folder in your own Google Drive; the sheet keeps a link (column L on a vehicle tab, column M on the Service log tab). A paperclip icon on the entry opens it. Needs Google sign-in and a connection; offline, add the photo later by editing the entry. If the upload fails the entry is still saved, with a message. Older tabs get the "Receipt" header the first time a photo is added.

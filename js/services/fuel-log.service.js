@@ -36,6 +36,11 @@ const FuelLogService={
     await this.send("addLog",b.vehicleId,r.id,r);
     (DB.l[b.vehicleId]=DB.l[b.vehicleId]||[]).push(r);DB.save();return r;
   },
+  /* put back an entry that was just deleted (Undo), with the same id */
+  async restore(r){
+    await this.send("addLog",r.vehicleId,r.id,r);
+    const a=(DB.l[r.vehicleId]=DB.l[r.vehicleId]||[]);if(!a.some(x=>x.id===r.id))a.push(r);DB.save();
+  },
   async update(id,b){
     const r=this.build(b,id,id);
     await this.send("updateLog",b.vehicleId,id,r);
