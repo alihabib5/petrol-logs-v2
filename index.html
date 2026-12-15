@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#123a35">
 <link rel="icon" type="image/png" href="img/favicon-64.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta property="og:title" content="safri">
 <meta property="og:description" content="Your travel costs, in your own Google Drive.">
 <meta property="og:image" content="img/safri-icon-512.png">
@@ -85,7 +86,7 @@ try{if(localStorage.getItem("petrol-mode")&&!/[?&]home\b/.test(location.search))
     </div>
 
     <dl class="facts">
-      <div><dt>What Safri can open</dt><dd>Only the “Safri” sheet it creates for you. Not your other files, photos or email: Google’s “drive.file” permission keeps it to that one sheet.</dd></div>
+      <div><dt>What Safri can open</dt><dd>Only the files it creates for you: the “Safri” sheet and, if you attach receipt photos, a “Safri receipts” folder. Not your other files, photos or email: Google’s “drive.file” permission keeps it to those.</dd></div>
       <div><dt>What Safri keeps</dt><dd>Your Google name, email and picture, and when you signed in. Nothing about your vehicles, fuel or services. <a href="privacy.html">Read the Privacy Policy</a></dd></div>
       <div><dt>If you leave</dt><dd>Remove Safri’s access at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. The sheet stays in your Drive, yours to keep, open in Google Sheets, or delete.</dd></div>
       <div><dt>No Google account?</dt><dd>Use Safri without signing in. Your records then stay in that browser only.</dd></div>
@@ -109,9 +110,15 @@ try{if(localStorage.getItem("petrol-mode")&&!/[?&]home\b/.test(location.search))
   </div>
 </section>
 
-<section class="later">
+<section class="story" id="why">
   <div class="wrap">
-    <p><b>Planned for 2028:</b> bus, Metro and ride-hailing fares in the same sheet, so every way you travel is in one place.</p>
+    <h2>Why Safri exists</h2>
+    <div class="story-body">
+      <p>Safri is for people who own a car, a motorbike or an electric vehicle in Pakistan and want to know what it really costs to run. Most of us guess: petrol receipts in the glovebox, service dates in our heads, and no idea what a kilometre costs.</p>
+      <p>So we made one place that does the sums, quickly enough to use at the pump: kilometres per litre, cost per kilometre, and what is due next. And we made the records yours. They live in your own Google Drive, not on our servers, so you can open them, keep them or take them elsewhere any time.</p>
+      <p>The name means “for travel”, as in <i>safri akhrajaat</i>, travel expenses.</p>
+      <p class="sign">The Safri team</p>
+    </div>
   </div>
 </section>
 
@@ -127,7 +134,7 @@ try{if(localStorage.getItem("petrol-mode")&&!/[?&]home\b/.test(location.search))
 
 <footer class="foot">
   <span class="brand-sm"><img src="img/safri-icon-192.png" alt="" width="22" height="22">safri</span>
-  <nav aria-label="Legal"><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a></nav>
+  <nav aria-label="Legal"><a href="changelog.html">What’s new</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a></nav>
   <span>© 2026 Safri</span>
 </footer>
 </body>

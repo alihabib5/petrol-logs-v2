@@ -124,9 +124,11 @@ h1,h2{font-family:var(--head);font-weight:600;letter-spacing:-.025em;text-wrap:b
 .a{font:600 clamp(22px,2.6vw,32px)/1 var(--head);letter-spacing:-.02em;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}
 .note{margin:28px 0 0;max-width:68ch;color:var(--mute);font-size:15.5px}
 
-.later{padding:40px 0}
-.later p{margin:0;max-width:68ch;color:var(--mute)}
-.later b{color:var(--ink)}
+.story{padding:clamp(56px,8vw,104px) 0}
+.story h2{font-size:clamp(26px,3vw,38px);line-height:1.15;max-width:20ch}
+.story-body{max-width:62ch;margin-top:20px}
+.story-body p{margin:0 0 16px;color:var(--mute);font-size:17px;line-height:1.55}
+.story-body .sign{color:var(--ink);font-weight:600;margin-top:24px}
 
 .close{padding:clamp(64px,9vw,112px) 0;background:linear-gradient(180deg,var(--field),var(--field-deep));color:var(--on-field);text-align:center}
 .close .wrap{display:flex;flex-direction:column;align-items:center}

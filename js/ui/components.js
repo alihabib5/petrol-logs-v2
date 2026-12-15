@@ -23,3 +23,12 @@ function reconnectBanner(){
   const b=S.reconnecting;
   return `<div class="recon" role="status"><div><b>Showing your saved data</b><small>${esc(!b&&/^Could not/.test(S.sync)?S.sync:"Reconnect Google to sync with your Drive.")}</small></div><button class="pri" data-act="reconnect" ${b?'disabled aria-busy="true"':""}>${b?'<span class="spin" aria-hidden="true"></span>Connecting':"Reconnect"}</button></div>`;
 }
+
+/* Shown while fill-ups made offline are waiting to upload (or Google refused one) */
+function pendingBanner(){
+  if(Auth.mode!=="google")return"";
+  const n=Outbox.list().length;if(!n)return"";
+  const bad=Outbox.failed(),w=n===1?"1 entry":n+" entries";
+  const msg=bad.length?`${bad.length} could not be uploaded: ${esc(bad[0].err)}`:"Saved on this device. They upload when you are back online.";
+  return `<div class="pend" role="status"><div><b>${w} waiting to sync</b><small>${msg}</small></div><button class="ghost" data-act="pull" ${S.syncing?"disabled":""}>Sync now</button></div>`;
+}

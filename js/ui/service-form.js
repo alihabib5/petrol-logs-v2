@@ -34,6 +34,7 @@ function svcFormHTML(e){
   <div class="sw"><label id="s_rl" for="s_r">Remind me of the next service</label><input id="s_r" type="checkbox" role="switch" aria-labelledby="s_rl" ${rem?"checked":""}></div>
   <div id="s_rw" ${rem?"":"hidden"}><div class="two"><div><label for="s_n_b">Next service date</label>${dateField("s_n",e&&e.nextDate?e.nextDate:plusMonths(3))}</div>
   <div><label for="s_k">Or at (km) <span style="font-weight:500">(optional)</span></label><input id="s_k" type="number" inputmode="numeric" min="0" placeholder="${odo?"e.g. "+(odo+3000):"Optional"}" value="${e&&e.nextKm!=null?e.nextKm:""}"></div></div></div>
+  ${receiptField(e,"s_rc")}
   <div class="err" id="ferr" role="alert"></div>`;
 }
 

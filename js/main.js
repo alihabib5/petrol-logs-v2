@@ -1,11 +1,18 @@
 /* Bootstrap: resume the previous session. A remembered Google user goes straight to their saved data; syncing happens afterwards. */
 {const t=new URLSearchParams(location.search).get("tab");if(TABS.some(x=>x[0]===t))S.tab=t}  /* ?tab=svc opens a tab directly (old portal.html links) */
+/* ?add=1 (the installed app's "Add fill-up" shortcut) opens the new fill-up form as soon as the saved data is on screen */
+let quickAdd=new URLSearchParams(location.search).get("add")==="1";
+function openQuickAdd(){
+  if(!quickAdd||!Auth.mode||!S.vid)return;
+  quickAdd=false;S.tab="home";try{history.replaceState(null,"",location.pathname)}catch(e){}
+  logForm();
+}
 (async()=>{
   const m=localStorage.getItem("petrol-mode");
-  if(m==="local"){Auth.mode="local";DB.load();await refresh()}
+  if(m==="local"){Auth.mode="local";DB.load();await refresh();openQuickAdd()}
   else if(m==="google"&&Auth.configured()){
     if(Auth.restore()){
-      DB.load();await refresh();                                   /* show saved data immediately */
+      DB.load();await refresh();openQuickAdd();                     /* show saved data immediately */
       try{if(Auth.needsReconnect)await Auth.request(true);Track.ping();await SyncService.pull()}  /* quiet renewal; a failure just leaves the Reconnect banner. Track: daily sign-in record */
       catch(e){if(!Auth.token)Auth.needsReconnect=true}
     }else{                                                          /* sessions saved before this version: show sign-in, try the old silent path */
@@ -15,3 +22,7 @@
   }
   refresh();
 })();
+
+/* Offline queue: upload waiting fill-ups as soon as the connection is back, or the app is opened again */
+addEventListener("online",()=>Outbox.auto());
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)Outbox.auto()});

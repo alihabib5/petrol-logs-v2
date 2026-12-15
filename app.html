@@ -8,6 +8,10 @@
 <title>Safri</title>
 <link rel="icon" type="image/png" href="img/favicon-64.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Safri">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="css/tokens.css">
@@ -33,6 +37,8 @@
 <script src="js/core/auth.js"></script>
 <script src="js/core/track.js"></script>
 <script src="js/core/sheets-api.js"></script>
+<script src="js/services/outbox.js"></script>
+<script src="js/core/receipts.js"></script>
 <script src="js/services/vehicle.service.js"></script>
 <script src="js/services/fuel-log.service.js"></script>
 <script src="js/services/service-log.service.js"></script>
@@ -58,5 +64,6 @@
 <script src="js/reports/pdf.js"></script>
 <script src="js/reports/export.js"></script>
 <script src="js/main.js"></script>
+<script>if("serviceWorker" in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script>
 </body>
 </html>

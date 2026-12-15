@@ -39,7 +39,7 @@ const ServiceLogService={
     if(nk!==null&&!(nk>0))throw new Error("Next service km must be a positive number, or leave it empty");
     if(nk!==null&&o!==null&&nk<=o)throw new Error("Next service km must be higher than this odometer reading");
     const charge=ch||0;
-    return{id,vehicleId:b.vehicleId,date:b.date,odometer:o,work,charge,items,total:r2(charge+svcItemsTotal(items)),nextDate:nd,nextKm:nk};
+    return{id,vehicleId:b.vehicleId,date:b.date,odometer:o,work,charge,items,total:r2(charge+svcItemsTotal(items)),nextDate:nd,nextKm:nk,receipt:b.receipt||""};
   },
   /* The interval last set for a product on this vehicle (newest visit first), else the usual one, else none */
   interval(vid,name){

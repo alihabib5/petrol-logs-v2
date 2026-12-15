@@ -145,9 +145,13 @@ button.cal-cap:hover{background:var(--bg)}
 }
 
 /* Reconnect banner */
-.recon{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:0 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--warn-soft)}
-.recon b{display:block;font-size:15px}.recon small{display:block;color:var(--ink);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
-.recon button{flex:none}
+.recon,.pend{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:0 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--warn-soft)}
+.recon b,.pend b{display:block;font-size:15px}.recon small,.pend small{display:block;color:var(--ink);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.recon button,.pend button{flex:none}
+.rc-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:10px;color:var(--ink);text-decoration:none}
+.rc-link:hover{border-color:var(--ink)}
+input[type=file]{width:100%;padding:10px;border:1px dashed var(--line-2);border-radius:10px;background:var(--card);font:inherit;color:var(--ink)}
+.pend-tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;color:var(--warn,#995500);border:1px dashed currentColor;white-space:nowrap;vertical-align:1px}
 /* Service section on Home: due lines stack; overdue is shown in the error colour */
 .svc-due{display:flex;flex-direction:column;gap:2px}.svc-due .bad{color:var(--err)}
 /* Service form: products bought outside the workshop, one row each (name, qty, unit price, amount, remove), then the totals */

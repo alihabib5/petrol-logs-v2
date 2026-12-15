@@ -21,6 +21,7 @@ function logForm(e){
   <div class="sw"><label for="f_f">${L.fullQ}</label><input id="f_f" type="checkbox" role="switch" ${!e||e.full?"checked":""}></div>
   </div>
   ${ev?`<div class="card ev-sum" id="f_home" aria-live="polite"></div>`:""}
+  ${receiptField(e,"f_rc")}
   <div class="err" id="ferr"></div>
   <div class="two" style="margin-top:8px"><button data-act="close">Cancel</button><button class="pri" data-act="savelog" ${e?`data-id="${esc(e.id)}"`:""} data-src="${src}">Save</button></div>`);
   const sub=$("#f_sub");if(sub)sub.addEventListener("change",e=>{const on=e.target.checked;$("#f_sw").hidden=!on;if(on)$("#f_s").focus();else $("#f_s").value="";tot()});

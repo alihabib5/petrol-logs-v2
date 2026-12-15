@@ -2,6 +2,20 @@
 
 All notable changes to Safri (formerly Sawari and Petrol Log). Newest first.
 
+## [2.17.0] - 2026-12-16
+### Added
+- **Receipt photos.** Attach a photo of a fuel, charging or workshop receipt to a fill-up or a service. It is shrunk on the phone (about 200 KB) and saved in a "Safri receipts" folder in your own Google Drive; the sheet keeps a link (column L on a vehicle tab, column M on the Service log tab). A paperclip icon on the entry opens it. Needs Google sign-in and a connection; offline, add the photo later by editing the entry. If the upload fails the entry is still saved, with a message. Older tabs get the "Receipt" header the first time a photo is added.
+- **"Add fill-up" shortcut.** Press and hold the installed app's icon to open the new fill-up form straight away (`/app?add=1`).
+- **What's new page** (`changelog.html`), built from this file, linked in the landing page footer.
+- **"Why Safri exists"** note on the landing page.
+### Changed
+- The landing page and Privacy Policy now say that Safri can open its own sheet and the "Safri receipts" folder, still only files it creates (`drive.file`).
+
+## [2.16.0] - 2026-12-15
+### Added
+- **Install Safri like an app (PWA).** A web manifest and a service worker let people add Safri to the home screen, open it full-screen, and open it with no signal (the app files, fonts and report libraries are kept on the device). Google sign-in, Sheets, Drive and Supabase calls are never cached.
+- **Offline fill-up queue.** Adding, editing or deleting a fill-up or charge with no signal, or while Google needs a reconnect, is saved on the device at once and marked "Not synced". A banner shows how many are waiting, with a Sync now button. They upload in order when the connection returns or the app is opened. A sync uploads the waiting changes first, then reads the sheet, then puts anything still waiting back on top, so an offline entry is never wiped. An entry Google refuses stays in the queue with its message. A reply lost in transit cannot add a row twice. Vehicles, charging settings and services still need a connection.
+
 ## [2.15.0] - 2026-11-23
 ### Changed
 - **PDF report in the app's colours.** The monthly PDF used an orange palette from before the 2.10 redesign; it now uses Safri's bottle green: the header label, vehicle chip and hero "Net spend" card in #173E2F, efficiency bars and the price line in a mid green, pale-green insight cards, and the app's neutral greys for text and lines. Text contrast meets WCAG AA throughout.

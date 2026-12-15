@@ -19,20 +19,30 @@ const FuelLogService={
       if(sb<0||sb>l*p)throw new Error("Subsidy cannot be negative or exceed the total");
     }
     if(o!==null&&this.list(b.vehicleId).some(x=>x.id!==selfId&&x.odometer!=null&&x.odometer>=o&&x.date<=b.date))throw new Error("Odometer must be higher than earlier entries");
-    return{id,vehicleId:b.vehicleId,date:b.date,odometer:o,liters:l,price:p,subsidy:sb,full:src==="home"?(be>=100?1:0):(b.full?1:0),src,bs:src?bs:null,be:src?be:null};
+    return{id,vehicleId:b.vehicleId,date:b.date,odometer:o,liters:l,price:p,subsidy:sb,full:src==="home"?(be>=100?1:0):(b.full?1:0),src,bs:src?bs:null,be:src?be:null,receipt:b.receipt||""};
+  },
+  /* Send a change to the sheet. With no signal (or earlier changes still waiting) it goes to the Outbox instead, so it is never lost
+     and order is kept; any other error (for example Google refusing it) is shown to the user as before. */
+  async send(op,plate,id,log){
+    if(Auth.mode!=="google")return;
+    if(!Outbox.list().length&&navigator.onLine!==false){
+      try{return await remote(op,op==="deleteLog"?{plate,id}:{plate,log})}
+      catch(e){if(!Outbox.retryable(e))throw e}
+    }
+    Outbox.push(op,plate,id,log);
   },
   async add(b){
     const r=this.build(b,uid("l"));
-    await remote("addLog",{plate:b.vehicleId,log:r});
+    await this.send("addLog",b.vehicleId,r.id,r);
     (DB.l[b.vehicleId]=DB.l[b.vehicleId]||[]).push(r);DB.save();return r;
   },
   async update(id,b){
     const r=this.build(b,id,id);
-    await remote("updateLog",{plate:b.vehicleId,log:r});
+    await this.send("updateLog",b.vehicleId,id,r);
     DB.l[b.vehicleId]=DB.l[b.vehicleId].map(x=>x.id===id?r:x);DB.save();return r;
   },
   async remove(id){
     const vid=Object.keys(DB.l).find(k=>DB.l[k].some(x=>x.id===id));
-    await remote("deleteLog",{plate:vid,id});DB.l[vid]=DB.l[vid].filter(x=>x.id!==id);DB.save();
+    await this.send("deleteLog",vid,id);DB.l[vid]=DB.l[vid].filter(x=>x.id!==id);DB.save();
   }
 };

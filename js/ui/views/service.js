@@ -28,7 +28,7 @@ function viewService(){
   h+=list.map(x=>`<div class="pt-tr" role="row"><span role="cell" class="num"><b>${fmtDate(x.date)}</b></span><span role="cell" class="num">${x.odometer!=null?x.odometer.toLocaleString()+" km":"–"}</span>
     <span role="cell" class="pt-wk">${x.work?`<b>${esc(x.work)}</b>`:""}${x.items.length?`<span class="pt-chips">${x.items.map(i=>`<span class="chip num">${esc(i.name)} × ${i.qty} · ${money(i.qty*i.price)}</span>`).join("")}</span>`:""}</span>
     <span role="cell" class="num r" data-l="Service charge">${money(x.charge||0)}</span><span role="cell" class="num r" data-l="Products">${money(svcItemsTotal(x.items))}</span><span role="cell" class="num r pt-total" data-l="Total">${money(x.total||0)}</span>
-    <span role="cell" class="pt-act"><button class="ghost" data-sedit="${esc(x.id)}" aria-label="Edit service on ${fmtDate(x.date)}">${PEN}</button><button class="ghost" data-sdel="${esc(x.id)}" aria-label="Delete service on ${fmtDate(x.date)}">${CROSS}</button></span></div>`).join("");
+    <span role="cell" class="pt-act">${receiptLink(x.receipt)}<button class="ghost" data-sedit="${esc(x.id)}" aria-label="Edit service on ${fmtDate(x.date)}">${PEN}</button><button class="ghost" data-sdel="${esc(x.id)}" aria-label="Delete service on ${fmtDate(x.date)}">${CROSS}</button></span></div>`).join("");
   return h+`<div class="pt-tr pt-tf" role="row"><span role="cell">All visits</span><span></span><span></span><span role="cell" class="num r" data-l="Service charge">${money(list.reduce((s,x)=>s+(x.charge||0),0))}</span><span role="cell" class="num r" data-l="Products">${money(prod)}</span><span role="cell" class="num r pt-total" data-l="Total">${money(spent)}</span><span></span></div></div>`;
 }
 

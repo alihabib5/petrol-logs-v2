@@ -3,15 +3,18 @@
 const SHEET_NAME="Safri",OLD_SHEET_NAMES=["Sawari","Petrol Log"];
 const SHEETS="https://sheets.googleapis.com/v4/spreadsheets",DRIVE="https://www.googleapis.com/drive/v3/files";
 const HEAD=["ID","Date","Odometer (km)","Litres","Price per litre (Rs)","Subsidy (Rs)","Full tank","Net total (Rs)"];
+const RC_COL="Receipt";   /* a link to the receipt photo in the customer's Drive: column L on vehicle tabs, M on the Service log tab (2.17.0) */
+const rcUrl=id=>id?"https://drive.google.com/file/d/"+id+"/view":"",rcId=v=>{const m=/\/d\/([\w-]+)/.exec(String(v||""));return m?m[1]:""};
+const rcHeadDone=new Set();
 const EV_COLS=["Battery % at plug-in","Battery % at unplug","Where"];   /* columns I-K on electric vehicles' tabs (2.11.0) */
-const HEAD_EV=["ID","Date","Odometer (km)","kWh","Price per kWh (Rs)","Subsidy (Rs)","Full charge","Net total (Rs)",...EV_COLS];
+const HEAD_EV=["ID","Date","Odometer (km)","kWh","Price per kWh (Rs)","Subsidy (Rs)","Full charge","Net total (Rs)",...EV_COLS,RC_COL];
 const logRow=l=>[l.id,"'"+l.date,l.odometer==null?"":l.odometer,l.liters,l.price,l.subsidy||0,l.full?"Yes":"No",+(l.liters*l.price-(l.subsidy||0)).toFixed(2),
-  l.bs??"",l.be??"",l.src==="home"?"Home":l.src==="public"?"Public":""];
+  l.bs??"",l.be??"",l.src==="home"?"Home":l.src==="public"?"Public":"",rcUrl(l.receipt)];
 const evHeadDone=new Set();
 /* Service log tab, columns A-L. A (ID) and L (the products as data, read back by the app) are hidden; G is the same list for people to read. */
-const SVC_HEAD=["ID","Plate","Date","Odometer (km)","Work done","Service charge (Rs)","Products bought","Products total (Rs)","Total (Rs)","Next service date","Next service at (km)","Items (app data)"];
+const SVC_HEAD=["ID","Plate","Date","Odometer (km)","Work done","Service charge (Rs)","Products bought","Products total (Rs)","Total (Rs)","Next service date","Next service at (km)","Items (app data)",RC_COL];
 const svcRow=s=>[s.id,s.vehicleId,"'"+s.date,s.odometer==null?"":s.odometer,"'"+s.work,s.charge||0,"'"+s.items.map(x=>x.name+" x"+x.qty+" @ "+x.price+svcEvery(x)).join("; "),svcItemsTotal(s.items),s.total,
-  s.nextDate?"'"+s.nextDate:"",s.nextKm==null?"":s.nextKm,"'"+JSON.stringify(s.items)]; /* ' keeps dates and text exactly as typed */
+  s.nextDate?"'"+s.nextDate:"",s.nextKm==null?"":s.nextKm,"'"+JSON.stringify(s.items),rcUrl(s.receipt)]; /* ' keeps dates and text exactly as typed */
 const svcEvery=x=>x.everyKm||x.everyMonths?" (every "+[x.everyKm?x.everyKm+" km":"",x.everyMonths?x.everyMonths+" mo":""].filter(Boolean).join(" / ")+")":"";
 const svcItems=v=>{try{const a=JSON.parse(v||"[]");return Array.isArray(a)?a.filter(x=>x&&x.name).map(x=>{const it={name:String(x.name),qty:+x.qty||1,price:+x.price||0};
   if(+x.everyKm>0)it.everyKm=+x.everyKm;if(+x.everyMonths>0)it.everyMonths=+x.everyMonths;return it}):[]}catch(e){return[]}};
@@ -52,14 +55,14 @@ const Gs={
     const m=await this.call(`${SHEETS}/${this.id}?fields=sheets.properties(sheetId,title)`);
     this.tabs={};m.sheets.forEach(s=>this.tabs[s.properties.title]=s.properties.sheetId);
     const titles=Object.keys(this.tabs);if(!titles.length)return{vehicles:[],logs:{},services:{}};
-    const b=await this.call(`${SHEETS}/${this.id}/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&${titles.map(t=>"ranges="+enc(A1(t)+"!A1:L")).join("&")}`);
+    const b=await this.call(`${SHEETS}/${this.id}/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&${titles.map(t=>"ranges="+enc(A1(t)+"!A1:M")).join("&")}`);
     const vehicles=[],logs={},services={};
     const day=d=>typeof d==="number"?new Date(Math.round((d-25569)*864e5)).toISOString().slice(0,10):String(d||"");
     const numN=x=>x===""||x==null||!Number.isFinite(+x)?null:+x;
     titles.forEach((t,i)=>{
       const v=(b.valueRanges[i]&&b.valueRanges[i].values)||[];
       if(t===SVC_TAB&&v[0]&&v[0][0]===SVC_TAB){       /* one shared tab for every vehicle's service visits, column B = plate */
-        v.slice(2).filter(r=>r[0]&&r[1]).forEach(r=>{const p=String(r[1]);(services[p]=services[p]||[]).push({id:String(r[0]),vehicleId:p,date:day(r[2]),odometer:numN(r[3]),work:String(r[4]||""),charge:numN(r[5])||0,items:svcItems(r[11]),total:numN(r[8])||0,nextDate:r[9]?day(r[9]):"",nextKm:numN(r[10])})});
+        v.slice(2).filter(r=>r[0]&&r[1]).forEach(r=>{const p=String(r[1]);(services[p]=services[p]||[]).push({id:String(r[0]),vehicleId:p,date:day(r[2]),odometer:numN(r[3]),work:String(r[4]||""),charge:numN(r[5])||0,items:svcItems(r[11]),total:numN(r[8])||0,nextDate:r[9]?day(r[9]):"",nextKm:numN(r[10]),receipt:rcId(r[12])})});
         return;
       }
       if(!v[0]||v[0][0]!=="Plate")return;
@@ -68,7 +71,7 @@ const Gs={
       if(v[0][6]==="Battery (kWh)"){veh.cap=numN(v[0][7]);veh.rate=numN(v[0][9])}          /* G1:J1 = EV charging settings */
       vehicles.push(veh);
       logs[t]=v.slice(2).filter(r=>r[0]).map(r=>({id:String(r[0]),vehicleId:t,date:day(r[1]),odometer:r[2]===""||r[2]==null||!Number.isFinite(+r[2])?null:+r[2],liters:+r[3],price:+r[4],subsidy:+r[5]||0,full:r[6]==="Yes"?1:0,
-        src:r[10]==="Home"?"home":r[10]==="Public"?"public":"",bs:numN(r[8]),be:numN(r[9])}));
+        src:r[10]==="Home"?"home":r[10]==="Public"?"public":"",bs:numN(r[8]),be:numN(r[9]),receipt:rcId(r[11])}));
     });
     return{vehicles,logs,services};
   },
@@ -79,7 +82,7 @@ const Gs={
       {addSheet:{properties:{sheetId:sid,title:plate,gridProperties:{frozenRowCount:2}}}},
       {repeatCell:{range:{sheetId:sid,startRowIndex:1,endRowIndex:2},cell:{userEnteredFormat:{backgroundColor:{red:.91,green:.35,blue:.05},textFormat:{bold:true,foregroundColor:{red:1,green:1,blue:1}}}},fields:"userEnteredFormat(backgroundColor,textFormat)"}},
       {updateDimensionProperties:{range:{sheetId:sid,dimension:"COLUMNS",startIndex:0,endIndex:1},properties:{hiddenByUser:true},fields:"hiddenByUser"}}]});
-    await this.call(`${SHEETS}/${this.id}/values/${enc(A1(plate)+"!A1:K2")}?valueInputOption=RAW`,{values:[["Plate",plate,"Vehicle",name,"Type",vTypeName({type})],type==="electric"?HEAD_EV:[...HEAD,"","",""]]},"PUT");
+    await this.call(`${SHEETS}/${this.id}/values/${enc(A1(plate)+"!A1:L2")}?valueInputOption=RAW`,{values:[["Plate",plate,"Vehicle",name,"Type",vTypeName({type})],type==="electric"?HEAD_EV:[...HEAD,"","","",RC_COL]]},"PUT");
     this.tabs[plate]=sid;
   },
   async deleteVehicle({plate}){
@@ -101,18 +104,20 @@ const Gs={
       {addSheet:{properties:{sheetId:sid,title:SVC_TAB,gridProperties:{frozenRowCount:2}}}},
       {repeatCell:{range:{sheetId:sid,startRowIndex:1,endRowIndex:2},cell:{userEnteredFormat:{backgroundColor:{red:.91,green:.35,blue:.05},textFormat:{bold:true,foregroundColor:{red:1,green:1,blue:1}}}},fields:"userEnteredFormat(backgroundColor,textFormat)"}},
       ...[[0,1],[11,12]].map(([a,z])=>({updateDimensionProperties:{range:{sheetId:sid,dimension:"COLUMNS",startIndex:a,endIndex:z},properties:{hiddenByUser:true},fields:"hiddenByUser"}}))]});
-    await this.call(`${SHEETS}/${this.id}/values/${enc(A1(SVC_TAB)+"!A1:L2")}?valueInputOption=RAW`,{values:[[SVC_TAB,"One row per workshop visit, for every vehicle. Edit through the app."],SVC_HEAD]},"PUT");
+    await this.call(`${SHEETS}/${this.id}/values/${enc(A1(SVC_TAB)+"!A1:M2")}?valueInputOption=RAW`,{values:[[SVC_TAB,"One row per workshop visit, for every vehicle. Edit through the app."],SVC_HEAD]},"PUT");
     return this.tabs[SVC_TAB]=sid;
   },
   async addService({log:s}){
     await this.svcTab();
     await this.call(`${SHEETS}/${this.id}/values/${enc(A1(SVC_TAB)+"!A3")}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,{values:[svcRow(s)]});
+    await this.rcHead(SVC_TAB,s,"M2");
   },
   async updateService({log:s}){
     await this.svcTab();
     const i=await this.rowOf(SVC_TAB,s.id);
     if(i<0)throw new Error("Service entry not found in your sheet. Tap Sync now and try again.");
-    await this.call(`${SHEETS}/${this.id}/values/${enc(A1(SVC_TAB)+"!A"+(i+1)+":L"+(i+1))}?valueInputOption=USER_ENTERED`,{values:[svcRow(s)]},"PUT");
+    await this.call(`${SHEETS}/${this.id}/values/${enc(A1(SVC_TAB)+"!A"+(i+1)+":M"+(i+1))}?valueInputOption=USER_ENTERED`,{values:[svcRow(s)]},"PUT");
+    await this.rcHead(SVC_TAB,s,"M2");
   },
   async deleteService({id}){
     const sid=await this.svcTab(),i=await this.rowOf(SVC_TAB,id);
@@ -123,7 +128,12 @@ const Gs={
     await this.ensure();
     await this.call(`${SHEETS}/${this.id}/values/${enc(A1(plate)+"!A3")}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
       {values:[logRow(l)]});
-    await this.evHead(plate,l);
+    await this.evHead(plate,l);await this.rcHead(plate,l,"L2");
+  },
+  /* a header for the receipt column on tabs made before 2.17.0, added once */
+  async rcHead(tab,l,cell){
+    if(!l.receipt||rcHeadDone.has(tab))return;rcHeadDone.add(tab);
+    try{await this.call(`${SHEETS}/${this.id}/values/${enc(A1(tab)+"!"+cell)}?valueInputOption=RAW`,{values:[[RC_COL]]},"PUT")}catch(e){}
   },
   /* electric tabs made before 2.11.0 have no headers for columns I-K; add them once */
   async evHead(plate,l){
@@ -142,9 +152,9 @@ const Gs={
     await this.ensure();
     const i=await this.rowOf(plate,l.id);
     if(i<0)throw new Error("Entry not found in your sheet. Tap Sync now and try again.");
-    await this.call(`${SHEETS}/${this.id}/values/${enc(A1(plate)+"!A"+(i+1)+":K"+(i+1))}?valueInputOption=USER_ENTERED`,
+    await this.call(`${SHEETS}/${this.id}/values/${enc(A1(plate)+"!A"+(i+1)+":L"+(i+1))}?valueInputOption=USER_ENTERED`,
       {values:[logRow(l)]},"PUT");
-    await this.evHead(plate,l);
+    await this.evHead(plate,l);await this.rcHead(plate,l,"L2");
   },
   async deleteLog({plate,id}){
     await this.ensure();const sid=await this.sheetId(plate);

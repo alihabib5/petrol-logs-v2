@@ -33,15 +33,24 @@ document.addEventListener("click",async e=>{
   if(a==="side"){S.side=!S.side;try{localStorage.setItem("petrol-side",S.side?"1":"0")}catch(e){}return renderSide()}
   if(a==="savesvc"){
     if(t.disabled)return;t.disabled=true;$("#ferr").textContent="";
-    try{const id=t.dataset.id,r=await api(id?"PUT":"POST",id?"/services/"+id:"/services",readSvcForm($("#app"),S.vid));
-      S.svcForm=null;S.flash=`<b>Service ${id?"updated":"saved"}.</b> ${fmtDate(r.date)} · Total ${money(r.total)}${r.items.length?` (service charge ${money(r.charge)} + ${r.items.length} product${r.items.length>1?"s":""} ${money(svcItemsTotal(r.items))})`:""}`;scrollTo(0,0);refresh()}
+    try{const id=t.dataset.id,body=readSvcForm($("#app"),S.vid);
+      ServiceLogService.build(body,id||"check");                      /* check first, so a photo is never uploaded for a service that is refused */
+      const old=id?S.svc.find(x=>x.id===id):null,pic=$("#s_rc")&&$("#s_rc").files[0];let rcErr="";body.receipt=old&&old.receipt||"";
+      if(pic)try{body.receipt=await Receipt.upload(pic,Receipt.name(S.vid,body.date,"workshop"))}catch(err){rcErr=err.message}
+      const r=await api(id?"PUT":"POST",id?"/services/"+id:"/services",body);
+      S.svcForm=null;S.flash=(rcErr?`<b>Receipt photo not uploaded:</b> ${esc(rcErr)}. Edit the service to try again. `:"")+`<b>Service ${id?"updated":"saved"}.</b> ${fmtDate(r.date)} · Total ${money(r.total)}${r.items.length?` (service charge ${money(r.charge)} + ${r.items.length} product${r.items.length>1?"s":""} ${money(svcItemsTotal(r.items))})`:""}`;scrollTo(0,0);refresh()}
     catch(err){t.disabled=false;$("#ferr").textContent=err.message}
     return}
   if(a==="savelog")guard(async()=>{const sb=$("#f_sub"),sub=!!(sb&&sb.checked),src=t.dataset.src||"";if(sub&&!(+$("#f_s").value>0))throw new Error("Enter the subsidy amount, or switch the subsidy off");const id=t.dataset.id;
-    await api(id?"PUT":"POST",id?"/logs/"+id:"/logs",{vehicleId:S.vid,date:$("#f_d").value,odometer:$("#f_o").value,liters:$("#f_l").value,price:$("#f_p").value,subsidy:sub?$("#f_s").value:0,full:$("#f_f").checked,
-      src,bs:src?$("#f_bs").value:"",be:src?$("#f_be").value:""});
+    const body={vehicleId:S.vid,date:$("#f_d").value,odometer:$("#f_o").value,liters:$("#f_l").value,price:$("#f_p").value,subsidy:sub?$("#f_s").value:0,full:$("#f_f").checked,
+      src,bs:src?$("#f_bs").value:"",be:src?$("#f_be").value:""};
+    FuelLogService.build(body,id||"check",id);                      /* check the entry first, so a photo is never uploaded for an entry that is refused */
+    const old=id?S.data.rows.find(x=>x.id===id):null,pic=$("#f_rc")&&$("#f_rc").files[0];let rcErr="";body.receipt=old&&old.receipt||"";
+    if(pic)try{body.receipt=await Receipt.upload(pic,Receipt.name(S.vid,body.date,"fuel"))}catch(err){rcErr=err.message}
+    await api(id?"PUT":"POST",id?"/logs/"+id:"/logs",body);
     if(src)try{localStorage.setItem("petrol-src",src)}catch(e){}
-    closeSheet();refresh()});
+    closeSheet();await refresh();
+    if(rcErr)alert("Saved, but the receipt photo was not uploaded: "+rcErr+"\nEdit the entry to try again.")});
   if(a==="savecar")guard(async()=>{const v=await api("POST","/vehicles",{name:$("#c_n").value.trim(),plate:$("#c_p").value.trim(),type:$("#c_t").value});S.vid=v.id;closeSheet();refresh()});
   if(a==="signin")doSignIn();
   if(a==="local"){Auth.mode="local";localStorage.setItem("petrol-mode","local");S.sync="";DB.load();refresh()}

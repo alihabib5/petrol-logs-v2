@@ -25,12 +25,12 @@ function logRowHTML(x){
   const on=S.sel.has(x.id),tv=rowTotal(x),total=tv==null?"–":(x.src==="home"?"≈ ":"")+money(tv);
   const odo=x.odometer!=null?x.odometer.toLocaleString()+" km":"",label=fmtDate(x.date)+(odo?", "+odo:"");
   return `<div class="dt-r ${on?"on":""}" role="row"><label class="dt-c"><input type="checkbox" class="dt-ck" data-row="${esc(x.id)}" aria-label="Select ${label}" ${on?"checked":""}></label>
-  <div class="dt-m" role="cell"><div class="t num"><span class="nw">${fmtDate(x.date)}</span>${odo?` · <span class="nw">${odo}</span>`:""}</div><div class="s num"><span class="dt-n">#${x.n} · </span>${x.src==="home"?`Home · <span class="nw">${x.bs}% → ${x.be}%</span>${x.liters?` · <span class="nw">≈ ${x.liters.toFixed(1)} kWh</span>`:""}<span class="sm"> = <span class="nw">${tv==null?"cost not set":total}</span></span>`
+  <div class="dt-m" role="cell"><div class="t num"><span class="nw">${fmtDate(x.date)}</span>${odo?` · <span class="nw">${odo}</span>`:""}${Outbox.has(x.id)?` <span class="pend-tag">Not synced</span>`:""}</div><div class="s num"><span class="dt-n">#${x.n} · </span>${x.src==="home"?`Home · <span class="nw">${x.bs}% → ${x.be}%</span>${x.liters?` · <span class="nw">≈ ${x.liters.toFixed(1)} kWh</span>`:""}<span class="sm"> = <span class="nw">${tv==null?"cost not set":total}</span></span>`
       :`${x.src==="public"?"Public · ":""}<span class="nw">${x.liters} ${UL(curV()).u}</span> × <span class="nw">Rs ${x.price}</span>${x.subsidy?` − <span class="nw">Rs ${x.subsidy}</span> subsidy`:""}<span class="sm"> = <span class="nw">${total}</span>${x.full?"":" · partial"}</span>`}</div></div>
   <span class="dt-t num" role="cell">${total}</span>
   <span class="dt-b" role="cell"><span class="badge ${x.src==="home"||x.full?"full":"part"}">${x.src==="home"?"Home":x.full?UL(curV()).full:"Partial"}</span></span>
   <span class="dt-k" role="cell"><span class="pill num ${x.eff===null?"na":""}" ${x.eff===null&&x.est?`title="Estimate from odometer readings"`:""}>${x.eff!==null?x.eff.toFixed(1):x.est?"~"+x.est.toFixed(1):"–"}</span></span>
-  <div class="dt-a" role="cell"><button class="ghost" style="padding:0 12px" aria-label="Edit entry" data-edit="${esc(x.id)}">${PEN}</button><button class="ghost" style="padding:0 12px" aria-label="Delete entry" data-del="${esc(x.id)}">${CROSS}</button></div></div>`;
+  <div class="dt-a" role="cell">${receiptLink(x.receipt)}<button class="ghost" style="padding:0 12px" aria-label="Edit entry" data-edit="${esc(x.id)}">${PEN}</button><button class="ghost" style="padding:0 12px" aria-label="Delete entry" data-del="${esc(x.id)}">${CROSS}</button></div></div>`;
 }
 function logRowsHTML(list){
   return list.length?list.map(logRowHTML).join(""):`<div class="empty">No ${UL(curV()).fills} match these filters.<br><br><button class="ghost" data-act="lfclear">Clear filters</button></div>`;
