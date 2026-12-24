@@ -44,14 +44,14 @@ export function supabase(settings, path, { method = "POST", body, token } = {}) 
 }
 
 /* true when Gmail accepted the message. The reason for a failure goes to the Vercel log only. */
-export async function sendMail(settings, { to, subject, text }) {
+export async function sendMail(settings, { to, subject, text, html }) {
   const { host, port, login, password, from } = settings;
   const transport = nodemailer.createTransport({
     host, port, secure: port === SMTPS_PORT, requireTLS: true, auth: { user: login, pass: password },
     connectionTimeout: SMTP_TIMEOUT_MS, greetingTimeout: SMTP_TIMEOUT_MS, socketTimeout: SMTP_TIMEOUT_MS,
   });
   try {
-    await transport.sendMail({ from, to: { name: "", address: to }, subject, text });
+    await transport.sendMail({ from, to: { name: "", address: to }, subject, text, html });
     return true;
   } catch (e) {
     console.error("Gmail did not send the email:", e.code, e.responseCode, e.message);

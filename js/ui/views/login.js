@@ -10,12 +10,13 @@ function authForms(av){
   const err=`<div class="err" role="alert" id="a_err"></div>`;
   if(av==="in")return `<form class="auth-form" data-form="in" novalidate>${authField("a_e","email","Email","email","email","")}${authField("a_p","password","Password","password","current-password","")}${err}${authSubmit("Sign in")}
     <button type="button" class="linkbtn" data-av="forgot">Forgot your password?</button></form>`;
-  if(av==="up")return `<form class="auth-form" data-form="up" novalidate>${authField("a_n","name","Your name","text","name","")}${authField("a_e","email","Email","email","email","We send a link to this address. Open it to choose your password.")}${err}${authSubmit("Create account")}
+  if(av==="up")return `<form class="auth-form" data-form="up" novalidate>${authField("a_n","name","Your name","text","name","")}${authField("a_e","email","Email","email","email","We send a link to verify this address")}${authField("a_p","password","Password","password","new-password","At least 8 characters")}${err}${authSubmit("Create account")}
     <p class="auth-note">By creating an account you agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p></form>`;
   if(av==="forgot")return `<form class="auth-form" data-form="forgot" novalidate><h2 class="auth-h">Reset your password</h2><p class="auth-note" style="margin-top:0">Enter the email you signed up with. We email you a link to choose a new password.</p>${authField("a_e","email","Email","email","email","")}${err}${authSubmit("Send reset link")}
     <button type="button" class="linkbtn" data-av="in">Back to sign in</button></form>`;
-  if(av==="reset")return `<form class="auth-form" data-form="reset" novalidate><h2 class="auth-h">Choose a password</h2><p class="auth-note" style="margin-top:0">For your Safri account <b>${esc(S.rec&&S.rec.email||"")}</b></p>${authField("a_p","password","New password","password","new-password","At least 8 characters")}${authField("a_c","confirm","Confirm new password","password","new-password","")}${err}${authSubmit("Save and sign in")}</form>`;
-  if(av==="sent")return `<div class="auth-msg" role="status"><h2 class="auth-h">Check your email</h2><p>We sent a link to <b>${esc(S.ainfo||"your email")}</b>. Open it to confirm your account and choose a password. It can take a few minutes; look in spam too.</p><button class="pri auth-go" type="button" data-av="in">Back to sign in</button></div>`;
+  if(av==="reset")return `<form class="auth-form" data-form="reset" novalidate><h2 class="auth-h">Choose a password</h2><p class="auth-note" style="margin-top:0">${S.rec&&S.rec.type==="signup"?"Your email is verified. Choose the password":"Choose a new password"} for your Safri account${S.rec&&S.rec.email?` <b>${esc(S.rec.email)}</b>`:""}.</p>${authField("a_p","password","New password","password","new-password","At least 8 characters")}${authField("a_c","confirm","Confirm new password","password","new-password","")}${err}${authSubmit("Save and sign in")}
+    <button type="button" class="linkbtn" data-av="in">Back to sign in</button></form>`;
+  if(av==="sent")return `<div class="auth-msg" role="status"><h2 class="auth-h">Verify your email</h2><p>We sent a link to <b>${esc(S.ainfo||"your email")}</b>. Open it in this browser and click <b>Verify Email</b> to finish. It can take a few minutes; look in spam too.</p><button class="pri auth-go" type="button" data-av="in">Back to sign in</button></div>`;
   if(av==="sentreset")return `<div class="auth-msg" role="status"><h2 class="auth-h">Check your email</h2><p>If an account matches, we sent a link to choose a new password. It can take a few minutes; look in spam too.</p><button class="pri auth-go" type="button" data-av="in">Back to sign in</button></div>`;
   return "";
 }
@@ -30,10 +31,10 @@ function viewLogin(){
   return `<section class="auth"><div class="auth-card">
     <div class="auth-brand">${LOGO}<span class="wordmark">safri</span></div>
     <h1>Every ride, every kilometre.</h1>
+    ${S.sync?`<p class="auth-note err" role="alert">${esc(S.sync)}</p>`:""}
     ${av==="in"||!acc?`<p>Track fuel or charging, services and what every kilometre costs, with monthly reports. Petrol, diesel or electric.</p>`:""}
     ${tabs}${authForms(av)}${alt}
     <p class="auth-note">${g?"Your records stay in your own Google Drive, never on our servers. Safri can only see the sheet it creates.":"Setup needed: add your Google client ID in js/config.js (see README)."}</p>
     ${!acc||main?`<p class="auth-note">By continuing you agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p>`:""}
-    <p class="auth-note err" role="status">${esc(S.sync||"")}</p>
   </div></section>`;
 }

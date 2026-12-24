@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { startMail, setEnv, fakeSupabase, call } from "./helpers.mjs";
 
 let mail, db, POST;
-const signup = { action: "signup", name: "Ali", email: "New@Example.com" };
+const signup = { action: "signup", name: "Ali", email: "New@Example.com", key: "a1".repeat(16) };
 const until = async (ok) => { for (let i = 0; i < 100 && !ok(); i++) await new Promise((r) => setTimeout(r, 20)); };
 const settle = () => new Promise((r) => setTimeout(r, 150));
 
@@ -22,21 +22,33 @@ test("sign-up creates the account and emails a confirm link to that address over
   assert.equal(r.status, 200);
   assert.deepEqual(mail.sent[0].to, ["new@example.com"]);
   assert.ok(mail.sent[0].secure);
-  assert.match(mail.sent[0].body, new RegExp(`https://safri\\.vercel\\.app/app#token_hash=${db.users["new@example.com"].code}&type=signup`));
+  assert.match(mail.sent[0].body, new RegExp(`https://safri\\.vercel\\.app/app#token_hash=${db.users["new@example.com"].code}&type=signup&k=${signup.key}`));
+  assert.match(mail.sent[0].raw, /^Subject: Verify Email\r$/m);
+  assert.match(mail.sent[0].body, />Verify Email<\/a>/);
+  assert.equal(mail.sent.length, 1);
   assert.equal(db.users["new@example.com"].name, "Ali");
 });
 test("the reply never contains the link or its code", async () => {
   assert.deepEqual((await call(POST, signup)).body, { ok: true });
 });
-test("a password sent by the caller is ignored: only someone who opens the email can choose it", async () => {
-  await call(POST, { ...signup, password: "attacker password" });
-  assert.doesNotMatch(JSON.stringify(db.calls), /attacker password/);
-  assert.ok(db.users["new@example.com"].password.length >= 40);
+test("an account that is not verified never keeps a password someone else chose, whichever link is asked for", async () => {
+  for (const body of [signup, { action: "recover", email: signup.email }]) {
+    db.users["new@example.com"] = { id: "x", password: "stranger's" };
+    mail.sent = [];
+    await call(POST, { ...body, password: "typed by caller" });
+    await until(() => mail.sent.length);
+    assert.doesNotMatch(db.users["new@example.com"].password, /stranger|caller/);
+    assert.ok(mail.sent[0].body.includes("token_hash=" + db.users["new@example.com"].code + "&"));
+  }
 });
-test("signing up replaces a password someone else set on the unconfirmed account", async () => {
-  db.users["new@example.com"] = { id: "x", password: "attacker password" };
-  await call(POST, signup);
-  assert.notEqual(db.users["new@example.com"].password, "attacker password");
+test("no link is sent when that password cannot be replaced", async () => {
+  db.failPassword = true;
+  assert.equal((await call(POST, signup)).status, 500);
+  assert.equal(mail.sent.length, 0);
+});
+test("sign-up without a key still works: the link then asks for a password", async () => {
+  assert.equal((await call(POST, { ...signup, key: undefined })).status, 200);
+  assert.doesNotMatch(mail.sent[0].body, /&k=/);
 });
 test("sign-up for a confirmed account looks the same, sends no confirm link and keeps the password", async () => {
   db.users["new@example.com"] = { id: "x", password: "original", confirmed: true };
@@ -50,6 +62,7 @@ test("reset emails a link to a known address", async () => {
   assert.equal((await call(POST, { action: "recover", email: "a@example.com" })).status, 200);
   await until(() => mail.sent.length);
   assert.match(mail.sent[0].body, new RegExp(`#token_hash=${db.users["a@example.com"].code}&type=recovery`));
+  assert.ok(!db.calls.some((c) => c.url.includes("/admin/users/")));      // a verified account keeps its password until the link is used
 });
 test("reset for an unknown address looks the same and sends nothing", async () => {
   assert.deepEqual(await call(POST, { action: "recover", email: "nobody@example.com" }), { status: 200, body: { ok: true } });
@@ -67,7 +80,8 @@ test("reset answers before Gmail does, and a failure looks the same, so nobody c
 });
 test("bad input is refused before anything is counted, created or sent", async () => {
   const bad = [null, {}, { action: "other", email: "a@example.com" }, { ...signup, email: "x" }, { ...signup, email: "a@example.com\r\nBcc: b@example.com" },
-    { ...signup, email: "a@example.com,b@example.com" }, { ...signup, email: "x".repeat(250) + "@example.com" }, { ...signup, name: " " }, { ...signup, name: "x".repeat(61) }];
+    { ...signup, email: "a@example.com,b@example.com" }, { ...signup, email: "x".repeat(250) + "@example.com" }, { ...signup, name: " " }, { ...signup, name: "x".repeat(61) },
+    { ...signup, key: "https://evil.example" }, { ...signup, key: 5 }, { ...signup, key: "A1".repeat(16) }];
   for (const b of bad) assert.equal((await call(POST, b)).status, 400, JSON.stringify(b));
   assert.equal(db.calls.length, 0);
 });

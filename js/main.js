@@ -8,10 +8,14 @@ function openQuickAdd(){
   logForm();
 }
 (async()=>{
-  const link=Account.readHash();                                    /* an email link (new account or forgotten password): choose a password, then signed in */
+  Account.dropOldSignup();
+  const link=Account.readHash();                                    /* an email link: Verify Email (new account) or forgotten password */
   const who=(kv.get({account:"petrol-acct",google:"petrol-user"}[localStorage.getItem("petrol-mode")])||{}),now=who.email||who.user&&who.user.email;
   if(link&&(!now||confirm("You are signed in as "+now+". Open this email link and leave that account?"))){
-    try{S.rec=await Account.openLink(link);Auth.mode=null;S.av="reset";render();return}
+    try{
+      if(await Account.followLink(link)){await afterAccountSignIn();return}
+      Auth.mode=null;S.av="reset";render();return;
+    }
     catch(e){S.sync=e.message;if(now)alert(e.message)}              /* signed in: there is no sign-in screen to show it on */
   }
   const m=localStorage.getItem("petrol-mode");

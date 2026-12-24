@@ -1,6 +1,6 @@
 /* Safri accounts: sign in with an email and password (2.20.0).
    An account only says who you are (name, email). The browser talks to Supabase Auth directly with the publishable key. Passwords are handled by Supabase Auth, which stores them hashed;
-   this app never keeps one. The confirm and password reset emails come from our own Gmail: /api/auth-email (api/auth-email.mjs, on Vercel). Vehicle records stay on the device until the user connects a Google Sheet (see js/ui/connect.js). */
+   this app keeps one only while a new account waits to be verified, encrypted (see seal). The confirm and password reset emails come from our own Gmail: /api/auth-email (api/auth-email.mjs, on Vercel). Vehicle records stay on the device until the user connects a Google Sheet (see js/ui/connect.js). */
 const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const Account={
   ok:()=>!!(PETROL_CONFIG.SUPABASE_URL&&PETROL_CONFIG.SUPABASE_PUBLISHABLE_KEY),
@@ -42,7 +42,7 @@ const Account={
       if(code==="email_not_confirmed")throw new Error("Please confirm your email first. Open the link we sent you, then sign in.");
       if(r.status===429)throw new Error("Too many tries. Wait a few minutes and try again.");
       if(r.status>=500)throw new Error("Could not sign in. Try again.");
-      throw new Error("Wrong email or password");
+      throw new Error("Wrong email or password. Just signed up? Click Verify Email in the email we sent you first.");
     }
     Auth.startAccount(this.save({...r.j,user:this.userOf(r.j.user)}));
   },
@@ -51,9 +51,29 @@ const Account={
     if(!name)throw new Error("Enter your name");
     if(name.length>60)throw new Error("Your name can be at most 60 characters");
     if(!EMAIL_RE.test(email))throw new Error("Enter a valid email");
-    await this.mail({action:"signup",name,email});
-    return{email};                                /* they choose a password from the link in the email */
+    const pe=this.pwError(f.password);if(pe)throw new Error(pe);
+    const{key,sealed}=await this.seal(f.password);
+    await this.mail({action:"signup",name,email,key});
+    kv.set("petrol-signup",sealed);
+    return{email};
   },
+  /* The password typed at sign-up waits here, encrypted, until the email is verified. Only the link in the email has the key, so neither
+     this browser alone nor our server can read it, and a stranger who signs up with your address never gets a password onto the account. */
+  hex:b=>[...b].map(x=>x.toString(16).padStart(2,"0")).join(""),
+  bytes:h=>new Uint8Array((h.match(/../g)||[]).map(x=>parseInt(x,16))),
+  aes:k=>crypto.subtle.importKey("raw",k,"AES-GCM",false,["encrypt","decrypt"]),
+  async seal(password){
+    const k=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const data=await crypto.subtle.encrypt({name:"AES-GCM",iv},await this.aes(k),new TextEncoder().encode(password));
+    return{key:this.hex(k),sealed:{at:Date.now(),iv:this.hex(iv),data:this.hex(new Uint8Array(data))}};
+  },
+  /* the password, or "" when this is not the browser that signed up */
+  async unseal(key){
+    const s=kv.get("petrol-signup");if(!s||!s.data||!/^[0-9a-f]{32}$/.test(key))return"";
+    try{return new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:this.bytes(s.iv)},await this.aes(this.bytes(key)),this.bytes(s.data)))}
+    catch(e){return""}                                            /* a different sign-up: ask for a password instead */
+  },
+  dropOldSignup(){const s=kv.get("petrol-signup");if(s&&!(Date.now()-s.at<864e5))kv.del("petrol-signup")},   /* links expire within a day */
   async forgot(email){
     email=email.trim().toLowerCase();
     if(!EMAIL_RE.test(email))throw new Error("Enter the email you signed up with");
@@ -64,13 +84,32 @@ const Account={
     const p=new URLSearchParams(location.hash.replace(/^#/,"")),code=p.get("token_hash"),type=p.get("type");
     if(!code||!["signup","recovery"].includes(type))return null;
     try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
-    return{type,code};
+    return{type,code,key:p.get("k")||""};
   },
   /* swap the one-time code for a session */
   async openLink({type,code}){
     const r=await this.req("/auth/v1/verify",{type,token_hash:code});
     if(!r.ok||!r.j.access_token)throw new Error(r.status>=500||r.status===429?"Could not open the link. Try again in a few minutes.":"This link has expired or was already used. Ask for a new one.");
-    return{email:r.j.user&&r.j.user.email||"",access:r.j.access_token,refresh:r.j.refresh_token||"",expires:r.j.expires_in||3600};
+    return{type,email:r.j.user&&r.j.user.email||"",access:r.j.access_token,refresh:r.j.refresh_token||"",expires:r.j.expires_in||3600};
+  },
+  /* Open a link from an email. True: signed in. False: S.rec is ready and the person must choose a password (js/ui/views/login.js) */
+  async followLink(link){
+    S.rec=await this.openLink(link);
+    const password=link.type==="signup"?await this.unseal(link.key):"";
+    if(!password)return false;
+    try{await this.setPassword(password);return true}
+    catch(e){S.sync=e.message;return false}
+  },
+  async setPassword(password){
+    const h=S.rec;if(!h)throw new Error("This link has expired. Ask for a new one.");
+    const r=await this.req("/auth/v1/user",{password},{method:"PUT",token:h.access});
+    if(!r.ok&&r.j.error_code!=="same_password")throw new Error(r.j.msg||r.j.message||"Could not save the password. Try again.");   /* same: an earlier try did save it */
+    await this.finishLink(h);S.rec=null;kv.del("petrol-signup");
+  },
+  /* left the "choose a password" form: end the session its link opened */
+  dropLink(){
+    const h=S.rec;S.rec=null;
+    if(h)this.req("/auth/v1/logout?scope=local",null,{token:h.access}).catch(()=>{});      /* offline: it runs out by itself */
   },
   async finishLink(h){
     const r=await this.req("/auth/v1/user",null,{method:"GET",token:h.access});
@@ -80,10 +119,7 @@ const Account={
   async finishReset(password,confirm){
     const pe=this.pwError(password);if(pe)throw new Error(pe);
     if(password!==confirm)throw new Error("The two passwords do not match");
-    const h=S.rec;if(!h)throw new Error("This link has expired. Ask for a new one.");
-    const r=await this.req("/auth/v1/user",{password},{method:"PUT",token:h.access});
-    if(!r.ok)throw new Error(r.j.msg||r.j.message||"Could not change the password. Ask for a new link.");
-    S.rec=null;await this.finishLink(h);
+    await this.setPassword(password);
   },
   restore(){
     const s=kv.get("petrol-acct");if(!s||!s.user||!s.user.sub)return false;

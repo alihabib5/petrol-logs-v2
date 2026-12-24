@@ -1,6 +1,7 @@
 // Safri: create an account, or ask for a new password, with the email sent through our own Gmail instead of Supabase's sender.
 // Supabase Auth still keeps the accounts and passwords. It makes the one-time code; we email it as a link to the app, which exchanges it.
-// Both links end on "choose a password", so only someone who can open the inbox ever sets the password of an account.
+// Someone could sign up with an address that is not theirs, so a typed password never comes here and an unverified account only ever has
+// a random one. The typed password waits, encrypted, in the browser that signed up; the "Verify Email" link carries the key to it (js/core/account.js).
 // Anyone can call this, so: the email has no text chosen by the caller, the reply never says whether an address has an account,
 // and public.claim_auth_email limits how many emails go to one address, come from one connection, and leave in a day.
 import { createHmac, randomBytes } from "node:crypto";
@@ -8,23 +9,29 @@ import { waitUntil } from "@vercel/functions";
 import { APP_ORIGIN, json, readBody, readSettings, fromOtherSite, supabase, sendMail } from "./_shared.mjs";
 
 const EMAIL_RE = /^[^\s@,;:<>()"\\]+@[^\s@,;:<>()"\\]+\.[^\s@,;:<>()"\\]{2,}$/;
-const MAX_EMAIL = 254, MAX_NAME = 60;
+const MAX_EMAIL = 254, MAX_NAME = 60, KEY_RE = /^[0-9a-f]{32}$/;
 const TRY_AGAIN = "Could not send the email. Try again in a few minutes.";
-const IGNORE = "If this was not you, ignore this email. Nothing will change.\n";
+const IGNORE = "If this was not you, ignore this email. Nothing will change.";
 
+/* One message as plain text and as HTML with a button. Everything in it is ours; the link is made of safe characters. */
+function message({ subject, intro, button, link, note }) {
+  return {
+    subject,
+    text: `${intro}\n\n${button}:\n${link}\n\n${note}\n\n${IGNORE}`,
+    html: `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#17191b;max-width:480px;margin:0 auto;padding:24px">` +
+      `<p style="font-size:22px;font-weight:bold;color:#173e2f;margin:0 0 16px">safri</p><p>${intro}</p>` +
+      `<p style="margin:24px 0"><a href="${link.replaceAll("&", "&amp;")}" style="background:#173e2f;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 24px;border-radius:10px;display:inline-block">${button}</a></p>` +
+      `<p style="font-size:14px;color:#5a615c">${note} ${IGNORE}</p></div>`,
+  };
+}
+
+const ONCE = "The link works once and expires soon.";
 const MAILS = {
-  signup: (link) => ({
-    subject: "Confirm your Safri account",
-    text: `Welcome to Safri.\n\nOpen this link to confirm your email address and choose a password:\n${link}\n\nThe link works once and expires soon.\n\n${IGNORE}`,
-  }),
-  recovery: (link) => ({
-    subject: "Choose a new Safri password",
-    text: `Open this link to choose a new password for Safri:\n${link}\n\nThe link works once and expires soon.\n\n${IGNORE}`,
-  }),
-  exists: () => ({
-    subject: "You already have a Safri account",
-    text: `Someone tried to create a Safri account with this email address, but you already have one.\n\n` +
-      `Sign in here:\n${APP_ORIGIN}/app\n\nForgot the password? Tap "Forgot your password?" on that page.\n\n${IGNORE}`,
+  signup: (link) => message({ subject: "Verify Email", intro: "Welcome to Safri. Verify your email address to finish creating your account.", button: "Verify Email", link, note: ONCE }),
+  recovery: (link) => message({ subject: "Choose a new Safri password", intro: "You asked for a new Safri password.", button: "Choose a new password", link, note: ONCE }),
+  exists: () => message({
+    subject: "You already have a Safri account", intro: "Someone tried to create a Safri account with this email address, but you already have one.",
+    button: "Sign in", link: APP_ORIGIN + "/app", note: "Forgot the password? Choose \"Forgot your password?\" on that page.",
   }),
 };
 
@@ -35,7 +42,9 @@ function parse(b) {
   if (b.action === "recover") return { type: "recovery", email };
   if (b.action !== "signup" || typeof b.name !== "string") return null;
   const name = b.name.trim().replace(/\s+/g, " ");
-  return name && name.length <= MAX_NAME ? { type: "signup", email, name } : null;
+  if (!name || name.length > MAX_NAME) return null;
+  if (b.key !== undefined && (typeof b.key !== "string" || !KEY_RE.test(b.key))) return null;      // no key: the link asks for a password
+  return { type: "signup", email, name, key: b.key };
 }
 
 /* What counts as one inbox or one connection for the limits: no +tag, no dots at Gmail; for IPv6 the network (/64), not the device */
@@ -62,21 +71,21 @@ async function claim(settings, req, email) {
 }
 
 /* Ask Supabase for the one-time code. Returns { mail } to send, { status } when it failed, or {} when there is nothing to do */
-async function prepare(settings, { type, email, name }) {
-  const password = randomBytes(36).toString("base64url") + "aA1!";     // a placeholder nobody knows (it meets any password rule); the real one is chosen from the link
+async function prepare(settings, { type, email, name, key }) {
+  const password = randomBytes(36).toString("base64url") + "aA1!";     // nobody knows it (it meets any password rule); the real one is set after the link is opened
   const extra = type === "signup" ? { password, data: { name } } : {};
   const generate = async () => {
     const r = await supabase(settings, "/auth/v1/admin/generate_link", { body: { type, email, ...extra } });
     return { ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) };
   };
   let link = await generate();
-  if (link.ok && type === "signup") {
-    /* an unconfirmed account keeps the password it was first given, perhaps by someone else: replace it.
+  if (link.ok && !link.j.email_confirmed_at) {
+    /* opening either link verifies the account, and it may still have a password chosen by a stranger: replace that first.
        Supabase cancels the code when a password changes, so ask for a new one afterwards. */
     const p = await supabase(settings, "/auth/v1/admin/users/" + encodeURIComponent(link.j.id), { method: "PUT", body: { password } });
-    link = p.ok ? await generate() : { ok: false, status: p.status, j: { msg: "password not replaced" } };
+    link = p.ok ? await generate() : { ok: false, status: p.status, j: await p.json().catch(() => ({})) };
   }
-  if (link.ok) return { mail: MAILS[type](`${APP_ORIGIN}/app#token_hash=${encodeURIComponent(link.j.hashed_token)}&type=${type}`) };
+  if (link.ok) return { mail: MAILS[type](`${APP_ORIGIN}/app#token_hash=${encodeURIComponent(link.j.hashed_token)}&type=${type}${key ? "&k=" + key : ""}`) };
   if (link.j.error_code === "user_not_found") return {};
   if (link.j.error_code === "email_exists") return { mail: MAILS.exists() };
   console.error("Supabase refused the link:", link.status, link.j.error_code, link.j.msg);

@@ -40,7 +40,7 @@ export function fakeSupabase() {
     if (b.type === "signup" && user?.confirmed) return reply({ error_code: "email_exists" }, 422);
     if (!user) db.users[b.email] = { id: "u-" + b.email, password: b.password, name: b.data?.name };
     db.users[b.email].code = "code" + ++db.codes;                 // a new code replaces the last one
-    return reply({ id: db.users[b.email].id, hashed_token: db.users[b.email].code, verification_type: b.type });
+    return reply({ id: db.users[b.email].id, hashed_token: db.users[b.email].code, verification_type: b.type, ...(user?.confirmed ? { email_confirmed_at: "1" } : {}) });
   };
   const handle = async (url, o = {}) => {
     const u = String(url), body = o.body ? JSON.parse(o.body) : null;
@@ -49,6 +49,7 @@ export function fakeSupabase() {
     if (u.endsWith("/rpc/claim_auth_email")) return reply(db.limit);
     if (u.endsWith("/admin/generate_link")) return link(body);
     if (u.includes("/admin/users/")) {
+      if (db.failPassword) return reply({ msg: "boom" }, 500);
       const user = Object.values(db.users).find((x) => u.endsWith(encodeURIComponent(x.id)));
       Object.assign(user, { password: body.password, code: null });   // like Supabase: a new password cancels the code
       return reply({});

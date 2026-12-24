@@ -3,7 +3,7 @@ document.addEventListener("click",async e=>{
   if(S.lfOpen&&!e.target.closest("#lfPanel,[data-act=lfopen]"))lfToggle(false);
   const t=e.target.closest("button,.sheet-bg");if(!t)return;
   if(t.id==="sheet"&&e.target===t)return closeSheet();
-  if(t.dataset.av){S.av=t.dataset.av;S.aerr="";S.sync="";return render()}                      /* sign-in screen: Sign in / Create account / Forgot password */
+  if(t.dataset.av){Account.dropLink();S.av=t.dataset.av;S.aerr="";S.sync="";return render()}                      /* sign-in screen: Sign in / Create account / Forgot password */
   if(t.dataset.t){S.tab=t.dataset.t;S.svcForm=null;S.flash="";scrollTo(0,0);return render()}
   if(t.dataset.theme){Prefs.set("theme",t.dataset.theme);return render()}
   if(t.dataset.del){const rec=findLog(t.dataset.del);try{await api("DELETE","/logs/"+t.dataset.del);if(rec)undoToast([rec])}catch(e){alert(e.message)}return refresh()}
