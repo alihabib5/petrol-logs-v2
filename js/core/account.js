@@ -1,6 +1,6 @@
 /* Safri accounts: sign in with an email and password (2.20.0).
    An account only says who you are (name, email). The browser talks to Supabase Auth directly with the publishable key. Passwords are handled by Supabase Auth, which stores them hashed;
-   this app never keeps one. Vehicle records stay on the device until the user connects a Google Sheet (see js/ui/connect.js). */
+   this app never keeps one. The confirm and password reset emails come from our own Gmail: /api/auth-email (api/auth-email.mjs, on Vercel). Vehicle records stay on the device until the user connects a Google Sheet (see js/ui/connect.js). */
 const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const Account={
   ok:()=>!!(PETROL_CONFIG.SUPABASE_URL&&PETROL_CONFIG.SUPABASE_PUBLISHABLE_KEY),
@@ -11,6 +11,13 @@ const Account={
     catch(e){throw new Error("No internet connection. Connect and try again.")}
     const j=await r.json().catch(()=>({}));
     return{ok:r.ok,status:r.status,j};
+  },
+  /* ask our server to send an account email; its error text is written for people */
+  async mail(body){
+    let r;
+    try{r=await fetch("/api/auth-email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}
+    catch(e){throw new Error("No internet connection. Connect and try again.")}
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Could not send the email. Try again in a few minutes.")}
   },
   /* what is saved in this browser: the session and the plain facts about the person (never the password) */
   save(s){
@@ -44,30 +51,26 @@ const Account={
     if(!name)throw new Error("Enter your name");
     if(name.length>60)throw new Error("Your name can be at most 60 characters");
     if(!EMAIL_RE.test(email))throw new Error("Enter a valid email");
-    const pe=this.pwError(f.password);if(pe)throw new Error(pe);
-    if(f.password!==f.confirm)throw new Error("The two passwords do not match");
-    const r=await this.req("/auth/v1/signup?redirect_to="+encodeURIComponent(location.origin+"/app"),{email,password:f.password,data:{name}});
-    if(!r.ok){
-      const m=r.j.msg||r.j.message||"";
-      if(/password/i.test(m))throw new Error(m);
-      throw new Error("Could not create the account. If you already have one, sign in instead.");
-    }
-    if(r.j.access_token){Auth.startAccount(this.save({...r.j,user:this.userOf(r.j.user)}));return{}}
-    return{needsConfirm:true,email};              /* the project asks new users to confirm their email first */
+    await this.mail({action:"signup",name,email});
+    return{email};                                /* they choose a password from the link in the email */
   },
   async forgot(email){
     email=email.trim().toLowerCase();
     if(!EMAIL_RE.test(email))throw new Error("Enter the email you signed up with");
-    const r=await this.req("/auth/v1/recover?redirect_to="+encodeURIComponent(location.origin+"/app"),{email});
-    if(r.status===429)throw new Error("Too many requests. Wait a few minutes and try again.");
-    if(!r.ok&&r.status>=500)throw new Error("Could not send the email. Try again.");
+    await this.mail({action:"recover",email});
   },
-  /* A link from one of our emails (confirm account, reset password) opens the app with the session after "#" in the address */
+  /* A link from one of our emails (confirm account, reset password) opens the app with a one-time code after "#", where servers never see it */
   readHash(){
-    const h=location.hash.replace(/^#/,"");if(!/(^|&)access_token=/.test(h))return null;
-    const p=new URLSearchParams(h);
+    const p=new URLSearchParams(location.hash.replace(/^#/,"")),code=p.get("token_hash"),type=p.get("type");
+    if(!code||!["signup","recovery"].includes(type))return null;
     try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
-    return{type:p.get("type")||"",access:p.get("access_token"),refresh:p.get("refresh_token")||"",expires:+p.get("expires_in")||3600};
+    return{type,code};
+  },
+  /* swap the one-time code for a session */
+  async openLink({type,code}){
+    const r=await this.req("/auth/v1/verify",{type,token_hash:code});
+    if(!r.ok||!r.j.access_token)throw new Error(r.status>=500||r.status===429?"Could not open the link. Try again in a few minutes.":"This link has expired or was already used. Ask for a new one.");
+    return{email:r.j.user&&r.j.user.email||"",access:r.j.access_token,refresh:r.j.refresh_token||"",expires:r.j.expires_in||3600};
   },
   async finishLink(h){
     const r=await this.req("/auth/v1/user",null,{method:"GET",token:h.access});

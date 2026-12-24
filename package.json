@@ -1,0 +1,15 @@
+{
+  "name": "safri",
+  "private": true,
+  "description": "Only for the /api functions on Vercel. The app itself has no build step and no packages.",
+  "dependencies": {
+    "@vercel/functions": "^4.0.8",
+    "nodemailer": "^11.1.0"
+  },
+  "devDependencies": {
+    "smtp-server": "^3.23.1"
+  },
+  "scripts": {
+    "test": "node --test --experimental-test-coverage --test-coverage-include=api/** tests/*.test.mjs"
+  }
+}

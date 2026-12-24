@@ -7,9 +7,8 @@ async function submitAuth(f){
   try{
     if(kind==="in"){await Account.login(v("email"),v("password"));await afterAccountSignIn()}
     else if(kind==="up"){
-      const r=await Account.signup({name:v("name"),email:v("email"),password:v("password"),confirm:v("confirm")});
-      if(r.needsConfirm){S.av="sent";S.ainfo=r.email;S.sync="";render();return}
-      await afterAccountSignIn();
+      const r=await Account.signup({name:v("name"),email:v("email")});
+      S.av="sent";S.ainfo=r.email;S.sync="";render();return;
     }
     else if(kind==="forgot"){await Account.forgot(v("email"));S.av="sentreset";render();return}
     else if(kind==="reset"){await Account.finishReset(v("password"),v("confirm"));await afterAccountSignIn()}

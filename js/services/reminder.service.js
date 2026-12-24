@@ -1,5 +1,5 @@
-/* Reminder: when a saved fuel log takes a vehicle to (or past) a service km, ask the service-reminder Edge Function to email the signed-in user.
-   The function takes the address from the verified sign-in, never from here, and sends each reminder once even from two devices.
+/* Reminder: when a saved fuel log takes a vehicle to (or past) a service km, ask /api/service-reminder (on Vercel, sends through Gmail) to email the signed-in user.
+   It takes the address from the verified sign-in, never from here, and sends each reminder once even from two devices.
    Nothing is sent in offline mode or when the user switched the emails off. No signal or a failed send: the vehicle waits here and is tried again later. */
 const Reminder={
   busy:false,next:0,
@@ -30,12 +30,11 @@ const Reminder={
     }finally{this.busy=false}
   },
   async send(v,items){
-    const c=PETROL_CONFIG,body={vehicle:{plate:v.plate,name:v.name},odometer:ServiceLogService.odo(v.id),items};
+    const body={vehicle:{plate:v.plate,name:v.name},odometer:ServiceLogService.odo(v.id),items};
     if(Auth.mode==="google"){if(!Auth.token||Date.now()>=Auth.exp)return false;body.google_token=Auth.token}
     else{if(await Account.renew()!=="ok")return false;body.account_token=kv.get("petrol-acct").access}
     try{
-      const r=await fetch(c.SUPABASE_URL.replace(/\/$/,"")+"/functions/v1/service-reminder",{method:"POST",
-        headers:{"Content-Type":"application/json",apikey:c.SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify(body)});
+      const r=await fetch("/api/service-reminder",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       if(r.ok)return true;
     }catch(e){}
     this.next=Date.now()+5*60000;return false;               /* do not hammer a server that is failing */

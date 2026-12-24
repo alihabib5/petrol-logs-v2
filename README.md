@@ -81,12 +81,11 @@ One-time setup in the Supabase dashboard (project `ffzaaamamplyiiywuwiq`):
 Never put the secret key (`sb_secret_…`) in this repo or in `js/config.js`.
 
 ## Accounts with an email and password (2.20.0)
-People can **Create account** (name, email, password) and sign in with the email and password, as an alternative to Google. An account only says who the person is; **vehicle records stay on the device** until they connect a Google Sheet (a guided tutorial opens after the first sign-in, and from Account → Google Sheet). Connecting signs them in to Google, reads their sheet, and adds whatever this device has that the sheet lacks, so nothing is lost or duplicated. Passwords are handled by **Supabase Auth** (stored hashed) and the app never keeps one. The browser calls Supabase Auth directly with the publishable key (`/auth/v1/signup`, `/token`, `/recover`, `/user`); there is no extra table or function. Code: `js/core/account.js`, `js/ui/views/login.js`, `js/ui/connect.js`.
+People can **Create account** (name and email), choose a password from the link we email them, and then sign in with the email and password, as an alternative to Google. The password is chosen after the link is opened so that only the owner of the inbox can set it. An account only says who the person is; **vehicle records stay on the device** until they connect a Google Sheet (a guided tutorial opens after the first sign-in, and from Account → Google Sheet). Connecting signs them in to Google, reads their sheet, and adds whatever this device has that the sheet lacks, so nothing is lost or duplicated. Passwords are handled by **Supabase Auth** (stored hashed) and the app never keeps one. The browser calls Supabase Auth directly with the publishable key (`/auth/v1/token`, `/verify`, `/user`). Creating an account and asking for a password reset go through `/api/auth-email`, which emails the link from our own Gmail (see "Emails through Gmail"). Code: `js/core/account.js`, `js/ui/views/login.js`, `js/ui/connect.js`.
 
 One-time setup in the Supabase dashboard (project `ffzaaamamplyiiywuwiq`):
-1. **Authentication → Providers → Email:** keep it on. Set the minimum password length to 8. Choose whether to **Confirm email** (the app handles both).
-2. **Authentication → URL Configuration:** Site URL `https://safri.vercel.app`; add `https://safri.vercel.app/app` (and `http://localhost:8000/app` for testing) to Redirect URLs. Without this the confirm and reset links will not land back in the app.
-3. **Email sending:** Supabase's built-in email service sends only a few emails per hour, which is not enough for real users. Set up your own SMTP sender (Authentication → SMTP Settings) before opening sign-ups.
+1. **Authentication → Providers → Email:** keep it on, with **Confirm email** on. Set the minimum password length to 8.
+2. Do the setup in "Emails through Gmail". Supabase's own email sender, its SMTP settings and its redirect URLs are not used.
 To see who has an account, or delete one: **Authentication → Users**.
 
 ## Home charging (2.11.0)
@@ -108,14 +107,26 @@ Code: `js/services/service-log.service.js`, `js/ui/service-form.js` (form and Pa
 
 ## Service reminders by km, with an email (2.21.0)
 Reminders depend on km only, never on dates. The current km is the highest odometer in the fuel logs and service visits; a visit saved without an odometer uses the last fuel log up to that day. When a fuel log is added or edited and the vehicle has reached (or passed) the next-service km or a part's km, a signed-in user gets one email. No signal, or a failed send: it waits on the device and is tried again. Switch: Account → Service emails. Offline mode sends nothing.
-Code: `ServiceLogService.due()`, `js/services/reminder.service.js`, `supabase/functions/service-reminder/index.ts`. The function emails only the address in the caller's verified token and stores only a hash per reminder (`public.service_reminders`), with a daily limit per user.
+Code: `ServiceLogService.due()`, `js/services/reminder.service.js`, `api/service-reminder.mjs`. The function emails only the address in the caller's verified token and stores only a hash per reminder (`public.service_reminders`), with a daily limit per user.
 
-One-time setup (emails do not go out until this is done; the rest of the app works without it):
-1. **Brevo** (brevo.com): create an account, verify a sender address under Senders, and create an API key.
-2. **Supabase → SQL Editor:** paste and run `supabase/migrations/20261224000000_service_reminders.sql`.
-3. **Supabase → Edge Functions → Secrets:** add `BREVO_API_KEY` (the key) and `REMINDER_FROM` (the verified sender address). Never put the key in this repo.
-4. **Supabase → Edge Functions → Deploy a new function → Via editor:** name it `service-reminder`, paste `supabase/functions/service-reminder/index.ts`, deploy, then turn **Enforce JWT verification off**.
-The same Brevo account can also be the SMTP sender for the sign-up and password emails (Authentication → SMTP Settings).
+## Emails through Gmail (2.21.0)
+All emails (confirm account, reset password, service due) are sent by our own code on Vercel through Gmail with an app password, the same way as Scraping Hub, and not by Supabase. Supabase still keeps the accounts and passwords. Code: `api/_shared.mjs` (settings and sending), `api/auth-email.mjs`, `api/service-reminder.mjs`; `package.json` exists only for these.
+Account emails can be asked for by anyone, so they are limited (`public.claim_auth_email`): 5 an hour and 10 a day to one address, 20 an hour and 40 a day from one connection, 300 a day in total. Service emails stop at 150 reminders a day in total, so both together stay under Gmail's limit of about 500 a day.
+
+One-time setup. **Without it nobody can create an account or reset a password**, and no service emails go out:
+1. **Gmail:** in the sending account turn on 2-Step Verification, then create an app password at myaccount.google.com/apppasswords. Changing the Google password cancels it.
+2. **Supabase → SQL Editor:** paste and run `supabase/migrations/20261224000000_service_reminders.sql`, then `supabase/migrations/20261224000001_auth_emails.sql`.
+3. **Vercel → the Safri project → Settings → Environment Variables:** add the settings below, then redeploy.
+
+| Name | Value |
+|---|---|
+| `SMTP_USERNAME` | the Gmail address |
+| `SMTP_PASSWORD` | the app password |
+| `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → Secret key |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM` | optional; default `smtp.gmail.com`, `587`, `Safri <the Gmail address>` |
+
+This repo is public: never write any of these values in a file here. If an email does not arrive, the reason is in Vercel → Logs.
+Tests: `npm install`, then `npm test` (a fake mail server and a fake Supabase; nothing is sent).
 
 ## Fill-up form: price, litres and total are linked
 Price per litre x litres = total. Enter any two and the third is calculated: price + total gives litres, litres + total gives price, litres + price gives total (2 decimals).

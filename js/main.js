@@ -8,9 +8,12 @@ function openQuickAdd(){
   logForm();
 }
 (async()=>{
-  const link=Account.readHash();                                    /* an email link: choose a new password, or confirm the account */
-  if(link&&link.type==="recovery"){Auth.mode=null;S.av="reset";S.rec=link;render();return}
-  if(link&&link.type==="signup"){try{await Account.finishLink(link);await afterAccountSignIn();return}catch(e){S.sync=e.message}}
+  const link=Account.readHash();                                    /* an email link (new account or forgotten password): choose a password, then signed in */
+  const who=(kv.get({account:"petrol-acct",google:"petrol-user"}[localStorage.getItem("petrol-mode")])||{}),now=who.email||who.user&&who.user.email;
+  if(link&&(!now||confirm("You are signed in as "+now+". Open this email link and leave that account?"))){
+    try{S.rec=await Account.openLink(link);Auth.mode=null;S.av="reset";render();return}
+    catch(e){S.sync=e.message;if(now)alert(e.message)}              /* signed in: there is no sign-in screen to show it on */
+  }
   const m=localStorage.getItem("petrol-mode");
   if(m==="local"){Auth.mode="local";DB.load();await refresh();openQuickAdd()}
   else if(m==="google"&&Auth.configured()){

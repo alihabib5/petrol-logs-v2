@@ -10,3 +10,6 @@ marketing/
 
 # SAFRI HAIL is its own app with its own repository; it lives in this folder while it is built
 safri-hail/
+
+# Packages for /api (installed by Vercel)
+node_modules/
