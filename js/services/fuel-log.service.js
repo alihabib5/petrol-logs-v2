@@ -24,7 +24,7 @@ const FuelLogService={
   /* Send a change to the sheet. With no signal (or earlier changes still waiting) it goes to the Outbox instead, so it is never lost
      and order is kept; any other error (for example Google refusing it) is shown to the user as before. */
   async send(op,plate,id,log){
-    if(Auth.mode!=="google")return;
+    if(!Auth.synced())return;
     if(!Outbox.list().length&&navigator.onLine!==false){
       try{return await remote(op,op==="deleteLog"?{plate,id}:{plate,log})}
       catch(e){if(!Outbox.retryable(e))throw e}

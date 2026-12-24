@@ -80,6 +80,15 @@ One-time setup in the Supabase dashboard (project `ffzaaamamplyiiywuwiq`):
 4. See who signed in: **Table Editor → app_users**.
 Never put the secret key (`sb_secret_…`) in this repo or in `js/config.js`.
 
+## Accounts with an email and password (2.20.0)
+People can **Create account** (name, email, password) and sign in with the email and password, as an alternative to Google. An account only says who the person is; **vehicle records stay on the device** until they connect a Google Sheet (a guided tutorial opens after the first sign-in, and from Account → Google Sheet). Connecting signs them in to Google, reads their sheet, and adds whatever this device has that the sheet lacks, so nothing is lost or duplicated. Passwords are handled by **Supabase Auth** (stored hashed) and the app never keeps one. The browser calls Supabase Auth directly with the publishable key (`/auth/v1/signup`, `/token`, `/recover`, `/user`); there is no extra table or function. Code: `js/core/account.js`, `js/ui/views/login.js`, `js/ui/connect.js`.
+
+One-time setup in the Supabase dashboard (project `ffzaaamamplyiiywuwiq`):
+1. **Authentication → Providers → Email:** keep it on. Set the minimum password length to 8. Choose whether to **Confirm email** (the app handles both).
+2. **Authentication → URL Configuration:** Site URL `https://safri.vercel.app`; add `https://safri.vercel.app/app` (and `http://localhost:8000/app` for testing) to Redirect URLs. Without this the confirm and reset links will not land back in the app.
+3. **Email sending:** Supabase's built-in email service sends only a few emails per hour, which is not enough for real users. Set up your own SMTP sender (Authentication → SMTP Settings) before opening sign-ups.
+To see who has an account, or delete one: **Authentication → Users**.
+
 ## Home charging (2.11.0)
 Electric vehicle charges are **Home** or **Public**, with the battery % at plug-in and at unplug. Efficiency = km between charges ÷ battery % used (km per 1%), or km/kWh once the battery size is known (typed in Charging settings, or learned from a public receipt: kWh ÷ % added). Home cost = % added × battery size ÷ 0.9 × the rate per unit (from the electricity bill: amount ÷ units). Code: `AnalyticsService.computeEV`, `learnedCap` / `evCap` / `CHARGE_LOSS` in `js/services/vehicle.service.js`, `evForm` in `js/ui/forms.js`. Government subsidy applies to petrol only.
 

@@ -3,6 +3,7 @@ document.addEventListener("click",async e=>{
   if(S.lfOpen&&!e.target.closest("#lfPanel,[data-act=lfopen]"))lfToggle(false);
   const t=e.target.closest("button,.sheet-bg");if(!t)return;
   if(t.id==="sheet"&&e.target===t)return closeSheet();
+  if(t.dataset.av){S.av=t.dataset.av;S.aerr="";S.sync="";return render()}                      /* sign-in screen: Sign in / Create account / Forgot password */
   if(t.dataset.t){S.tab=t.dataset.t;S.svcForm=null;S.flash="";scrollTo(0,0);return render()}
   if(t.dataset.theme){Prefs.set("theme",t.dataset.theme);return render()}
   if(t.dataset.del){const rec=findLog(t.dataset.del);try{await api("DELETE","/logs/"+t.dataset.del);if(rec)undoToast([rec])}catch(e){alert(e.message)}return refresh()}
@@ -26,6 +27,13 @@ document.addEventListener("click",async e=>{
     try{await api("DELETE","/services/"+x.id);S.flash="Service on "+fmtDate(x.date)+" deleted"}catch(e){alert(e.message)}return refresh()}
   const a=t.dataset.act;if(!a)return;
   if(a==="close")closeSheet();
+  if(a==="showpw"){const ids=t.dataset.for==="a_p"?["a_p","a_c"]:[t.dataset.for],show=t.getAttribute("aria-pressed")!=="true";ids.forEach(i=>{const el=$("#"+i);if(el)el.type=show?"text":"password"});
+    t.setAttribute("aria-pressed",show);t.textContent=show?"Hide":"Show";t.setAttribute("aria-label",show?"Hide password":"Show password")}
+  if(a==="opentut")openTutorial(0);
+  if(a==="tut-next"){S.tut++;renderTut()}
+  if(a==="tut-back"){S.tut--;renderTut()}
+  if(a==="tut-connect")connectSheet();
+  if(a==="disconnect")disconnectSheet();
   if(a==="backup")downloadBackup();
   if(a==="restorepick")$("#rs_f").click();
   if(a==="dorestore")guard(()=>runRestore(t));
@@ -77,6 +85,7 @@ document.addEventListener("change",e=>{
   if(i==="rm"&&/^\d{4}-(0[1-9]|1[0-2])$/.test(e.target.value)){S.month=e.target.value;refresh()}
   if(i==="rv"){S.rv=e.target.value;refresh()}
 });
+document.addEventListener("submit",e=>{const f=e.target.closest("form[data-form]");if(!f)return;e.preventDefault();submitAuth(f)});
 async function doSignIn(){
   S.busy=true;S.sync="";render();
   try{await Auth.signIn(false);Track.ping(true);DB.load();await SyncService.pull();S.vid=null}   /* Track: sign-in record, not awaited */

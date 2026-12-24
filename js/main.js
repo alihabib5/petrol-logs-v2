@@ -8,6 +8,9 @@ function openQuickAdd(){
   logForm();
 }
 (async()=>{
+  const link=Account.readHash();                                    /* an email link: choose a new password, or confirm the account */
+  if(link&&link.type==="recovery"){Auth.mode=null;S.av="reset";S.rec=link;render();return}
+  if(link&&link.type==="signup"){try{await Account.finishLink(link);await afterAccountSignIn();return}catch(e){S.sync=e.message}}
   const m=localStorage.getItem("petrol-mode");
   if(m==="local"){Auth.mode="local";DB.load();await refresh();openQuickAdd()}
   else if(m==="google"&&Auth.configured()){
@@ -19,6 +22,12 @@ function openQuickAdd(){
       await refresh();
       try{await Auth.signIn(true);Track.ping();DB.load();await SyncService.pull()}catch(e){Auth.mode=null;S.sync=""}
     }
+  }
+  else if(m==="account"&&Account.restore()){
+    DB.load();await refresh();openQuickAdd();
+    const st=await Account.renew();                                   /* a lost connection never signs anyone out */
+    if(st==="expired"){Auth.signOut();S.sync="Your session ended. Please sign in again."}
+    else if(Auth.synced()){try{if(Auth.needsReconnect)await Auth.request(true);await SyncService.pull()}catch(e){if(!Auth.token)Auth.needsReconnect=true}}
   }
   refresh();
 })();

@@ -176,7 +176,7 @@ const Gs={
 };
 /* Used by the services: talks to Google when signed in, otherwise does nothing (local mode). */
 async function remote(action,p={}){
-  if(Auth.mode!=="google")return null;
+  if(!Auth.synced())return null;
   if(action==="all")return Gs.all();
   await Gs[action](p);return{};
 }

@@ -5,8 +5,29 @@
 const SCOPE="https://www.googleapis.com/auth/drive.file openid email profile";
 const kv={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const Auth={
-  mode:null,user:null,token:null,exp:0,client:null,_rej:null,needsReconnect:false,
-  get id(){return this.mode==="google"&&this.user?this.user.sub:"local"},
+  mode:null,user:null,token:null,exp:0,client:null,_rej:null,needsReconnect:false,glink:null,   /* mode: "google" | "account" (email and password) | "local"; glink: the Google account connected to an account user */
+  get id(){return(this.mode==="google"||this.mode==="account")&&this.user?this.user.sub:"local"},
+  /* records go to a Google Sheet: a Google sign-in, or an account user who connected Google */
+  synced(){return this.mode==="google"||(this.mode==="account"&&!!this.glink)},
+  hint(){return this.mode==="account"?(this.glink&&this.glink.includes("@")?this.glink:undefined):(this.user&&this.user.email||undefined)},
+  /* an account user signs in; any Google connection and its token are restored with them */
+  startAccount(u){
+    this.user=u;this.mode="account";Gs.id=null;
+    this.glink=kv.get("petrol-glink:"+u.sub)||null;this.token=null;this.exp=0;this.needsReconnect=false;
+    if(this.glink){const t=kv.get("petrol-gtoken:"+u.sub);if(t&&t.t&&t.exp>Date.now()+60000){this.token=t.t;this.exp=t.exp}else this.needsReconnect=true}
+    try{localStorage.setItem("petrol-mode","account")}catch(e){}
+  },
+  /* connect a Google account to an account user so their records can live in a Google Sheet */
+  async linkGoogle(){
+    const t=await this.request(false);
+    const g=await(await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+t}})).json().catch(()=>({}));
+    this.glink=g.email||"Google account";kv.set("petrol-glink:"+this.user.sub,this.glink);this.keep();
+  },
+  unlinkGoogle(){
+    try{if(this.token&&window.google)google.accounts.oauth2.revoke(this.token,()=>{})}catch(e){}
+    const sub=this.user&&this.user.sub;if(sub){kv.del("petrol-glink:"+sub);kv.del("petrol-gtoken:"+sub)}
+    this.glink=null;this.token=null;this.exp=0;this.needsReconnect=false;Gs.id=null;
+  },
   configured:()=>/\.apps\.googleusercontent\.com$/.test(PETROL_CONFIG.GOOGLE_CLIENT_ID)&&!/^PASTE/.test(PETROL_CONFIG.GOOGLE_CLIENT_ID),
   /* Restore the previous Google session from this browser. Returns false if there is none (then the old silent path is used). */
   restore(){
@@ -17,8 +38,8 @@ const Auth={
     else{this.token=null;this.exp=0;this.needsReconnect=true}
     return true;
   },
-  keep(){kv.set("petrol-user",this.user);kv.set("petrol-token",{t:this.token,exp:this.exp})},
-  expire(){this.token=null;this.exp=0;kv.del("petrol-token");this.needsReconnect=true;setTimeout(render,0)},
+  keep(){if(this.mode==="account")return kv.set("petrol-gtoken:"+this.user.sub,{t:this.token,exp:this.exp});kv.set("petrol-user",this.user);kv.set("petrol-token",{t:this.token,exp:this.exp})},
+  expire(){this.token=null;this.exp=0;kv.del(this.mode==="account"&&this.user?"petrol-gtoken:"+this.user.sub:"petrol-token");this.needsReconnect=true;setTimeout(render,0)},
   async lib(){
     for(let i=0;i<100&&!(window.google&&google.accounts&&google.accounts.oauth2);i++)await new Promise(r=>setTimeout(r,100));
     if(!(window.google&&google.accounts&&google.accounts.oauth2))throw new Error("Google sign-in could not load. Check your internet connection.");
@@ -29,7 +50,7 @@ const Auth={
       this._rej=rej;
       this.client=this.client||google.accounts.oauth2.initTokenClient({client_id:PETROL_CONFIG.GOOGLE_CLIENT_ID,scope:SCOPE,callback:()=>{},error_callback:e=>this._rej(new Error(e.message||e.type||"Sign-in cancelled"))});
       this.client.callback=r=>{if(r.error)return rej(new Error(r.error_description||r.error));this.token=r.access_token;this.exp=Date.now()+(r.expires_in-60)*1000;this.needsReconnect=false;if(this.user)this.keep();res(r.access_token)};
-      this.client.requestAccessToken({prompt:silent?"none":"",hint:this.user&&this.user.email||undefined}); /* hint = the remembered account, so no account chooser */
+      this.client.requestAccessToken({prompt:silent?"none":"",hint:this.hint()}); /* hint = the remembered account, so no account chooser */
     });
   },
   async signIn(silent){
@@ -48,7 +69,10 @@ const Auth={
   },
   signOut(){
     try{if(this.token&&window.google)google.accounts.oauth2.revoke(this.token,()=>{})}catch(e){}
-    if(this.mode=="google")DB.clear();Gs.id=null;   /* a Google user's data is safe in their Sheet; offline data exists only in this browser, so it is kept */this.token=null;this.exp=0;this.user=null;this.mode=null;this.needsReconnect=false;
-    localStorage.removeItem("petrol-mode");kv.del("petrol-user");kv.del("petrol-token");
+    const sub=this.user&&this.user.sub;
+    if(this.synced())DB.clear();Gs.id=null;   /* records of a synced user are safe in their Sheet; records that exist only on this device are kept */
+    if(this.mode==="account"){kv.del("petrol-acct");if(sub)kv.del("petrol-gtoken:"+sub)}else{kv.del("petrol-user");kv.del("petrol-token")}
+    this.token=null;this.exp=0;this.user=null;this.mode=null;this.glink=null;this.needsReconnect=false;
+    localStorage.removeItem("petrol-mode");
   }
 };

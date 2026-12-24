@@ -2,6 +2,15 @@
 
 All notable changes to Safri (formerly Sawari and Petrol Log). Newest first.
 
+## [2.20.0] - 2026-12-16
+### Added
+- **Create an account and sign in with an email and password.** The sign-in screen now has **Sign in** and **Create account** (name, email, password), a **Forgot your password?** link that emails a reset link, and the existing **Sign in with Google** and **Continue without sign-in**. Passwords are handled by Supabase Auth and never kept by the app.
+- **Connect your Google Sheet tutorial.** An account keeps its records on the device until a Google Sheet is connected. After the first sign-in a four-step guide opens (why, getting a Google account, connecting, done), and it can be reopened from Account → Google Sheet or the banner on Home. Connecting reads the sheet and adds whatever this device has that the sheet lacks; nothing is lost or duplicated, and if it fails the device keeps its records as they were. **Disconnect** is there too.
+- Supabase: uses the built-in Email sign-in of Supabase Auth, called straight from the browser; no extra table or function. Setup steps in the README.
+### Changed
+- Everything that used to ask "is this a Google sign-in?" before talking to the sheet (sync, offline queue, receipts, backup and restore) now asks "are the records synced to a sheet?", so it works the same for an account that has connected Google.
+- The Privacy Policy, Terms and landing page describe accounts and what is kept.
+
 ## [2.19.0] - 2026-12-16
 ### Changed
 - **Easier to see in the sun.** The edges of text fields, date buttons, switches and checkboxes were a very pale grey (1.5:1 against white); they now meet the 3:1 rule for interface edges (3.4:1 in the light theme, 3.3:1 in the dark one). Text colours were checked pair by pair and already meet WCAG AA (4.5:1) in both themes.

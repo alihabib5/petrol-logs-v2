@@ -7,3 +7,6 @@
 
 # Marketing material (promo videos, audio, scripts) stays on this computer, never in the repo or on the website
 marketing/
+
+# SAFRI HAIL is its own app with its own repository; it lives in this folder while it is built
+safri-hail/

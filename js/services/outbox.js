@@ -11,7 +11,7 @@ const Outbox={
   },
   save(){try{localStorage.setItem(this.key(),JSON.stringify(this._q))}catch(e){}},
   /* the entry is waiting to upload */
-  has(id){return Auth.mode==="google"&&this.list().some(o=>o.id===id)},
+  has(id){return Auth.synced()&&this.list().some(o=>o.id===id)},
   /* worth keeping the change and trying again later: no network, or Google needs the user to reconnect */
   retryable(e){return navigator.onLine===false||(e&&e.name==="TypeError"&&/fetch|network|load failed/i.test(e.message))||/could not load|reconnect/i.test((e&&e.message)||"")},
   push(op,plate,id,log){
@@ -28,7 +28,7 @@ const Outbox={
   /* Upload everything waiting. Stops (and throws) when there is still no connection, so the caller never replaces its cache
      with older sheet data. An entry Google rejects for another reason stays, with its message, and the rest go on. */
   async flush(){
-    if(this.busy||Auth.mode!=="google"||!this.list().length)return;
+    if(this.busy||!Auth.synced()||!this.list().length)return;
     this.busy=true;
     try{
       for(const o of [...this.list()]){
@@ -56,7 +56,7 @@ const Outbox={
   failed(){return this.list().filter(o=>o.err)},
   /* back online: upload, refresh from the sheet, redraw */
   async auto(){
-    if(Auth.mode!=="google"||Auth.needsReconnect||!this.list().length||this.busy||S.syncing)return;
+    if(!Auth.synced()||Auth.needsReconnect||!this.list().length||this.busy||S.syncing)return;
     try{await SyncService.pull();S.sync="Synced with Google Drive ✓"}catch(e){}
     refresh();
   }

@@ -43,7 +43,7 @@ const BackupService={
   },
   /* Adds a plan's vehicles and records, a few hundred rows per request to the sheet. Safe to run again if it stops part-way. */
   async apply(p){
-    if(Auth.mode==="google"){
+    if(Auth.synced()){
       if(navigator.onLine===false)throw new Error("Restoring needs a connection. Try again when you are online");
       await Outbox.flush();
     }

@@ -25,7 +25,7 @@ function render(){
     return;
   }
   const views={home:viewHome,log:viewLog,svc:viewService,rep:viewReports,cars:viewVehicles,srv:viewAccount};
-  app.innerHTML=reconnectBanner()+pendingBanner()+views[S.tab]();
+  app.innerHTML=reconnectBanner()+pendingBanner()+connectBanner()+views[S.tab]();
   if(S.tab==="svc"&&S.svcForm){bindSvcForm(app);if(S.entering||!app.dataset.formOpen)setTimeout(()=>$("#s_o")?.focus(),30)}
   app.dataset.formOpen=S.tab==="svc"&&S.svcForm?"1":"";
   if(S.tab==="log"&&$("#dtBody"))drawLog(); /* sets the select-all checkbox state */

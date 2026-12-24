@@ -19,14 +19,14 @@ function gauge(avg,live=true,max=30){   /* max: top of the scale (30 km/L, 12 km
 
 /* Shown while a remembered Google account has no valid token: the app keeps working on saved data. */
 function reconnectBanner(){
-  if(Auth.mode!=="google"||!Auth.needsReconnect)return"";
+  if(!Auth.synced()||!Auth.needsReconnect)return"";
   const b=S.reconnecting;
   return `<div class="recon" role="status"><div><b>Showing your saved data</b><small>${esc(!b&&/^Could not/.test(S.sync)?S.sync:"Reconnect Google to sync with your Drive.")}</small></div><button class="pri" data-act="reconnect" ${b?'disabled aria-busy="true"':""}>${b?'<span class="spin" aria-hidden="true"></span>Connecting':"Reconnect"}</button></div>`;
 }
 
 /* Shown while fill-ups made offline are waiting to upload (or Google refused one) */
 function pendingBanner(){
-  if(Auth.mode!=="google")return"";
+  if(!Auth.synced())return"";
   const n=Outbox.list().length;if(!n)return"";
   const bad=Outbox.failed(),w=n===1?"1 entry":n+" entries";
   const msg=bad.length?`${bad.length} could not be uploaded: ${esc(bad[0].err)}`:"Saved on this device. They upload when you are back online.";

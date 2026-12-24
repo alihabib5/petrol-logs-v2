@@ -3,7 +3,7 @@
 const RC_FOLDER="Safri receipts",RC_KEY=()=>"petrol-rfolder:"+Auth.id;
 const CLIP='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12l-7.5 7.5a5 5 0 01-7-7L13 5a3.3 3.3 0 014.7 4.7L10 17.4a1.7 1.7 0 01-2.4-2.4L14.5 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const Receipt={
-  ok:()=>Auth.mode==="google",
+  ok:()=>Auth.synced(),
   link:rcUrl,
   name:(plate,date,kind)=>(plate+" "+date+" "+(kind||"fuel")+" receipt").replace(/[\\\/:*?"<>|]/g,"-")+".jpg",
   /* longest side 1600 px, JPEG: a phone photo of a few MB becomes about 200 KB */

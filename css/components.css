@@ -156,6 +156,19 @@ input[type=file]{width:100%;padding:10px;border:1px dashed var(--edge);border-ra
 .toast button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:inherit;font-weight:700;text-decoration:underline}
 @media (min-width:900px){.toast{bottom:24px}}
 .rs-list{margin:12px 0 4px;padding-left:20px}.rs-list li{margin:4px 0}
+.auth-form label{display:block;margin-top:14px;font-size:14px;font-weight:600}
+.auth-form .hint{font-size:13px;color:var(--mute);margin-top:4px}
+.auth-form .err{min-height:20px}
+.auth-go{width:100%;min-height:48px;margin-top:6px}
+.auth-tabs{margin:20px 0 4px}
+.pw{display:flex;gap:8px}.pw input{flex:1;min-width:0}.pw-t{flex:none;min-width:64px;padding:0 12px}
+.linkbtn{display:block;margin:10px auto 0;min-height:44px;padding:0 12px;background:transparent;border:0;color:var(--acc-fg);font-weight:600;text-decoration:underline}
+.or{display:flex;align-items:center;gap:12px;margin:20px 0 14px;color:var(--mute);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.auth-cta.alt{margin-top:0}
+.auth-h{font-size:20px;margin:20px 0 8px}.auth-msg p{color:var(--ink);margin:0 0 16px}
+.tut-dots{display:flex;gap:6px;margin-bottom:6px}.tut-dots i{width:28px;height:4px;border-radius:99px;background:var(--line-2)}.tut-dots i.on{background:var(--acc)}
+.tut p{margin:10px 0}.tut ul,.tut ol{margin:8px 0;padding-left:22px}.tut li{margin:8px 0}
 .pend-tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;color:var(--warn,#995500);border:1px dashed currentColor;white-space:nowrap;vertical-align:1px}
 /* Service section on Home: due lines stack; overdue is shown in the error colour */
 .svc-due{display:flex;flex-direction:column;gap:2px}.svc-due .bad{color:var(--err)}
