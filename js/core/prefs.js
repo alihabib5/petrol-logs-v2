@@ -1,7 +1,7 @@
 /* Preferences: theme (system / light / dark) and display currency. Saved on this device. */
 const CURRENCIES=[["PKR","Rs","Pakistani Rupee"],["INR","₹","Indian Rupee"],["USD","$","US Dollar"],["EUR","€","Euro"],["GBP","£","British Pound"],["AED","AED","UAE Dirham"],["SAR","SAR","Saudi Riyal"]];
 const Prefs={
-  d:{theme:"system",cur:"PKR"},pdf:false,
+  d:{theme:"system",cur:"PKR",mail:true},pdf:false,
   load(){try{Object.assign(this.d,JSON.parse(localStorage.getItem("petrol-prefs"))||{})}catch(e){}this.applyTheme()},
   set(k,v){this.d[k]=v;try{localStorage.setItem("petrol-prefs",JSON.stringify(this.d))}catch(e){}if(k==="theme")this.applyTheme()},
   applyTheme(){const r=document.documentElement;if(!r)return;if(this.d.theme==="system")r.removeAttribute("data-theme");else r.setAttribute("data-theme",this.d.theme)},

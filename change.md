@@ -2,6 +2,14 @@
 
 All notable changes to Safri (formerly Sawari and Petrol Log). Newest first.
 
+## [2.21.0] - 2026-12-24
+### Added
+- **Service emails.** When a fuel log you save reaches (or passes) the km of the next service, or of a part with "Replace every N km", Safri emails the address you signed in with, once per reminder. Without a connection it waits and is sent later. Switch it off under Account → Service emails. Needs the one-time setup in the README.
+### Changed
+- **Service reminders go by km, not by date.** The service form asks for the km of the next service only, and parts are tracked by km only. The current km comes from the fuel logs. A service saved without an odometer uses the last fuel log up to that day. Reminders that had only a date or months no longer show: edit the service and enter the km.
+- A part or service is due as soon as the km is reached, not one km later.
+- The Privacy Policy and landing page describe what the emails use.
+
 ## [2.20.0] - 2026-12-16
 ### Added
 - **Create an account and sign in with an email and password.** The sign-in screen now has **Sign in** and **Create account** (name, email, password), a **Forgot your password?** link that emails a reset link, and the existing **Sign in with Google** and **Continue without sign-in**. Passwords are handled by Supabase Auth and never kept by the app.

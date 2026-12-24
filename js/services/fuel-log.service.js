@@ -34,7 +34,7 @@ const FuelLogService={
   async add(b){
     const r=this.build(b,uid("l"));
     await this.send("addLog",b.vehicleId,r.id,r);
-    (DB.l[b.vehicleId]=DB.l[b.vehicleId]||[]).push(r);DB.save();return r;
+    (DB.l[b.vehicleId]=DB.l[b.vehicleId]||[]).push(r);DB.save();Reminder.logged(b.vehicleId);return r;
   },
   /* put back an entry that was just deleted (Undo), with the same id */
   async restore(r){
@@ -44,7 +44,7 @@ const FuelLogService={
   async update(id,b){
     const r=this.build(b,id,id);
     await this.send("updateLog",b.vehicleId,id,r);
-    DB.l[b.vehicleId]=DB.l[b.vehicleId].map(x=>x.id===id?r:x);DB.save();return r;
+    DB.l[b.vehicleId]=DB.l[b.vehicleId].map(x=>x.id===id?r:x);DB.save();Reminder.logged(b.vehicleId);return r;
   },
   async remove(id){
     const vid=Object.keys(DB.l).find(k=>DB.l[k].some(x=>x.id===id));

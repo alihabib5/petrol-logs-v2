@@ -80,6 +80,7 @@ document.addEventListener("change",e=>{
   if(i==="rs_f")return startRestore(e.target);
   if(e.target.dataset&&e.target.dataset.row){const on=e.target.checked;on?S.sel.add(e.target.dataset.row):S.sel.delete(e.target.dataset.row);e.target.closest(".dt-r").classList.toggle("on",on);drawSel();return}
   if(i==="dt_all"){const on=e.target.checked;logFiltered().forEach(x=>on?S.sel.add(x.id):S.sel.delete(x.id));document.querySelectorAll("#dtBody .dt-ck").forEach(c=>{c.checked=on;c.closest(".dt-r").classList.toggle("on",on)});drawSel();return}
+  if(i==="mail"){Prefs.set("mail",e.target.checked);return}
   if(i==="cur"){Prefs.set("cur",e.target.value);render()}
   if(i==="veh"){S.vid=e.target.value;S.sel.clear();S.flash="";refresh()}
   if(i==="rm"&&/^\d{4}-(0[1-9]|1[0-2])$/.test(e.target.value)){S.month=e.target.value;refresh()}

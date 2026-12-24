@@ -24,7 +24,7 @@ Data lives in the owner's own Google Drive (a "Safri" Google Sheet), not on a co
 ## Capabilities and Constraints
 - Vehicles keyed by plate number; type Petrol, Diesel or Electric.
 - Fill-ups / charges: date, optional odometer, price per unit, amount (litres or kWh), total, subsidy, full tank / full charge. Full-tank method for efficiency, with a labelled odometer estimate.
-- Service log: date, odometer, work done, service charge, products bought outside the workshop, total, next-service reminder; per-part replacement intervals with a Parts due panel.
+- Service log: date, odometer, work done, service charge, products bought outside the workshop, total, next-service reminder by km (emailed when a fuel log reaches it); per-part replacement intervals in km with a Parts due panel.
 - Reports per month and vehicle; PDF, Excel, CSV.
 - Tabs: Home, Log, Service, Reports, Vehicles, Users/Account. Bottom tabs on phones, a sidebar on screens 900px and wider.
 - Stack: plain HTML, CSS and JavaScript, no build step, hosted on Vercel; Google sign-in with the `drive.file` scope only.

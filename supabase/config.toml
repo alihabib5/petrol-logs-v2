@@ -4,3 +4,7 @@ project_id = "ffzaaamamplyiiywuwiq"
 # The caller is a Google-signed-in Safri user, not a Supabase user, so the function checks the Google token itself.
 [functions.track-signin]
 verify_jwt = false
+
+# The caller may be a Google user or a Safri account; the function checks either token itself.
+[functions.service-reminder]
+verify_jwt = false

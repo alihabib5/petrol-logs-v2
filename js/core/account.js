@@ -87,7 +87,8 @@ const Account={
     Auth.startAccount(s.user);return true;
   },
   /* Keep the session fresh without ever getting in the way: no connection is not a reason to sign anyone out. */
-  async renew(){
+  renew(){return this._rn=this._rn||this._renew().finally(()=>{this._rn=null})},   /* one at a time: a refresh token works once */
+  async _renew(){
     const s=kv.get("petrol-acct");if(!s)return"expired";
     if(s.exp>Date.now()+60000)return"ok";
     let r;try{r=await this.req("/auth/v1/token?grant_type=refresh_token",{refresh_token:s.refresh})}catch(e){return"offline"}

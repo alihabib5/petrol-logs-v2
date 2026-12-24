@@ -99,12 +99,23 @@ The app was called **Petrol Log**, then **Sawari** (2.9.0), and is now **Safri**
 Choose the type when adding a vehicle. Electric vehicles log charges in kWh (price per kWh, charged to full) and show km per kWh; petrol and diesel log litres and km per litre. All screens, exports and the PDF use the vehicle's own units, and "All vehicles" reports keep litres and kWh apart. The type is stored in row 1 of the vehicle's sheet tab (`Type | Electric`); older tabs without it count as Petrol. Labels: `UNITS` / `UL(vehicle)` in `js/services/vehicle.service.js`.
 
 ## Service log and dashboard layout
-Record each workshop visit: date, odometer, work done, the workshop's service charge, and the products you bought outside the workshop (name, qty, unit price). The total (service charge + products) is added up as you type and saved with the visit. An optional reminder stores the next service date and/or km.
-Each product can also have **Replace every N km / N months** (filled in from your last purchase of that part, or a usual interval for common parts). The **Parts due** panel shows when each part is next due, with OK / Due soon / Overdue; buying the part again restarts its count. Logic: `ServiceLogService.parts()` and `interval()`.
+Record each workshop visit: date, odometer, work done, the workshop's service charge, and the products you bought outside the workshop (name, qty, unit price). The total (service charge + products) is added up as you type and saved with the visit. An optional reminder stores the km of the next service.
+Each product can also have **Replace every N km** (filled in from your last purchase of that part, or a usual interval for common parts). The **Parts due** panel shows when each part is next due, with OK / Due soon / Overdue; buying the part again restarts its count. Logic: `ServiceLogService.parts()` and `interval()`.
 - **Layout:** on a computer the app is a sidebar dashboard (Home, Log, Service, Reports, Vehicles, Users; collapsible; your name and email at the bottom). On phones it keeps the bottom tabs, including **Service**.
 - **Service page:** stat cards, Parts due, the history table with totals, and New/Edit/Delete. `portal.html` redirects here (`index.html?tab=svc`).
 - **Google Sheet:** the **Service log** tab, one row per visit (column B = plate; readable products in column G; columns A and L hidden). Service costs are kept apart from fuel totals and reports.
 Code: `js/services/service-log.service.js`, `js/ui/service-form.js` (form and Parts due panel), `js/ui/views/service.js` (Service page and sidebar), `css/dashboard.css`.
+
+## Service reminders by km, with an email (2.21.0)
+Reminders depend on km only, never on dates. The current km is the highest odometer in the fuel logs and service visits; a visit saved without an odometer uses the last fuel log up to that day. When a fuel log is added or edited and the vehicle has reached (or passed) the next-service km or a part's km, a signed-in user gets one email. No signal, or a failed send: it waits on the device and is tried again. Switch: Account → Service emails. Offline mode sends nothing.
+Code: `ServiceLogService.due()`, `js/services/reminder.service.js`, `supabase/functions/service-reminder/index.ts`. The function emails only the address in the caller's verified token and stores only a hash per reminder (`public.service_reminders`), with a daily limit per user.
+
+One-time setup (emails do not go out until this is done; the rest of the app works without it):
+1. **Brevo** (brevo.com): create an account, verify a sender address under Senders, and create an API key.
+2. **Supabase → SQL Editor:** paste and run `supabase/migrations/20261224000000_service_reminders.sql`.
+3. **Supabase → Edge Functions → Secrets:** add `BREVO_API_KEY` (the key) and `REMINDER_FROM` (the verified sender address). Never put the key in this repo.
+4. **Supabase → Edge Functions → Deploy a new function → Via editor:** name it `service-reminder`, paste `supabase/functions/service-reminder/index.ts`, deploy, then turn **Enforce JWT verification off**.
+The same Brevo account can also be the SMTP sender for the sign-up and password emails (Authentication → SMTP Settings).
 
 ## Fill-up form: price, litres and total are linked
 Price per litre x litres = total. Enter any two and the third is calculated: price + total gives litres, litres + total gives price, litres + price gives total (2 decimals).

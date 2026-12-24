@@ -11,6 +11,8 @@ function viewAccount(){
   ${sy&&Gs.id?inlineSync():`<div class="err" style="color:var(--mute)">${esc(S.sync||"")}</div>`}</div>
   ${a?connectCard():""}
   ${vehicles}
+  ${g&&Account.ok()?`<h2>Service emails</h2><div class="card"><div class="sw" style="margin-top:0"><label id="mail_l" for="mail">Email me when a service is due</label><input id="mail" type="checkbox" role="switch" aria-labelledby="mail_l" ${Prefs.d.mail!==false?"checked":""}></div>
+  <div class="s" style="color:var(--mute);font-size:13px;margin-top:8px">Sent to ${esc(u.email||"your address")} when a fuel log saved on this device reaches the service km.</div></div>`:""}
   <h2>Backup</h2><div class="card"><p class="s" style="margin:0 0 12px;color:var(--mute);font-size:14px">One file with all your vehicles, fill-ups and services. Keep it somewhere safe, or use it to move to another device. Restoring only adds, so nothing you have is replaced. Receipt photos stay in your Drive; the file keeps their links.</p>
   <div class="btns"><button class="ghost" data-act="backup">Download backup</button><button class="ghost" data-act="restorepick">Restore from backup</button></div><input id="rs_f" type="file" accept=".json,application/json" hidden aria-label="Choose a Safri backup file"></div>
   <h2>About</h2><div class="card"><a class="row lnkrow" href="privacy.html"><span class="t">Privacy Policy</span><span class="s" aria-hidden="true">›</span></a><a class="row lnkrow" href="terms.html"><span class="t">Terms of Service</span><span class="s" aria-hidden="true">›</span></a></div>

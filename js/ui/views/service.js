@@ -13,8 +13,7 @@ function viewService(){
   const list=S.svc,today=todayISO(),last=list[0],odo=svcLastOdo();
   const spent=list.reduce((s,x)=>s+(x.total||0),0),prod=list.reduce((s,x)=>s+svcItemsTotal(x.items),0),nItems=list.reduce((s,x)=>s+x.items.length,0);
   let due="",dueSub="No reminder set",dueBad=false;
-  if(last&&last.nextDate){const n=isoDays(today,last.nextDate);dueBad=n<0;due=fmtDate(last.nextDate);dueSub=n<0?"overdue by "+(-n)+" days":n===0?"due today":"in "+n+" days"}
-  else if(last&&last.nextKm!=null){const k=last.nextKm-odo;dueBad=!!odo&&k<0;due=last.nextKm.toLocaleString()+" km";dueSub=odo?(k<0?"overdue by "+(-k).toLocaleString()+" km":k.toLocaleString()+" km to go"):""}
+  if(last&&last.nextKm!=null){const k=last.nextKm-odo;dueBad=!!odo&&k<=0;due=last.nextKm.toLocaleString()+" km";dueSub=!odo?"":k<0?"overdue by "+(-k).toLocaleString()+" km":k===0?"due now":k.toLocaleString()+" km to go"}
   const stat=(l,v,s,bad)=>`<div class="card pt-stat"><span class="l">${l}</span><b class="num ${bad?"bad":""}">${v}</b><small>${s}</small></div>`;
   const ago=last?isoDays(last.date,today):0;
   h+=`<div class="pt-stats">
@@ -23,7 +22,7 @@ function viewService(){
     ${stat("Spent on service",money(spent),list.length+" visit"+(list.length===1?"":"s"))}
     ${stat("Products bought",money(prod),nItems+" item"+(nItems===1?"":"s")+" outside the workshop")}</div>`;
   if(!list.length)return h+`<div class="card pt-empty"><b>No services yet</b><p>Record each workshop visit: the date, odometer, and the products you bought for it. The total is added up for you.</p><button class="pri" data-act="addsvc">${PLUS}New service</button></div>`;
-  h+=`<h2>Parts due</h2><div class="card pt-parts"><div class="pd-g">${partsHTML(ServiceLogService.parts(S.vid,odo,today))}</div></div><h2>Service history</h2>`;
+  h+=`<h2>Parts due</h2><div class="card pt-parts"><div class="pd-g">${partsHTML(ServiceLogService.parts(S.vid))}</div></div><h2>Service history</h2>`;
   h+=`<div class="card pt-table" role="table" aria-label="Service history"><div class="pt-tr pt-th" role="row"><span role="columnheader">Date</span><span role="columnheader">Odometer</span><span role="columnheader">Work and products</span><span role="columnheader" class="r">Service charge</span><span role="columnheader" class="r">Products</span><span role="columnheader" class="r">Total</span><span role="columnheader"><span class="sr">Actions</span></span></div>`;
   h+=list.map(x=>`<div class="pt-tr" role="row"><span role="cell" class="num"><b>${fmtDate(x.date)}</b></span><span role="cell" class="num">${x.odometer!=null?x.odometer.toLocaleString()+" km":"–"}</span>
     <span role="cell" class="pt-wk">${x.work?`<b>${esc(x.work)}</b>`:""}${x.items.length?`<span class="pt-chips">${x.items.map(i=>`<span class="chip num">${esc(i.name)} × ${i.qty} · ${money(i.qty*i.price)}</span>`).join("")}</span>`:""}</span>

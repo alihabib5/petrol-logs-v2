@@ -6,6 +6,7 @@ async function refresh(){
   S.svc=S.vid?await api("GET","/services?vehicle="+encodeURIComponent(S.vid)):[];
   S.report=await api("GET","/reports?month="+S.month+"&vehicle="+encodeURIComponent(S.rv));
   render();
+  Reminder.flush();                                             /* emails that could not be sent earlier; does nothing when none wait */
 }
 
 function render(){
