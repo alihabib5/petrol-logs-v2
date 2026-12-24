@@ -1,7 +1,7 @@
 // Shared by the /api functions on Vercel: settings, Supabase calls with the secret key, and sending through Gmail (SMTP).
 // (Vercel does not serve files that start with "_".)
 // Settings (Vercel > Project > Settings > Environment Variables; never in this public repo):
-//   SMTP_USERNAME (the Gmail address), SMTP_PASSWORD (a Google app password), SUPABASE_SECRET_KEY,
+//   SMTP_USERNAME (the Gmail address), SMTP_PASSWORD (a Google app password), SAFRI_SUPABASE_KEY (the Supabase secret key),
 //   optional SMTP_HOST (smtp.gmail.com), SMTP_PORT (587), SMTP_FROM (Safri <the Gmail address>).
 import nodemailer from "nodemailer";
 
@@ -14,10 +14,11 @@ export const readBody = (req) => req.json().catch(() => null);
 
 /* null when something is missing, so a function can stop before doing anything */
 export function readSettings(env = process.env) {
-  const supabaseKey = env.SUPABASE_SECRET_KEY, login = env.SMTP_USERNAME;
+  /* our own setting first (either case): Vercel's Supabase connection manages SUPABASE_SECRET_KEY, and its value can be out of date */
+  const supabaseKey = (env.SAFRI_SUPABASE_KEY || env.safri_supabase_key || env.SUPABASE_SECRET_KEY || "").trim(), login = env.SMTP_USERNAME;
   const password = (env.SMTP_PASSWORD || "").replace(/\s/g, "");       // Google shows the app password with spaces
   if (!supabaseKey || !login || !password) {
-    console.error("Missing settings: SUPABASE_SECRET_KEY, SMTP_USERNAME and SMTP_PASSWORD are all needed");
+    console.error("Missing settings: SAFRI_SUPABASE_KEY, SMTP_USERNAME and SMTP_PASSWORD are all needed");
     return null;
   }
   return {

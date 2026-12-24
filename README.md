@@ -122,7 +122,7 @@ One-time setup. **Without it nobody can create an account or reset a password**,
 |---|---|
 | `SMTP_USERNAME` | the Gmail address |
 | `SMTP_PASSWORD` | the app password |
-| `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → Secret key |
+| `SAFRI_SUPABASE_KEY` | Supabase → Project Settings → API Keys → Secret key (use the copy button). It is used before `SUPABASE_SECRET_KEY`, which Vercel's Supabase connection manages and which was out of date |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM` | optional; default `smtp.gmail.com`, `587`, `Safri <the Gmail address>` |
 
 This repo is public: never write any of these values in a file here. If an email does not arrive, the reason is in Vercel → Logs.

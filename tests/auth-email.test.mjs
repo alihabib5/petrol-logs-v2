@@ -107,6 +107,16 @@ test("missing settings give 500 and send nothing", async () => {
   assert.equal((await call(POST, signup)).status, 500);
   assert.equal(db.calls.length, 0);
 });
+test("Safri's own key setting is used before the one Vercel's Supabase connection manages, in either case", async () => {
+  for (const name of ["SAFRI_SUPABASE_KEY", "safri_supabase_key"]) {
+    process.env[name] = " own-key ";
+    await call(POST, signup);
+    delete process.env[name];
+    assert.equal(db.calls.at(-1).key, "own-key");
+  }
+  await call(POST, signup);
+  assert.equal(db.calls.at(-1).key, "test-secret");
+});
 test("a request from another website is refused", async () => {
   assert.equal((await call(POST, signup, { Origin: "https://evil.example" })).status, 403);
   assert.equal((await call(POST, signup, { Origin: "https://safri.vercel.app" })).status, 200);

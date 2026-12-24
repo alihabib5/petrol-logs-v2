@@ -44,7 +44,7 @@ export function fakeSupabase() {
   };
   const handle = async (url, o = {}) => {
     const u = String(url), body = o.body ? JSON.parse(o.body) : null;
-    db.calls.push({ url: u, body });
+    db.calls.push({ url: u, body, key: o.headers?.apikey });
     if (u.includes("tokeninfo")) return reply({ aud: u.endsWith("bad") ? "other" : GOOGLE_CLIENT_ID, sub: "9", email: "g@example.com", email_verified: "true" });
     if (u.endsWith("/rpc/claim_auth_email")) return reply(db.limit);
     if (u.endsWith("/admin/generate_link")) return link(body);
