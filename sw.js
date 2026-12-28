@@ -2,7 +2,7 @@
    - App files and fonts/libraries: served from cache, refreshed in the background.
    - Pages: network first, cache when offline.
    - Google sign-in, Sheets, Drive and Supabase calls are never touched. */
-const CACHE = "safri-v14";
+const CACHE = "safri-v15";
 const SHELL = [
   "/app", "/index.html", "/app.html", "/manifest.webmanifest",
   "/css/fonts.css", "/fonts/lexend-latin.woff2", "/css/tokens.css", "/css/base.css", "/css/components.css", "/css/dashboard.css", "/css/rides.css", "/css/landing.css",

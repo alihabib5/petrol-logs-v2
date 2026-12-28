@@ -147,6 +147,18 @@ const Gs={
     const have=new Set(await this.rideIds()),fresh=rides.filter(r=>!have.has(r.id));
     for(let i=0;i<fresh.length;i+=200)await this.call(`${SHEETS}/${this.id}/values/${enc(A1(RIDE_TAB)+"!A3")}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,{values:fresh.slice(i,i+200).map(rideRow)});
   },
+  /* id = the row to change; the ride may carry a new ID (its app was changed). A ride that never reached the sheet is added */
+  async updateRide({id,ride}){
+    await this.rideTab();
+    const i=await this.rowOf(RIDE_TAB,id);
+    if(i<0)return this.addRides({rides:[ride]});
+    await this.call(`${SHEETS}/${this.id}/values/${enc(A1(RIDE_TAB)+"!A"+(i+1)+":H"+(i+1))}?valueInputOption=USER_ENTERED`,{values:[rideRow(ride)]},"PUT");
+  },
+  async deleteRide({id}){
+    const sid=await this.rideTab(),i=await this.rowOf(RIDE_TAB,id);
+    if(i<0)return;
+    await this.call(`${SHEETS}/${this.id}:batchUpdate`,{requests:[{deleteDimension:{range:{sheetId:sid,dimension:"ROWS",startIndex:i,endIndex:i+1}}}]});
+  },
   async deleteRides({app}){
     const sid=await this.rideTab(),rows=(await this.rideIds()).map((id,k)=>k>=2&&id.startsWith(app+":")?k:-1).filter(k=>k>=0).reverse();   /* bottom row first so the indexes stay valid */
     if(rows.length)await this.call(`${SHEETS}/${this.id}:batchUpdate`,{requests:rows.map(k=>({deleteDimension:{range:{sheetId:sid,dimension:"ROWS",startIndex:k,endIndex:k+1}}}))});

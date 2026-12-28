@@ -1,6 +1,6 @@
-/* Outbox: fill-up changes made with no signal (or while Google needs a reconnect) wait here, per user, in this browser,
+/* Outbox: fill-up and ride changes made with no signal (or while Google needs a reconnect) wait here, per user, in this browser,
    and go to the Google Sheet when the connection is back. The entry is already in the local cache, so it shows in the Log at once.
-   Operations: addLog, updateLog, deleteLog. Order is kept, and edits to a waiting entry are merged into it. */
+   Operations: addLog, updateLog, deleteLog for fill-ups; putRide (add or change), dropRide for rides. Order is kept, and edits to a waiting entry are merged into it. */
 const Outbox={
   _k:null,_q:[],busy:false,
   key:()=>"petrol-outbox:"+Auth.id,
@@ -25,6 +25,12 @@ const Outbox={
     else q.push({op,plate,id,log});
     this.save();
   },
+  /* one entry per ride: the newest version, or null when it was deleted. Both are safe to send twice, so a lost reply does no harm */
+  pushRide(id,ride){
+    const o=ride?{op:"putRide",id,log:ride}:{op:"dropRide",id},q=this.list(),i=q.findIndex(x=>x.id===id);
+    if(i>=0)q[i]=o;else q.push(o);
+    this.save();
+  },
   /* Upload everything waiting. Stops (and throws) when there is still no connection, so the caller never replaces its cache
      with older sheet data. An entry Google rejects for another reason stays, with its message, and the rest go on. */
   async flush(){
@@ -33,7 +39,9 @@ const Outbox={
     try{
       for(const o of [...this.list()]){
         try{
-          if(o.op==="addLog"){await Gs.ensure();if(await Gs.rowOf(o.plate,o.id)<0)await Gs.addLog({plate:o.plate,log:o.log})}   /* the row check stops a double add when an earlier reply was lost */
+          if(o.op==="putRide")await Gs.updateRide({id:o.id,ride:o.log});      /* adds the row when it is not in the sheet yet */
+          else if(o.op==="dropRide")await Gs.deleteRide({id:o.id});
+          else if(o.op==="addLog"){await Gs.ensure();if(await Gs.rowOf(o.plate,o.id)<0)await Gs.addLog({plate:o.plate,log:o.log})}   /* the row check stops a double add when an earlier reply was lost */
           else if(o.op==="updateLog"){try{await Gs.updateLog({plate:o.plate,log:o.log})}catch(e){if(/not found/i.test(e.message))await Gs.addLog({plate:o.plate,log:o.log});else throw e}}
           else await Gs.deleteLog({plate:o.plate,id:o.id});
           this._q=this.list().filter(x=>x!==o);this.save();
@@ -47,6 +55,7 @@ const Outbox={
   /* put waiting changes back on top of data just read from the sheet */
   apply(){
     for(const o of this.list()){
+      if(o.op==="putRide"||o.op==="dropRide"){DB.r=[...DB.r.filter(r=>r.id!==o.id),...(o.log?[o.log]:[])];continue}
       const a=DB.l[o.plate];if(!a)continue;
       const i=a.findIndex(x=>x.id===o.id);
       if(o.op==="deleteLog"){if(i>=0)a.splice(i,1)}

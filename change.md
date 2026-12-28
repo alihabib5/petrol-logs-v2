@@ -2,6 +2,12 @@
 
 All notable changes to Safri (formerly Sawari and Petrol Log). Newest first.
 
+## [2.25.0] - 2026-12-29
+### Added
+- **Edit and delete a ride.** Tap a ride to see its details, with **Edit** and **Delete**. On phones you can also swipe it left to delete; on computers the two buttons are at the end of each ride. **Undo** brings a deleted ride back. The change is made in the **Rides** tab of your Google Sheet too.
+### Fixed
+- **Rides added without signal are no longer lost.** A ride added offline, or while Google needed a reconnect, was never uploaded, and the next sync removed it. Rides now work like fill-ups: a new, edited or deleted ride waits on your device, marked **Not synced**, and goes to your Google Sheet when you are back online. If Google refuses a ride for another reason, Safri tells you.
+
 ## [2.24.0] - 2026-12-29
 ### Added
 - **Rides is now switched on.** The Rides page (see 2.23.0) is live for everyone. Tap **Rides**, then **Add ride**, to log an inDrive, Yango or other ride by hand. The Privacy Policy and Terms now cover rides: they are details you type in yourself, saved in a **Rides** tab of your own Google Sheet, and Safri does not connect to the ride apps.

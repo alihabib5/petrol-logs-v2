@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const FILES = ["core/storage", "core/sheets-api", "services/vehicle.service", "services/fuel-log.service", "services/service-log.service", "services/sync.service", "services/backup.service",
-  "services/ride.service", "services/ride-demo", "ui/state", "ui/calendar", "ui/components", "ui/views/rides"];
+const FILES = ["core/storage", "core/sheets-api", "services/vehicle.service", "services/fuel-log.service", "services/service-log.service", "services/outbox", "services/sync.service", "services/backup.service",
+  "services/ride.service", "services/ride-demo", "ui/state", "ui/calendar", "ui/components", "ui/views/log", "ui/views/rides"];
 const ride = (id, endedAt, price, km, more = {}) => ({ id, endedAt, price, km, from: "Gulberg", to: "Johar Town", status: "completed", ...more });
 
 /* a Google Sheet that keeps its tabs in memory and answers the few calls Safri makes */
@@ -23,7 +23,7 @@ function fakeSheet() {
       }
       return {};
     }
-    if (u.includes("/values/") && method === "PUT") { tabs.get(name).rows.splice(0, 2, ...body.values); return {}; }
+    if (u.includes("/values/") && method === "PUT") { const at = /!A(\d+)/.exec(u)[1] - 1; tabs.get(name).rows.splice(at, body.values.length, ...body.values.map((r) => r.map((c) => typeof c === "string" ? c.replace(/^'/, "") : c))); return {}; }
     if (u.includes("/values/")) return { values: tabs.get(name).rows.map((r) => u.includes("!B:B") ? [r[1]] : [r[0]]) };
     return { properties: { title: "Safri" }, sheets: [...tabs].map(([title, t]) => ({ properties: { title, sheetId: t.id } })) };
   };
@@ -36,7 +36,7 @@ function app({ mode = "live", synced = false, saved = {}, feed = {} } = {}) {
     document: { querySelector: none, querySelectorAll: () => [], addEventListener() {} }, URLSearchParams, navigator: { onLine: true }, fetch: sheet.fetch, feed, console,
     localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
     PETROL_CONFIG: { RIDES: mode === "live" }, Prefs: { sym: () => "Rs", d: {} }, Receipt: { link: none }, receiptLink: none,
-    Auth: { id: "u1", mode: "local", synced: () => synced, bearer: async () => "t", user: null }, Outbox: { list: () => [], has: () => false, flush: async () => {}, apply() {} }, Reminder: { logged() {} },
+    Auth: { id: "u1", mode: "local", synced: () => synced, bearer: async () => "t", user: null }, Reminder: { logged() {} },
   });
   for (const f of FILES) vm.runInContext(readFileSync(new URL(`../js/${f}.js`, import.meta.url), "utf8"), ctx, { filename: f });
   vm.runInContext(`DB.load();if(${mode === "live"})for(const k of ["indrive","yango"])RideConnectors[k]={connect:async()=>{},disconnect:async()=>{},fetch:async q=>{const r=feed[k];if(r instanceof Error||r&&r.fail)throw Object.assign(new Error(r.message),r);feed.asked=q;return r||[]}}`, ctx);
@@ -196,6 +196,163 @@ test("Quick-Add in preview: a made-up ride never reaches the Google Sheet", asyn
   await a.run(`RideService.addManual({app:"yango",date:"2026-12-21",price:"200",km:"3",time:"11:00"})`);
   assert.equal(a.sheet.tabs.has("Rides"), false);
   assert.equal(await a.run(`RideService.list("yango").length`), 1);
+});
+
+const MINE = `RideService.addManual({app:"indrive",date:"2026-12-20",price:"450",km:"7.5",from:"Home",to:"Office",time:"09:30"})`;
+const OTHER = `RideService.addManual({app:"yango",date:"2026-12-21",price:"300",km:"",time:"10:00"})`;
+
+test("editing a ride changes it on the device and in its own row of the Google Sheet", async () => {
+  const a = app({ synced: true }), { id } = await a.run(MINE); await a.run(OTHER);
+  const r = await a.run(`RideService.update("${id}",{app:"indrive",date:"2026-12-19",price:"500",km:"",from:"Home",to:"Mall"})`);
+  assert.deepEqual(r, { id, app: "indrive", date: "2026-12-19", time: "09:30", km: null, price: 500, from: "Home", to: "Mall" });
+  assert.equal(await a.run(`RideService.stats("2026-12").spent`), 800);
+  const before = await a.run(`RideService.list()`);
+  assert.equal(a.sheet.tabs.get("Rides").rows.length, 4);
+  await a.run(`DB.clear()`); await a.run(`SyncService.pull()`);
+  assert.deepEqual(await a.run(`RideService.list()`), before);
+});
+
+test("editing can move a ride to another app, and it comes back that way from the sheet", async () => {
+  const a = app({ synced: true }), { id } = await a.run(MINE);
+  await a.run(`RideService.update("${id}",{app:"yango",date:"2026-12-20",price:"450",km:"7.5"})`);
+  await a.run(`DB.clear()`); await a.run(`SyncService.pull()`);
+  assert.deepEqual(await a.run(`RideService.list().map(r=>[r.app,r.price])`), [["yango", 450]]);
+});
+
+test("a ride that never reached the sheet is written there with its edit at the next sync", async () => {
+  const a = app({ synced: true });
+  await a.run(`(Gs.real=Gs.addRides,Gs.addRides=async()=>{throw new TypeError("Failed to fetch")},1)`);
+  const { id } = await a.run(MINE);
+  await a.run(`(Gs.addRides=Gs.real,1)`);
+  await a.run(`RideService.update("${id}",{app:"indrive",date:"2026-12-20",price:"470"})`); await a.run(`SyncService.pull()`);
+  assert.equal(a.sheet.tabs.get("Rides").rows.length, 3);
+});
+
+test("a wrong edit is refused and the ride stays as it was", async () => {
+  const a = app({ synced: true }), r = await a.run(MINE);
+  await assert.rejects(a.run(`RideService.update("${r.id}",{app:"indrive",date:"2026-12-20",price:""})`), /valid price/);
+  await assert.rejects(a.run(`RideService.update("indrive:gone",{app:"indrive",date:"2026-12-20",price:"5"})`), /no longer/);
+  assert.deepEqual(await a.run(`RideService.list()`), [r]);
+});
+
+test("deleting removes only that ride, here and in the sheet; Undo puts it back", async () => {
+  const a = app({ synced: true }), r = await a.run(MINE); await a.run(OTHER);
+  await a.run(`RideService.remove("${r.id}")`);
+  assert.deepEqual(await a.run(`RideService.list().map(r=>r.app)`), ["yango"]);
+  assert.equal(a.sheet.tabs.get("Rides").rows.length, 3);
+  await a.run(`RideService.restore(${JSON.stringify(r)})`);
+  await a.run(`DB.clear()`); await a.run(`SyncService.pull()`);
+  assert.deepEqual(await a.run(`RideService.get("${r.id}")`), r);
+});
+
+test("if Google refuses an edit or delete, nothing changes", async () => {
+  const a = app({ synced: true }), r = await a.run(MINE);
+  await a.run(`(Gs.updateRide=Gs.deleteRide=async()=>{throw new Error("No connection")},1)`);
+  await assert.rejects(a.run(`RideService.remove("${r.id}")`), /No connection/);
+  await assert.rejects(a.run(`RideService.update("${r.id}",{app:"indrive",date:"2026-12-20",price:"9"})`), /No connection/);
+  assert.deepEqual(await a.run(`RideService.list()`), [r]);
+});
+
+const OFF = `(navigator.onLine=false,1)`, ON = `(navigator.onLine=true,1)`;
+const sheetIds = (a) => (a.sheet.tabs.get("Rides")?.rows || []).slice(2).map((r) => r[0]);
+
+test("a ride added offline survives the next sync and is uploaded once", async () => {
+  const a = app({ synced: true });
+  await a.run(OFF); const r = await a.run(MINE);
+  assert.equal(await a.run(`Outbox.has("${r.id}")`), true);
+  assert.match(text(await a.run(`viewRides()`)), /Not synced/);
+  await a.run(ON); await a.run(`SyncService.pull()`); await a.run(`SyncService.pull()`);
+  assert.deepEqual(await a.run(`RideService.list()`), [r]);
+  assert.deepEqual(sheetIds(a), [r.id]);
+  assert.equal(await a.run(`Outbox.list().length`), 0);
+});
+
+test("a ride added while Google needs a reconnect, or whose reply was lost, is not lost or doubled", async () => {
+  const a = app({ synced: true });
+  await a.run(`(Gs.real=Gs.addRides,Gs.addRides=async()=>{throw new Error("Google needs you to reconnect.")},1)`);
+  const one = await a.run(MINE);
+  await a.run(`(Gs.addRides=async p=>{await Gs.real(p);throw new TypeError("Failed to fetch")},1)`);
+  const two = await a.run(OTHER);
+  await a.run(`(Gs.addRides=Gs.real,1)`); await a.run(`SyncService.pull()`);
+  assert.deepEqual(sheetIds(a).sort(), [one.id, two.id].sort());
+  assert.equal(await a.run(`RideService.list().length`), 2);
+});
+
+test("a waiting ride can be edited, moved to another app, deleted and brought back before it uploads", async () => {
+  const a = app({ synced: true });
+  await a.run(OFF); const one = await a.run(MINE), two = await a.run(OTHER);
+  await a.run(`RideService.update("${one.id}",{app:"indrive",date:"2026-12-20",price:"99"})`);
+  const moved = await a.run(`RideService.update("${one.id}",{app:"other",date:"2026-12-20",price:"100"})`);
+  await a.run(`RideService.remove("${two.id}")`);
+  await a.run(ON); await a.run(`SyncService.pull()`);
+  assert.deepEqual(await a.run(`RideService.list()`), [moved]); assert.deepEqual(sheetIds(a), [moved.id]);
+  await a.run(OFF); await a.run(`RideService.remove("${moved.id}")`); await a.run(`RideService.restore(${JSON.stringify(moved)})`);
+  await a.run(ON); await a.run(`SyncService.pull()`);
+  assert.deepEqual(await a.run(`RideService.list()`), [moved]); assert.deepEqual(sheetIds(a), [moved.id]);
+});
+
+test("an uploaded ride edited or deleted offline is changed in the sheet later", async () => {
+  const a = app({ synced: true }), one = await a.run(MINE), two = await a.run(OTHER);
+  await a.run(OFF);
+  await a.run(`RideService.update("${one.id}",{app:"indrive",date:"2026-12-20",price:"99"})`); await a.run(`RideService.remove("${two.id}")`);
+  await a.run(ON); await a.run(`SyncService.pull()`);
+  assert.deepEqual(await a.run(`RideService.list().map(r=>[r.id,r.price])`), [[one.id, 99]]); assert.deepEqual(sheetIds(a), [one.id]);
+});
+
+test("a sync that Google partly refuses keeps the ride on the device, with the reason", async () => {
+  const a = app({ synced: true });
+  await a.run(OFF); const r = await a.run(MINE); await a.run(ON);
+  await a.run(`(Gs.updateRide=async()=>{throw new Error("Sheet is full")},1)`);
+  await a.run(`SyncService.pull()`);
+  assert.deepEqual(await a.run(`RideService.list()`), [r]);
+  assert.match(await a.run(`pendingBanner()`), /Sheet is full/);
+});
+
+test("an error that is not the connection is shown, and the ride is not half saved", async () => {
+  const a = app({ synced: true });
+  await a.run(`(Gs.addRides=async()=>{throw new Error("Sheet is full")},1)`);
+  await assert.rejects(a.run(MINE), /Sheet is full/);
+  assert.deepEqual(await a.run(`RideService.list()`), []); assert.equal(await a.run(`Outbox.list().length`), 0);
+});
+
+test("waiting rides belong to one user; preview rides and rides without a sheet never wait", async () => {
+  const a = app({ synced: true });
+  await a.run(OFF); const r = await a.run(MINE);
+  await a.run(`(DB.clear(),Auth.id="u2",DB.load(),1)`); await a.run(ON); await a.run(`SyncService.pull()`);
+  assert.deepEqual(sheetIds(a), []); assert.deepEqual(await a.run(`RideService.list()`), []);
+  await a.run(`(Auth.id="u1",DB.load(),1)`); await a.run(`SyncService.pull()`);
+  assert.deepEqual(await a.run(`RideService.list()`), [r]);
+  for (const o of [{ mode: "demo", synced: true }, { synced: false }]) {
+    const b = app(o); await b.run(OFF); await b.run(MINE);
+    assert.equal(await b.run(`Outbox.list().length`), 0);
+  }
+});
+
+test("erasing an app's rides also drops those still waiting", async () => {
+  const a = app({ synced: true, feed: { indrive: TWO } });
+  await a.run(`RideService.connect("indrive")`); await a.run(OFF); await a.run(MINE); await a.run(ON);
+  await a.run(`RideService.disconnect("indrive",true)`); await a.run(`SyncService.pull()`);
+  assert.deepEqual(await a.run(`RideService.list()`), []); assert.deepEqual(sheetIds(a), []);
+});
+
+test("in the preview, edits and deletes never touch the Google Sheet", async () => {
+  const a = app({ mode: "demo", synced: true }), { id } = await a.run(MINE);
+  await a.run(`RideService.update("${id}",{app:"indrive",date:"2026-12-20",price:"99"})`);
+  assert.equal(await a.run(`RideService.get("${id}").price`), 99);
+  await a.run(`RideService.remove("${id}")`);
+  assert.equal(await a.run(`RideService.list().length`), 0);
+  assert.equal(a.sheet.tabs.has("Rides"), false);
+});
+
+test("each ride offers Edit and Delete; the edit form is filled in, with names escaped", async () => {
+  const a = app(), { id } = await a.run(`RideService.addManual({app:"other",date:"2026-12-20",price:"450",km:"0",from:'"><img src=x>',time:"09:30"})`);
+  for (const h of [await a.run(`viewRides()`), await a.run(`rideDetailHTML(RideService.list()[0])`)]) {
+    assert.ok(h.includes(`data-ride="edit:${id}"`)); assert.ok(h.includes(`data-ride="del:${id}"`)); assert.doesNotMatch(h, /<img/);
+  }
+  const f = await a.run(`rideFormHTML(RideService.list()[0])`);
+  assert.match(f, /Edit ride/); assert.match(f, /data-ridepick="other" aria-pressed="true"/); assert.match(f, /id="rd_dt" value="2026-12-20"/);
+  assert.match(f, /id="rd_pr"[^>]*value="450"/); assert.match(f, /id="rd_km"[^>]*value="0"/);
+  assert.ok(f.includes(`data-ride="save:${id}"`)); assert.doesNotMatch(f, /<img/);
 });
 
 test("made-up rides never reach the Google Sheet, the saved records or a backup", async () => {

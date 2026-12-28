@@ -21,7 +21,17 @@ function ridesCard(){
 
 function rideRowHTML(r){
   const route=r.from&&r.to?`${esc(r.from)} <span aria-label="to">→</span> ${esc(r.to)}`:esc(r.from||r.to||rideApp(r.app)+" ride");
-  return `<li class="rd"><b class="rd-r">${route}</b><b class="rd-p num">${money(r.price)}</b><span class="rd-s">${rideApp(r.app)} · ${dayDate(r.date)}${r.time?", "+clock(r.time):""}</span><span class="rd-k num">${r.km==null?"km not given":kmShort(r.km)}</span></li>`;
+  const id=esc(r.id),what=`${rideApp(r.app)} ride on ${dayDate(r.date)}`;
+  /* same row as the Fuel Log: tap for details, swipe left to delete on phones, buttons at the end on wide screens */
+  return `<li class="lr rd" data-id="${id}"><button class="lr-del" data-ride="del:${id}" tabindex="-1" aria-hidden="true">Delete</button>
+  <button class="lr-f" data-ride="open:${id}" aria-haspopup="dialog"><b class="rd-r">${route}</b><b class="rd-p num">${money(r.price)}</b><span class="rd-s">${rideApp(r.app)} · ${dayDate(r.date)}${r.time?", "+clock(r.time):""}${pendTag(r)}</span><span class="rd-k num">${r.km==null?"km not given":kmShort(r.km)}</span></button>
+  <span class="lr-a"><button class="ghost" aria-label="Edit ${what}" data-ride="edit:${id}">${PEN}</button><button class="ghost" aria-label="Delete ${what}" data-ride="del:${id}">${CROSS}</button></span></li>`;
+}
+/* everything about one ride, with Edit and Delete */
+function rideDetailHTML(r){
+  const id=esc(r.id),fig=(l,v)=>v?`<div class="fig"><span>${l}</span><b class="num">${v}</b></div>`:"";
+  return sheetTop(dayDate(r.date)+" "+r.date.slice(0,4))+`<div class="figs">${Outbox.has(r.id)?fig("Google Sheet","Not synced yet"):""}${fig("Ride app",rideApp(r.app))}${fig("Fare",money(r.price))}${fig("Distance",r.km==null?"Not given":kmShort(r.km))}${fig("From",esc(r.from))}${fig("To",esc(r.to))}${fig("Time",clock(r.time))}</div>
+  <div class="two sh-b"><button class="ghost danger" data-ride="del:${id}">${ico(BIN,18)}Delete</button><button class="pri" data-ride="edit:${id}">${PEN}Edit</button></div>`;
 }
 function rideMonthsHTML(app){
   const l=RideService.list(app);
@@ -47,18 +57,18 @@ function rideStartHTML(){
     <p>Add an inDrive or Yango ride in seconds: pick the app and type the fare. Safri keeps a monthly total beside your fuel costs${Auth.synced()?" and saves each ride to your Google Sheet":""}.</p>
     <button class="pri rd-go" data-ride="add">${ico(ADD_ICON,18)}Add your first ride</button></div>`;
 }
-/* Quick Add: pick the app, type the fare. Distance and route are optional; the date is today unless changed. */
-function rideFormHTML(app){
-  app=app||RideUI.pick;
-  return sheetTop("Add ride")+`<label>Ride app</label>${RIDE_PICK(app)}
-    <label for="rd_dt">Date</label>${dateField("rd_dt",todayISO())}
-    <div class="two"><div><label for="rd_pr">Fare (${Prefs.sym()})</label><input id="rd_pr" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g. 450"></div>
-      <div><label for="rd_km">Distance (km) <span class="opt">optional</span></label><input id="rd_km" type="number" inputmode="decimal" step="0.1" min="0" placeholder="Shown in the app"></div></div>
-    <div class="two"><div><label for="rd_fr">From <span class="opt">optional</span></label><input id="rd_fr" maxlength="120" placeholder="e.g. Home"></div>
-      <div><label for="rd_to">To <span class="opt">optional</span></label><input id="rd_to" maxlength="120" placeholder="e.g. Office"></div></div>
-    <p class="hint rd-fh">Open your ride app, read the fare and distance from the finished ride, and type them in.</p>
+/* Quick Add: pick the app, type the fare. Distance and route are optional; the date is today unless changed. r = the ride being edited, or nothing for a new one */
+function rideFormHTML(r){
+  const val=v=>r&&v!=null?`value="${esc(v)}"`:"";
+  return sheetTop(r?"Edit ride":"Add ride")+`<label>Ride app</label>${RIDE_PICK(r?r.app:RideUI.pick)}
+    <label for="rd_dt">Date</label>${dateField("rd_dt",r?r.date:todayISO())}
+    <div class="two"><div><label for="rd_pr">Fare (${Prefs.sym()})</label><input id="rd_pr" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g. 450" ${val(r?.price)}></div>
+      <div><label for="rd_km">Distance (km) <span class="opt">optional</span></label><input id="rd_km" type="number" inputmode="decimal" step="0.1" min="0" placeholder="Shown in the app" ${val(r?.km)}></div></div>
+    <div class="two"><div><label for="rd_fr">From <span class="opt">optional</span></label><input id="rd_fr" maxlength="120" placeholder="e.g. Home" ${val(r?.from)}></div>
+      <div><label for="rd_to">To <span class="opt">optional</span></label><input id="rd_to" maxlength="120" placeholder="e.g. Office" ${val(r?.to)}></div></div>
+    ${r?"":`<p class="hint rd-fh">Open your ride app, read the fare and distance from the finished ride, and type them in.</p>`}
     <div class="err" id="ferr" role="alert"></div>
-    <div class="two sh-b"><button class="ghost" data-act="close">Cancel</button><button class="pri" data-ride="save">Save ride</button></div>`;
+    <div class="two sh-b"><button class="ghost" data-act="close">Cancel</button><button class="pri" data-ride="save${r?":"+esc(r.id):""}">${r?"Save changes":"Save ride"}</button></div>`;
 }
 function viewRides(){
   const linked=Object.keys(RideService.links()).length,rides=RideService.list(),apps=new Set(rides.map(r=>r.app));
@@ -70,7 +80,7 @@ function viewRides(){
   const err=RideUI.err?`<div class="rd-err" role="alert">${esc(RideUI.err)}</div>`:"";
   if(!linked&&!rides.length)return note+head+err+rideStartHTML();
   const seg=apps.size>1?`<div class="seg rd-seg" role="group" aria-label="Show rides from">${[["all","All"],...RIDE_ADD.filter(a=>apps.has(a[0]))].map(([k,n])=>`<button data-ride="show:${k}" aria-pressed="${RideUI.show===k}">${n}</button>`).join("")}</div>`:"";
-  return note+head+err+`<div class="rd-top${linked?" two-col":""}">${rideSumHTML(RideUI.show)}${linked?rideAppsHTML():""}</div>${seg}${rides.length?rideMonthsHTML(RideUI.show):`<div class="card empty">No rides yet. Tap Add ride to log your first one.</div>`}`;
+  return note+head+err+`<div class="rd-top${linked?" two-col":""}">${rideSumHTML(RideUI.show)}${linked?rideAppsHTML():""}</div>${seg}${rides.length?`<div class="rd-list">${rideMonthsHTML(RideUI.show)}</div>`:`<div class="card empty">No rides yet. Tap Add ride to log your first one.</div>`}`;
 }
 
 /* ---- connecting: consent, the ride app's own login page, done ---- */

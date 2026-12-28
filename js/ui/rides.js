@@ -1,4 +1,4 @@
-/* Rides: what the buttons do, and the quiet fetch when Safri opens */
+/* Rides: what the buttons do (data-ride="action:app" or "action:ride id"), and the quiet fetch when Safri opens */
 const pause=ms=>new Promise(r=>setTimeout(r,ms));                    /* so a very quick fetch does not flash */
 const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 async function rideFetch(quiet){
@@ -22,11 +22,24 @@ async function rideConnect(app){
 }
 const RIDE_DO={
   add:()=>sheet(rideFormHTML()),
-  save:async(_,btn)=>{
+  open:id=>{const r=RideService.get(id);if(r)sheet(rideDetailHTML(r))},
+  edit:id=>{const r=RideService.get(id);if(r)sheet(rideFormHTML(r))},
+  del:async id=>{
+    const r=RideService.get(id),row=[...document.querySelectorAll(".rd")].find(x=>x.dataset.id===id);if(!r)return;
+    closeSheet();row?.classList.add("busy");
+    try{
+      await RideService.remove(id);
+      toast("Ride deleted",{label:"Undo",run:async()=>{await RideService.restore(r);render()}});
+      await rowLeaves(row);
+    }catch(e){alert(e.message)}
+    render();
+  },
+  save:async(id,btn)=>{
     if(btn.disabled)return;btn.disabled=true;$("#sheetBody #ferr").textContent="";
     try{
-      const r=await RideService.addManual({app:RideUI.pick,date:$("#rd_dt").value,price:$("#rd_pr").value,km:$("#rd_km").value,from:$("#rd_fr").value,to:$("#rd_to").value,time:nowHM()});
-      closeSheet();render();toast("Ride added · "+money(r.price),null,5000);
+      const b={app:$("#sheetBody [data-ridepick][aria-pressed=true]").dataset.ridepick,date:$("#rd_dt").value,price:$("#rd_pr").value,km:$("#rd_km").value,from:$("#rd_fr").value,to:$("#rd_to").value};
+      const r=id?await RideService.update(id,b):await RideService.addManual({...b,time:nowHM()});
+      closeSheet();render();toast((id?"Ride updated · ":"Ride added · ")+money(r.price),null,5000);
     }catch(e){btn.disabled=false;$("#sheetBody #ferr").textContent=e.message}
   },
   next:()=>sheet(rideConsentHTML(RideUI.pick)),
@@ -43,7 +56,7 @@ const RIDE_DO={
   },
   off:()=>{try{["links","list"].forEach(k=>localStorage.removeItem(RideService.key(k)));localStorage.removeItem(RIDE_PREVIEW)}catch(e){}location.href=location.pathname}
 };
-document.addEventListener("click",e=>{const b=e.target.closest("[data-ride]");if(!b||b.disabled)return;const[act,app]=b.dataset.ride.split(":");RIDE_DO[act]?.(app,b)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ride]");if(!b||b.disabled)return;const[act,...arg]=b.dataset.ride.split(":");RIDE_DO[act]?.(arg.join(":"),b)});
 document.addEventListener("change",e=>{if(e.target.id==="rd_app")RideUI.pick=e.target.value});
 document.addEventListener("click",e=>{const p=e.target.closest("[data-ridepick]");if(!p)return;RideUI.pick=p.dataset.ridepick;p.parentElement.querySelectorAll("[data-ridepick]").forEach(b=>b.setAttribute("aria-pressed",b===p?"true":"false"))});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)rideAuto()});

@@ -36,13 +36,43 @@ const RideService={
     if(!/^\d{4}-\d{2}-\d{2}$/.test(b.date||"")||!(price>=0&&price<1e7))return null;
     return{id,app:b.app,date:b.date,time:/^\d{2}:\d{2}$/.test(b.time||"")?b.time:"",km:km>=0&&km<1e5?r2(km):null,price:r2(price),from:txt(b.from),to:txt(b.to)};
   },
-  /* a ride the user typed in by hand: kept locally, and written to the sheet (best effort) so it is never lost if the sheet is offline */
+  newId:app=>(app||"")+":m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+  get(id){return this.all().find(r=>r.id===id)||null},
+  /* Send a change to the sheet. With no signal, or while Google needs a reconnect, it waits in the Outbox instead, so it is never lost.
+     Any other error goes to the user, and the ride stays as it was. queue = [[id, ride or null when deleted]] */
+  async send(action,p,queue){
+    if(ridesDemo()||!Auth.synced())return;
+    if(navigator.onLine!==false&&!queue.some(([id])=>Outbox.has(id))){
+      try{return await remote(action,p)}catch(e){if(!Outbox.retryable(e))throw e}
+    }
+    queue.forEach(([id,ride])=>Outbox.pushRide(id,ride));
+  },
+  /* a ride the user typed in by hand */
   async addManual(b){
-    const r=this.build({...b,id:(b.app||"")+":m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)});
+    const r=this.build({...b,id:this.newId(b.app)});
     if(!r)throw new Error("Please choose the app and enter a valid price");
+    await this.send("addRides",{rides:[r]},[[r.id,r]]);
     this.keep([...this.all(),r]);
-    if(!ridesDemo())try{await remote("addRides",{rides:[r]})}catch(e){}
     return r;
+  },
+  /* The ID starts with the app's key, so a ride moved to another app gets a new one. Its time is kept unless given.
+     When real connectors arrive: remember deleted ride IDs, or fetchOne() brings back those of the last RIDE_OVERLAP_DAYS. */
+  async update(id,b){
+    const old=this.get(id);if(!old)throw new Error("This ride is no longer in Safri");
+    const r=this.build({time:old.time,...b,id:b.app===old.app?id:this.newId(b.app)});
+    if(!r)throw new Error("Please choose the app and enter a valid price");
+    await this.send("updateRide",{id,ride:r},r.id===id?[[id,r]]:[[r.id,r],[id,null]]);
+    this.keep(this.all().map(x=>x.id===id?r:x));
+    return r;
+  },
+  async remove(id){
+    await this.send("deleteRide",{id},[[id,null]]);
+    this.keep(this.all().filter(r=>r.id!==id));
+  },
+  /* Undo: the deleted ride again, with the same ID */
+  async restore(r){
+    await this.send("addRides",{rides:[r]},[[r.id,r]]);
+    if(!this.get(r.id))this.keep([...this.all(),r]);
   },
   /* one ride as a connector gives it: {id, endedAt, price, km, from, to, status}; only completed rides count */
   clean(app,x){
@@ -88,7 +118,7 @@ const RideService={
   async disconnect(app,erase){
     while(this.running)await this.running;
     await this.connector(app).disconnect();
-    if(erase){if(!ridesDemo())await remote("deleteRides",{app});this.keep(this.all().filter(r=>r.app!==app))}
+    if(erase){if(!ridesDemo()){await remote("deleteRides",{app});this.list(app).filter(r=>Outbox.has(r.id)).forEach(r=>Outbox.pushRide(r.id,null))}this.keep(this.all().filter(r=>r.app!==app))}
     this.setLink(app,null);
   },
   /* due for a quiet fetch: connected, online and not checked in the last few minutes */
