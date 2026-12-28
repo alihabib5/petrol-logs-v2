@@ -2,9 +2,13 @@
 
 All notable changes to Safri (formerly Sawari and Petrol Log). Newest first.
 
+## [2.24.0] - 2026-12-29
+### Added
+- **Rides is now switched on.** The Rides page (see 2.23.0) is live for everyone. Tap **Rides**, then **Add ride**, to log an inDrive, Yango or other ride by hand. The Privacy Policy and Terms now cover rides: they are details you type in yourself, saved in a **Rides** tab of your own Google Sheet, and Safri does not connect to the ride apps.
+
 ## [2.23.0] - 2026-12-29
 ### Added
-- **Rides (switched off for now).** A page for rides taken with ride apps. Tap **Add ride**, pick inDrive, Yango or Other, and type the fare; distance, route and date are optional (the date is today unless changed). Rides are grouped by month with each month's total, kept apart from fuel costs, and the month shows spend, distance and cost per km (rides without km are left out of distance and cost per km). They are saved in a **Rides** tab of the user's Google Sheet and in backups. The page stays hidden until it is switched on. A consent-and-fetch flow is built in behind it, ready for if inDrive or Yango ever give Safri an official way to bring rides in automatically. `?rides=preview` shows the page with made-up rides, which stay out of the Google Sheet and backups; `?rides=off` or **End preview** clears them.
+- **Rides (added, switched off at first).** A page for rides taken with ride apps. Tap **Add ride**, pick inDrive, Yango or Other, and type the fare; distance, route and date are optional (the date is today unless changed). Rides are grouped by month with each month's total, kept apart from fuel costs, and the month shows spend, distance and cost per km (rides without km are left out of distance and cost per km). They are saved in a **Rides** tab of the user's Google Sheet and in backups. The page stays hidden until it is switched on. A consent-and-fetch flow is built in behind it, ready for if inDrive or Yango ever give Safri an official way to bring rides in automatically. `?rides=preview` shows the page with made-up rides, which stay out of the Google Sheet and backups; `?rides=off` or **End preview** clears them.
 
 ## [2.22.1] - 2026-12-29
 ### Fixed
