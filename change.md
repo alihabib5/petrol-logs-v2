@@ -2,6 +2,10 @@
 
 All notable changes to Safri (formerly Sawari and Petrol Log). Newest first.
 
+## [2.22.1] - 2026-12-29
+### Fixed
+- **Cost per km was too high.** It divided the cost of every fill-up by the km driven, so one tank too many was always counted; with two fill-ups it could show double. It now counts only the fuel burned over the km it drove, between full tanks, the same stretches as the average km/L. Electric vehicles count only the battery they used. The PDF report uses the same method for its month. Total spent and your records are unchanged.
+
 ## [2.22.0] - 2026-12-28
 ### Changed
 - **New bottom bar on phones.** Home, Log, Service and Reports, with one raised button in the middle that adds a fill-up (a charge for an electric vehicle, or a vehicle when there is none yet) from any page. Vehicles and Account moved to the top of the page: tap the plate number to switch vehicle, tap the round button for Account, and Account → Manage vehicles for the list. The floating + button on Log is gone.

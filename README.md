@@ -167,7 +167,7 @@ Tested: Chrome (desktop and phone/tablet emulation with touch, portrait and land
 - Staying signed in: your Google profile and token are remembered in this browser, so reopening the app goes straight to your data. Google's token lasts about an hour; after that the app keeps working on your saved data and shows a **Reconnect** button (one tap). **Sign out** clears everything stored on the device.
 - Account tab: a Google Sheet row with a **Sync now** button (spinner while syncing, then a status line); Theme (System / Light / Dark) and Currency (display label only, no conversion); saved on the device.
 - "Continue without sign-in" keeps data in the browser only (demo / offline).
-- Cost = litres x price - subsidy. Cost per km needs an exact km/L.
+- Cost = litres x price - subsidy. Cost per km is the cost of the fuel burned over the km it drove, measured between full tanks (electric: the battery % used), so the first tank and fuel not driven on yet are left out. On Home it needs an exact km/L; the PDF report falls back to an odometer estimate marked "~".
 
 ## Version history
 See `change.md` for what changed in each version.

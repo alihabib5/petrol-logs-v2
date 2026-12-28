@@ -59,7 +59,7 @@ function pdfDraw(d,it,month,PH,PW){
   fill(C.acc);line(C.acc);d.roundedRect(hx,y,hw,hh,u(24),u(24),"F");
   T("Net spend this month",hx+u(32),y+u(34),{s:14,c:C.white});
   T(rs(s.net),hx+u(32),y+u(56),{s:64,b:1,c:C.white});
-  if(km){const x1=approx(hx+u(32),y+u(138),15,C.white);T("Rs "+n1(s.net/km)+" per km over "+k0(km)+" km tracked",x1,y+u(138),{s:15,c:C.white})}
+  if(s.costKm!==null){const x1=s.costApprox||ev?approx(hx+u(32),y+u(138),15,C.white):hx+u(32);T("Rs "+n1(s.costKm)+" per km over "+k0(s.costKms)+" km tracked",x1,y+u(138),{s:15,c:C.white})}
   else T(nf(s.fills)+", "+n1(s.litres)+" "+L.u,hx+u(32),y+u(138),{s:15,c:C.white});
   const bx=hx+u(32),bw=hw-u(64),by=y+u(221),share=s.gross>0?Math.max(0,Math.min(1,s.net/s.gross)):1;
   fill(C.track);d.roundedRect(bx,by,bw,u(14),u(7),u(7),"F");
@@ -127,7 +127,7 @@ function pdfDraw(d,it,month,PH,PW){
   if(sm.length>=2)ins.push(["Top-ups skew the data",sm.length+" of "+rows.length+" "+fws+" were "+n2(Math.max(...sm.map(r=>r.liters))).replace(/\.?0+$/,"")+" "+L.u+" or less. Trust the "+(avg?n1(avg)+" "+L.eff:"month")+" average over single "+fws+"."]);
   const ks=rows.filter(r=>kv(r)!=null&&!unrel(r));
   if(ks.length>1){const b=ks.reduce((a,r)=>kv(r)>kv(a)?r:a,ks[0]);ins.push(["Best "+fw+": "+kfmt(kv(b))+" "+L.eff,"On "+sd(b.date)+", the most efficient "+fw+" this month that was not a tiny top-up."])}
-  if(km)ins.push(["Cost per km: Rs "+n1(s.net/km),"You spent "+rs(s.net)+" to cover "+k0(km)+" km this month."]);
+  if(s.costKm!==null)ins.push(["Cost per km: Rs "+n1(s.costKm),"The "+(ev?"charge":"fuel")+" used over "+k0(s.costKms)+" km cost about "+rs(s.costKm*s.costKms)+"."]);
   const cards=ins.slice(0,3);
   if(cards.length){
     const iw=(W-u(48))/3,tl=[],bl=[];

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const FILES = ["services/vehicle.service", "services/fuel-log.service", "services/service-log.service", "services/analytics.service",
+const FILES = ["services/vehicle.service", "services/fuel-log.service", "services/service-log.service", "services/analytics.service", "services/report.service",
   "ui/state", "ui/calendar", "ui/components", "ui/chart", "ui/service-form", "ui/views/home", "ui/views/log"];
 
 const fill = (id, date, odometer, liters, price, full = 1, more = {}) => ({ id, vehicleId: "ABC-1", date, odometer, liters, price, subsidy: 0, full, src: "", bs: null, be: null, receipt: "", ...more });
@@ -122,4 +122,33 @@ test("back: Vehicles and Account return to the page they were opened from", () =
   assert.equal(trail("cars", "srv", ["log", "srv"]), `["log"]`);
   assert.equal(trail("srv", "srv", ["log"]), `["log"]`);
   assert.equal(trail("srv", "rep", ["log"]), `[]`);
+});
+
+/* Cost per km: the fuel that was burned over the km driven, so one tank never counts without its km */
+const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.005, actual + " is not " + expected);
+test("cost per km: the first tank is not counted; fuel between full tanks is, with its subsidy", () => {
+  near(app()(`S.data.costKm`), 13000 / 800);
+  near(app({ logs: FUEL.slice(0, 2) })(`S.data.costKm`), 5000 / 300);
+  assert.match(text(app()(`viewHome()`)), /Cost per km Rs 16\.[23]/);
+});
+
+test("cost per km: a partial fill after the last full tank waits, and one without an odometer counts", () => {
+  near(app({ logs: [...FUEL, fill("e", "2026-12-20", 1900, 20, 210, 0)] })(`S.data.costKm`), 13000 / 800);
+  near(app({ logs: [FUEL[0], fill("x", "2026-11-05", null, 10, 200, 0), FUEL[1]] })(`S.data.costKm`), 7000 / 300);
+  assert.equal(app({ logs: FUEL.slice(0, 1) })(`S.data.costKm`), null);
+});
+
+test("cost per km: an electric vehicle counts only the battery it used", () => {
+  const logs = [HOME("h1", "2026-12-01", 5000, 20, 90), HOME("h2", "2026-12-05", 5200, 30, 80), HOME("h3", "2026-12-08", 5400, 20, 90)];
+  near(app({ logs, type: "electric", vehicle: { cap: 50, rate: 30 } })(`S.data.costKm`), 5);
+  assert.equal(app({ logs, type: "electric", vehicle: { cap: 50 } })(`S.data.costKm`), null);
+});
+
+test("cost per km: the monthly report uses the same method, and marks an estimate", () => {
+  const month = (run, m) => JSON.parse(run(`JSON.stringify(ReportService.build("${m}","ABC-1").items[0].s)`));
+  const dec = month(app(), "2026-12");
+  near(dec.costKm, 8000 / 500); assert.equal(dec.costKms, 500); assert.equal(dec.costApprox, false);
+  assert.equal(month(app(), "2026-10").costKm, null);
+  const partial = month(app({ logs: FUEL.map(x => ({ ...x, full: 0 })) }), "2026-12");
+  near(partial.costKm, 2000 / 300); assert.equal(partial.costApprox, true);
 });
