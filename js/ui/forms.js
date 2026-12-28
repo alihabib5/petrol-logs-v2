@@ -1,6 +1,15 @@
 /* Bottom-sheet forms */
-function sheet(html){$("#sheetBody").innerHTML=html;$("#sheet").classList.add("on");setTimeout(()=>$("#sheetBody input:not([type=hidden])")?.focus(),50)}
-function closeSheet(){$("#sheet").classList.remove("on")}
+let sheetOpener=null;                                              /* what had the focus before the sheet opened; it gets it back */
+function sheet(html){
+  const bg=$("#sheet"),body=$("#sheetBody");
+  if(!bg.classList.contains("on"))sheetOpener=document.activeElement;
+  body.innerHTML=html;bg.setAttribute("aria-label",body.querySelector("h1")?.textContent||"Safri");bg.classList.add("on");
+  setTimeout(()=>(body.querySelector("input:not([type=hidden])")||body.querySelector("button"))?.focus(),50);
+}
+function closeSheet(){
+  const bg=$("#sheet");if(!bg.classList.contains("on"))return;
+  bg.classList.remove("on");if(sheetOpener&&sheetOpener.isConnected)sheetOpener.focus({preventScroll:true});sheetOpener=null;
+}
 function logForm(e){
   const v=curV(),last=S.data?.rows.filter(r=>r.src!=="home").at(-1),lastOdo=S.data?.rows.filter(r=>r.odometer!=null).at(-1),L=UL(v),ev=isEV(v); /* labels follow the vehicle type */
   const showSub=vType(v)==="petrol"||!!(e&&e.subsidy);           /* government subsidy applies to petrol only */
@@ -66,4 +75,4 @@ function carForm(){
   <div class="hint" style="margin-top:6px">Electric vehicles log charging in kWh and show km per kWh.</div><div class="err" id="ferr"></div>
   <div class="two" style="margin-top:8px"><button data-act="close">Cancel</button><button class="pri" data-act="savecar">Save</button></div>`);
 }
-async function guard(fn){try{await fn()}catch(e){const el=$("#ferr");if(el)el.textContent=e.message;else alert(e.message)}}
+async function guard(fn){try{await fn()}catch(e){const el=$("#sheetBody #ferr");if(el)el.textContent=e.message;else alert(e.message)}}

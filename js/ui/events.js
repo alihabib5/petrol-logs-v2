@@ -4,29 +4,40 @@ document.addEventListener("click",async e=>{
   const t=e.target.closest("button,.sheet-bg");if(!t)return;
   if(t.id==="sheet"&&e.target===t)return closeSheet();
   if(t.dataset.av){Account.dropLink();S.av=t.dataset.av;S.aerr="";S.sync="";return render()}                      /* sign-in screen: Sign in / Create account / Forgot password */
-  if(t.dataset.t){S.tab=t.dataset.t;S.svcForm=null;S.flash="";scrollTo(0,0);return render()}
+  if(t.dataset.t)return goTab(t.dataset.t);
+  if(t.dataset.setv){closeSheet();return setVehicle(t.dataset.setv)}
+  if(t.dataset.open)return logSheet(t.dataset.open);
+  if(t.dataset.pick){const id=t.dataset.pick;S.sel.has(id)?S.sel.delete(id):S.sel.add(id);return drawSel()}
   if(t.dataset.theme){Prefs.set("theme",t.dataset.theme);return render()}
-  if(t.dataset.del){const rec=findLog(t.dataset.del);try{await api("DELETE","/logs/"+t.dataset.del);if(rec)undoToast([rec])}catch(e){alert(e.message)}return refresh()}
+  if(t.dataset.del){
+    const id=t.dataset.del,rec=findLog(id),row=[...document.querySelectorAll(".lr")].find(r=>r.dataset.id===id);
+    closeSheet();row?.classList.add("busy");
+    try{await api("DELETE","/logs/"+id);if(rec)undoToast([rec]);await rowLeaves(row)}catch(e){alert(e.message)}
+    return refresh()}
   if(t.dataset.rmcar){if(confirm("Remove this vehicle and all its entries?")){try{await api("DELETE","/vehicles/"+encodeURIComponent(t.dataset.rmcar))}catch(e){alert(e.message)}refresh()}return}
   if(t.dataset.cal)return Cal.open(t);
   if(t.dataset.evset)return evForm(S.vehicles.find(v=>v.id===t.dataset.evset));
   if(t.dataset.act==="lfopen"){lfToggle(!S.lfOpen);if(S.lfOpen)setTimeout(()=>$("#lf_q")?.focus(),30);return}
   if(t.dataset.act==="lfclose"){lfToggle(false);document.querySelector("[data-act=lfopen]")?.focus();return}
   if(t.dataset.act==="lfclear"){S.lf={...LF0};$("#lf_q").value="";["tmin","tmax","kmin","kmax"].forEach(k=>$("#lf_"+k).value="");$("#lf_type").value="all";drawLog();return}
-  if(t.dataset.act==="lfsel0"){S.sel.clear();document.querySelectorAll("#dtBody .dt-ck").forEach(c=>{c.checked=false;c.closest(".dt-r").classList.remove("on")});drawSel();return}
+  if(t.dataset.act==="lfpick"){S.picking=true;S.lfOpen=false;S.sel=new Set();render();$("#dtAll")?.focus();return}
+  if(t.dataset.act==="lfsel0"){S.picking=false;S.sel=new Set();render();$("#dtPick")?.focus();return}
+  if(t.dataset.act==="lfall"){const none=allPicked();S.sel=new Set(none?[]:logFiltered().map(x=>x.id));return drawSel()}
   if(t.dataset.act==="lfdel"){
     const ids=[...S.sel];if(!ids.length||S.deleting)return;
-    if(!confirm("Delete "+ids.length+" "+(ids.length>1?UL(curV()).fills:UL(curV()).fill)+"? This cannot be undone."))return;
-    S.deleting=true;drawLog();
+    if(!confirm("Delete "+ids.length+" "+(ids.length>1?UL(curV()).fills:UL(curV()).fill)+"?"))return;
+    S.deleting=true;render();
     const gone=[];
     for(const id of ids){const rec=findLog(id);try{await api("DELETE","/logs/"+id);S.sel.delete(id);if(rec)gone.push(rec)}catch(err){alert(err.message);break}}
-    S.deleting=false;if(gone.length)undoToast(gone);refresh();return}
+    S.deleting=false;S.picking=S.sel.size>0;if(gone.length)undoToast(gone);refresh();return}   /* anything that could not be deleted stays selected */
   if(t.dataset.edit)return logForm(S.data.rows.find(x=>x.id===t.dataset.edit));
   if(t.dataset.sedit){S.svcForm=t.dataset.sedit;S.flash="";S.tab="svc";scrollTo(0,0);return render()}
   if(t.dataset.sdel){const x=S.svc.find(s=>s.id===t.dataset.sdel);if(!x||!confirm("Delete the service on "+fmtDate(x.date)+"? This cannot be undone."))return;
     try{await api("DELETE","/services/"+x.id);S.flash="Service on "+fmtDate(x.date)+" deleted"}catch(e){alert(e.message)}return refresh()}
   const a=t.dataset.act;if(!a)return;
   if(a==="close")closeSheet();
+  if(a==="back")return goTab(S.trail.at(-1)||"home");
+  if(a==="vehsheet")return vehicleSheet();
   if(a==="showpw"){const ids=t.dataset.for==="a_p"?["a_p","a_c"]:[t.dataset.for],show=t.getAttribute("aria-pressed")!=="true";ids.forEach(i=>{const el=$("#"+i);if(el)el.type=show?"text":"password"});
     t.setAttribute("aria-pressed",show);t.textContent=show?"Hide":"Show";t.setAttribute("aria-label",show?"Hide password":"Show password")}
   if(a==="opentut")openTutorial(0);
@@ -78,11 +89,9 @@ document.addEventListener("input",e=>{
 document.addEventListener("change",e=>{
   const i=e.target.id;
   if(i==="rs_f")return startRestore(e.target);
-  if(e.target.dataset&&e.target.dataset.row){const on=e.target.checked;on?S.sel.add(e.target.dataset.row):S.sel.delete(e.target.dataset.row);e.target.closest(".dt-r").classList.toggle("on",on);drawSel();return}
-  if(i==="dt_all"){const on=e.target.checked;logFiltered().forEach(x=>on?S.sel.add(x.id):S.sel.delete(x.id));document.querySelectorAll("#dtBody .dt-ck").forEach(c=>{c.checked=on;c.closest(".dt-r").classList.toggle("on",on)});drawSel();return}
   if(i==="mail"){Prefs.set("mail",e.target.checked);return}
   if(i==="cur"){Prefs.set("cur",e.target.value);render()}
-  if(i==="veh"){S.vid=e.target.value;S.sel.clear();S.flash="";refresh()}
+  if(i==="veh")setVehicle(e.target.value);
   if(i==="rm"&&/^\d{4}-(0[1-9]|1[0-2])$/.test(e.target.value)){S.month=e.target.value;refresh()}
   if(i==="rv"){S.rv=e.target.value;refresh()}
 });
@@ -100,11 +109,25 @@ async function doSync(){
   S.syncing=false;refresh();
 }
 
+function goTab(k){
+  S.trail=nextTrail(S.trail,S.tab,k);S.tab=k;S.svcForm=null;S.flash="";
+  closeSheet();scrollTo(0,0);render();
+}
+function setVehicle(id){S.vid=id;S.sel=new Set();S.picking=false;S.flash="";return refresh()}
+/* a deleted fill-up closes up before the list is redrawn */
+function rowLeaves(row){
+  if(!row||!row.isConnected||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  row.style.height=row.offsetHeight+"px";row.offsetHeight;row.classList.add("gone");
+  return new Promise(r=>setTimeout(r,ROW_LEAVE_MS));
+}
+const ROW_LEAVE_MS=200;                                             /* matches .lr.gone in components.css */
+
 function lfToggle(open){
   S.lfOpen=open;const p=$("#lfPanel");if(!p)return;
   p.classList.toggle("open",open);document.querySelector("[data-act=lfopen]")?.setAttribute("aria-expanded",open);
 }
 document.addEventListener("keydown",ev=>{
+  if(ev.key==="Escape"&&$("#sheet").classList.contains("on")&&!$("#cal").classList.contains("on")){if(!$("#sheetBody input,#sheetBody [aria-live]"))closeSheet();return}   /* a form being filled in is never lost to Escape */
   if(ev.key==="Escape"&&S.tab==="svc"&&S.svcForm&&!$("#cal").classList.contains("on")){S.svcForm=null;return render()}
   if(ev.key==="Escape"&&S.lfOpen&&!$("#cal").classList.contains("on")){lfToggle(false);document.querySelector("[data-act=lfopen]")?.focus()}
 });

@@ -8,9 +8,9 @@ const isEV=v=>vType(v)==="electric";
 const vTypeName=v=>VTYPES.find(t=>t[0]===vType(v))[1];
 /* Wording and scales per kind of energy */
 const UNITS={
-  fuel:{u:"L",amount:"Litres",per:"litre",eff:"km/L",effLong:"km / litre",fill:"fill-up",Fill:"Fill-up",fills:"fill-ups",full:"Full tank",fullQ:"Filled to full tank",
+  fuel:{u:"L",amount:"Litres",per:"litre",eff:"km/L",effLong:"km per litre",fill:"fill-up",Fill:"Fill-up",fills:"fill-ups",full:"Full tank",fullQ:"Filled to full tank",
     log:"Fuel Log",bought:"Fuel bought",cost:"fuel cost",gauge:30,twoFull:"Fill the tank fully twice in a row for an exact average.",needTwo:"Log two full-tank fills to see efficiency.",small:2},
-  ev:{u:"kWh",amount:"kWh",per:"kWh",eff:"km/kWh",effLong:"km / kWh",fill:"charge",Fill:"Charge",fills:"charges",full:"Full charge",fullQ:"Charged to full",
+  ev:{u:"kWh",amount:"kWh",per:"kWh",eff:"km/kWh",effLong:"km per kWh",fill:"charge",Fill:"Charge",fills:"charges",full:"Full charge",fullQ:"Charged to full",
     log:"Charging Log",bought:"Energy charged",cost:"charging cost",gauge:12,twoFull:"Charge to full twice in a row for an exact average.",needTwo:"Log two full charges to see efficiency.",small:2}
 };
 /* Home charging (2.11.0): most owners charge at home with no receipt, and few know their battery size. A charge records the

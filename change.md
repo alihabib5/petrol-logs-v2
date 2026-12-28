@@ -2,6 +2,15 @@
 
 All notable changes to Safri (formerly Sawari and Petrol Log). Newest first.
 
+## [2.22.0] - 2026-12-28
+### Changed
+- **New bottom bar on phones.** Home, Log, Service and Reports, with one raised button in the middle that adds a fill-up (a charge for an electric vehicle, or a vehicle when there is none yet) from any page. Vehicles and Account moved to the top of the page: tap the plate number to switch vehicle, tap the round button for Account, and Account → Manage vehicles for the list. The floating + button on Log is gone.
+- **New Fuel Log.** Fill-ups are grouped by month, each month with what it cost, and every fill-up takes two lines instead of four. Tap one to see everything about it, with Edit, Delete and the receipt. On phones, swipe it left to delete; Undo still brings it back. Deleting several is behind the **Select** button. Search and filters work as before. On computers each fill-up is one line with its buttons at the end.
+- **Tidier Home.** The average, its gauge and a line of your fill-ups share one card. Drag across the line (or use the arrow keys) to see each fill-up in the big number. Below it: what needs a service next, and four figures in a short list. The old bars all looked the same height; the line shows the difference between fill-ups.
+- Closing a sheet returns the keyboard focus to where it was, and Escape closes sheets that hold no form.
+### Fixed
+- An error in the fill-up form showed behind it, out of sight, when a service form was open on the page.
+
 ## [2.21.0] - 2026-12-24
 ### Added
 - **Service emails.** When a fuel log you save reaches (or passes) the km of the next service, or of a part with "Replace every N km", Safri emails the address you signed in with, once per reminder. Without a connection it waits and is sent later. Switch it off under Account → Service emails. Needs the one-time setup in the README.

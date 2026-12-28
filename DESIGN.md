@@ -162,9 +162,9 @@ components:
 
 Safri looks like the vehicle log anyone already knows how to use: a cool near-white ground, white cards with hairline borders, clear lists, and one colour, the owner's own bottle green. It is the category standard executed carefully, not a new idiom. The owner asked for "simple and easier to navigate" and "plain and familiar, but not a finance app", and chose this over expressive directions; Pakistani character lives in the content and wording, not in ornament.
 
-The green is structural, not decorative. On desktop it is the whole sidebar; on sign-in it is the whole ground; everywhere else it marks the one action, the gauge arc, the chart bars and the selected tab. Status colours (a brighter green, amber, red) appear only where something is OK, due soon or overdue. Everything else is neutral, including data figures, so the numbers read as numbers rather than alarms.
+The green is structural, not decorative. On desktop it is the whole sidebar; on sign-in it is the whole ground; everywhere else it marks the one action, the gauge arc, the chart line and the selected tab. Status colours (a brighter green, amber, red) appear only where something is OK, due soon or overdue. Everything else is neutral, including data figures, so the numbers read as numbers rather than alarms.
 
-Density is comfortable and touch-first: 44px minimum targets, 16px body, tabular figures for every amount. Motion is one short settle per view change plus value transitions on the gauge and bars. Light is the default because the app is used outdoors at the pump; dark follows the system or the user's preference.
+Density is comfortable and touch-first: 44px minimum targets, 16px body, tabular figures for every amount. Motion is one short settle per view change plus value transitions on the gauge. Light is the default because the app is used outdoors at the pump; dark follows the system or the user's preference.
 
 **Key Characteristics:**
 - One brand colour, bottle green, used as fills on large structural surfaces and the primary action.
@@ -178,7 +178,7 @@ Density is comfortable and touch-first: 44px minimum targets, 16px body, tabular
 One deep, slightly blue-leaning bottle green against cool neutrals, with three status hues held in reserve.
 
 ### Primary
-- **Bottle Green** (bottle-green): the owner's favourite, sampled from their reference image. Fills the primary button, the gauge arc, chart bars, checked toggles and checkboxes, the selected calendar day and the logo tile; also the light-mode green for text and icons (links, active tab label, feature ticks).
+- **Bottle Green** (bottle-green): the owner's favourite, sampled from their reference image. Fills the primary button, the gauge arc, the chart line, checked toggles and checkboxes, the selected calendar day and the logo tile; also the light-mode green for text and icons (links, active tab label, feature ticks).
 - **Bottle Green Deep** (bottle-green-deep): the darker corner of the sign-in radial gradient, never a flat fill on its own.
 - **Bottle Green Hover** (bottle-green-hover): primary button hover.
 - **Bottle Green Mist** (bottle-green-soft): selection highlight, focus halo, active phone-tab pill, selected log rows, icon tiles.
@@ -216,10 +216,10 @@ One deep, slightly blue-leaning bottle green against cool neutrals, with three s
 **Character:** The platform's own UI face, so the app feels native on every phone; hierarchy comes from weight (400 / 600 / 650 / 700) and size only.
 
 ### Hierarchy
-- **Display** (700, 60px, line-height 1, -0.03em, tabular): the efficiency figure inside the gauge. One per view.
-- **Headline** (700, 28px, 1.2, -0.015em, balanced wrap): page titles in the page header; 26px on the sign-in card.
+- **Display** (700, 60px, line-height 1, -0.03em, tabular): the efficiency figure inside the gauge; 54px on phones. One per view.
+- **Headline** (700, 28px, 1.2, -0.015em, balanced wrap): page titles in the page header; 26px on the sign-in card. On phones the vehicle's plate is the title, at 24px.
 - **Title** (650, 17px, 1.3): section headings between cards.
-- **Stat** (700, 24px, -0.01em, tabular): stat-card values; 19px on phones, clamp 20 to 26px in the Home grid.
+- **Stat** (700, 24px, -0.01em, tabular): stat-card values and Home's figures on desktop; 17px in the phone's list of figures.
 - **Body** (400, 16px, 1.45): all running text and controls.
 - **Label** (600, 14px): form labels, stat captions (in mute), row subtitles at 400.
 - **Column head** (600, 12px, 0.06em, uppercase, mute): table column headers only, on wide layouts.
@@ -231,21 +231,21 @@ One deep, slightly blue-leaning bottle green against cool neutrals, with three s
 
 ## Layout
 
-Phones: a single centred column, max 640px, 16px side padding, 120px bottom padding to clear the fixed bottom tab bar. The page header puts the title and the primary action on one row with the vehicle picker beneath at full width. Stat cards sit two-up with 10 to 12px gaps.
+Phones: a single centred column, max 640px, 16px side padding, 120px bottom padding to clear the fixed bottom tab bar. The page header is the vehicle: its plate (tap to switch) over its name, with a round account button at the end. The primary action is the raised button in the bottom bar. Home is one efficiency card, a next-service row and a list of figures. Stat cards on Service and Reports sit two-up with 10 to 12px gaps.
 
-From 900px (signed in) the app becomes a sidebar dashboard: a fixed 264px bottle-green sidebar (76px collapsed, 0.25s width transition), content offset by the sidebar width with 28px top and 40px side padding. Content blocks are capped at 900px on Home and 1160px on Log, Service and the table views. Home's stat grid goes four-up; the Service stat row is four-up above 1080px and two-up below.
+From 900px (signed in) the app becomes a sidebar dashboard: a fixed 264px bottle-green sidebar (76px collapsed, 0.25s width transition), content offset by the sidebar width with 28px top and 40px side padding. Content blocks are capped at 900px on Home and 1160px on Log, Service and the table views. Home's efficiency card puts the gauge beside the line and its figures go four-up in one card; the Service stat row is four-up above 1080px and two-up below.
 
-Tables use container queries, not viewport breakpoints: columns collapse into labelled stacked rows when the table itself is under 880px wide. The log list becomes columns from 680px; the service products list from 560px.
+Tables use container queries, not viewport breakpoints: columns collapse into labelled stacked rows when the table itself is under 880px wide. A fill-up in the Log is two lines, and one line with its buttons when the list itself is 760px or wider; the service products list becomes columns from 560px.
 
 Rhythm: 6 / 10 / 12 / 16px inside components, 28px above section titles, 16px under the page header.
 
 ## Elevation & Depth
 
-Flat by default. Cards are separated from the ground by tone and a 1px hairline, not by shadow. Shadow appears only on things that float above the page: the floating add button, bottom sheets, the calendar, the log filter popover, the selected segment of a segmented control, and the sign-in card over its green ground.
+Flat by default. Cards are separated from the ground by tone and a 1px hairline, not by shadow. Shadow appears only on things that float above the page: the Undo message, bottom sheets, the calendar, the log filter popover, the selected segment of a segmented control, and the sign-in card over its green ground.
 
 ### Shadow Vocabulary
 - **Lift** (`box-shadow: 0 1px 2px rgba(23,25,27,.06), 0 4px 12px rgba(23,25,27,.06)`): the selected segment in a segmented control.
-- **Float** (`box-shadow: 0 12px 32px rgba(23,25,27,.16)`): floating action button, calendar, filter popover.
+- **Float** (`box-shadow: 0 12px 32px rgba(23,25,27,.16)`): calendar, filter popover.
 - **Sign-in** (`box-shadow: 0 20px 50px rgba(0,20,12,.35)`): the sign-in card only, tinted to the green ground.
 - Dark mode deepens Lift and Float to black at 0.3 to 0.5 alpha.
 
@@ -254,7 +254,7 @@ Flat by default. Cards are separated from the ground by tone and a 1px hairline,
 
 ## Shapes
 
-Soft, consistent corners: 12px cards, 10px controls (buttons, inputs, selects, sidebar items), 16px sheets, the calendar and the sign-in card, 8px for inner segments, 4px top corners on chart bars. Full pills (99px) for pills, chips, status tags, toggles, the active tab-icon pill and calendar month and footer buttons; calendar days and avatars are circles. Borders are always 1px, solid; dashed is reserved for "add another" and the Partial badge.
+Soft, consistent corners: 12px cards, 10px controls (buttons, inputs, selects, sidebar items), 16px sheets, the calendar and the sign-in card, 8px for inner segments, 14px for the raised add button. Full pills (99px) for pills, chips, status tags, toggles, the active tab-icon pill and calendar month and footer buttons; calendar days and avatars are circles. Borders are always 1px, solid; dashed is reserved for "add another" and the Partial badge.
 
 ## Components
 
@@ -264,12 +264,12 @@ Quiet, solid and roomy.
 - **Primary:** bottle-green fill with white label; one per view, usually top right of the page header.
 - **Hover / Focus:** hover darkens to Bottle Green Hover; press scales to 0.98; focus-visible is a 2px green outline at 2px offset (white inside the sidebar).
 - **Ghost:** white with a strong hairline stroke, ground wash on hover. Danger ghost uses the red for text and stroke.
-- **Floating add (phone Log only):** 56px tall, 16px radius, primary fill, Float shadow, above the tab bar.
+- **Raised add (phone bottom bar):** 60 by 40px, 14px radius, primary fill, no shadow; it stands 12px above the other icons, in the middle of the bar, on every page.
 
 ### Chips
 - **Style:** pill, ground fill, 1px hairline, ink text at 13px. Neutral always.
 - **Status tags (Parts due):** 12px uppercase 700 pill on the soft status tint with the status colour as text: OK, due soon, overdue.
-- **Badges:** Full tank is a neutral filled pill; Partial is transparent with a dashed strong hairline and muted text.
+- **Badges:** only the exception is marked: Partial is transparent with a dashed strong hairline and muted text. A full tank carries no badge.
 
 ### Cards / Containers
 - **Corner Style:** 12px.
@@ -285,24 +285,27 @@ Quiet, solid and roomy.
 - **Toggle:** 52 by 30px pill, strong hairline when off, bottle green when on, white knob.
 
 ### Navigation
-- **Phone:** fixed bottom tab bar on white with a top hairline; icon above an 11.5px semibold label in mute. The active tab turns green and its icon sits in a Bottle Green Mist pill.
+- **Phone:** fixed bottom bar on white with a top hairline: Home, Log, the raised add button, Service, Reports; icon above a 12px semibold label in mute. The active tab turns green and its icon sits in a Bottle Green Mist pill. Vehicles and Account open from the page header and carry a Back arrow.
 - **Desktop (900px+):** bottle-green sidebar with the logo tile, name and collapse control, six labelled icon tabs (22px icons, 44px rows, 10px radius) in translucent white; hover is a 14% white wash; the current page is a solid white pill with green text. The signed-in user and sign-out sit at the bottom above a translucent white rule.
 
 ### Efficiency Gauge
 A 180-degree arc, 16px stroke with round caps: hairline track, bottle-green value arc that eases to the new value over 0.9s. The display figure sits inside the arc with its unit in mute beneath.
 
-### Monthly Bars
-Bottle-green bars with 4px top corners, value above in 12px mute, month below; they grow from the baseline over 0.7s with a slight per-bar delay.
+### Efficiency Line
+A 2.5px bottle-green line with one hollow dot per fill-up and a dashed line at the average; only the highest and lowest carry their value, and the first and last date sit below. Dragging across it, or the arrow keys, fills the dot and puts that fill-up into the gauge and the display figure; letting go returns to the average.
+
+### Fuel Log Rows
+Grouped by month in one hairline card per month, the month's cost at the right of its heading. Date and cost in semibold on the first line; odometer, litres and km/L in mute on the second. The whole row opens the details. On phones a swipe to the left uncovers a red Delete, which also exists in the details for keyboard and screen reader; every delete can be undone.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep bottle green (#173E2F) to the sidebar, the sign-in ground, the primary action, the gauge, chart bars, toggles and the active tab.
+- **Do** keep bottle green (#173E2F) to the sidebar, the sign-in ground, the primary action, the gauge, the chart line, toggles and the active tab.
 - **Do** use the text token for green text and icons and the fill token for green fills, so dark mode stays legible.
 - **Do** separate resting cards with a 1px hairline on Cool Paper, with no shadow.
 - **Do** keep every touch target at least 44px tall.
 - **Do** set every figure in tabular numerals.
-- **Do** limit motion to one short settle per view change (0.3s) and value transitions on the gauge and bars, and honour reduced motion.
+- **Do** limit motion to one short settle per view change (0.3s) and value transitions on the gauge, and honour reduced motion.
 
 ### Don't:
 - **Don't** use red, amber or the status green for anything that is not a status; data pills and Full tank / Partial badges stay neutral.

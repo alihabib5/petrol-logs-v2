@@ -101,7 +101,7 @@ Choose the type when adding a vehicle. Electric vehicles log charges in kWh (pri
 ## Service log and dashboard layout
 Record each workshop visit: date, odometer, work done, the workshop's service charge, and the products you bought outside the workshop (name, qty, unit price). The total (service charge + products) is added up as you type and saved with the visit. An optional reminder stores the km of the next service.
 Each product can also have **Replace every N km** (filled in from your last purchase of that part, or a usual interval for common parts). The **Parts due** panel shows when each part is next due, with OK / Due soon / Overdue; buying the part again restarts its count. Logic: `ServiceLogService.parts()` and `interval()`.
-- **Layout:** on a computer the app is a sidebar dashboard (Home, Log, Service, Reports, Vehicles, Users; collapsible; your name and email at the bottom). On phones it keeps the bottom tabs, including **Service**.
+- **Layout:** on a computer the app is a sidebar dashboard (Home, Log, Service, Reports, Vehicles, Users; collapsible; your name and email at the bottom). On phones there is a bottom bar: Home, Log, a raised add button, Service and Reports (`BAR` in `js/ui/state.js`, `renderBar()` in `js/ui/render.js`). Vehicles and Account open from the page header: the plate number lists the vehicles, the round button opens Account.
 - **Service page:** stat cards, Parts due, the history table with totals, and New/Edit/Delete. `portal.html` redirects here (`index.html?tab=svc`).
 - **Google Sheet:** the **Service log** tab, one row per visit (column B = plate; readable products in column G; columns A and L hidden). Service costs are kept apart from fuel totals and reports.
 Code: `js/services/service-log.service.js`, `js/ui/service-form.js` (form and Parts due panel), `js/ui/views/service.js` (Service page and sidebar), `css/dashboard.css`.
@@ -135,13 +135,16 @@ The two fields you touched most recently are kept; the remaining one is recalcul
 The total is the amount before subsidy. Logic: `js/ui/fuel-fallback.js` (`bindFillLinks`).
 
 ## Editing and deleting entries
-Log tab: the pencil on each row reopens the fill-up form with that entry's values; Save updates it in place (and the same row in your Google Sheet). The cross deletes it. Edits follow the same rules as new entries.
+Log tab: tap a fill-up to open its details, with **Edit** and **Delete**. Edit reopens the fill-up form with that entry's values; Save updates it in place (and the same row in your Google Sheet). On phones you can also swipe a fill-up left to delete it; on wide screens the pencil and cross are on the row. **Undo** shows for 10 seconds after deleting. Edits follow the same rules as new entries.
 
 ## PDF report
 One designed report per vehicle: net spend (with the subsidy share and cost per km), fuel bought, average efficiency, distance, a km/L chart per fill, the price-per-litre trend, three plain-language insights, and the full fills table. Tiny top-ups are drawn dashed and marked † because their km/L is unreliable; "~" marks an estimate from odometer readings. Code: `js/reports/pdf.js`.
 
-## Fuel Log table
-The Log tab lists your fill-ups as a table. The **Filters** dropdown narrows it by date/odometer text, full or partial, total cost and km/L, with a count of what is shown. Tick rows (or select all shown rows) to delete several at once. On phones it is a list of cards with a Filters button; on wide screens it is a table with columns. Code: `js/ui/views/log.js`, styles `Log table` in `css/components.css`.
+## Fuel Log
+The Log tab lists your fill-ups by month, newest first, with each month's cost. The **Filter** button narrows it by date/odometer text, full or partial, total cost and km/L, with a count of what is shown. **Select** lets you tick fill-ups (or all that are shown) and delete them at once. A fill-up takes two lines; where the list is 760 px or wider it takes one, with its buttons at the end. Code: `js/ui/views/log.js`, swiping `js/ui/swipe.js`, styles `.lg` and `.lr` in `css/components.css`.
+
+## Home
+One card with the average, its gauge and a line of the latest fill-ups; dragging across the line, or the arrow keys, puts one fill-up into the big number. Below it the part or service that is due next, and four figures. Code: `js/ui/views/home.js`, the line `js/ui/chart.js`. Screen tests: `tests/ui.test.mjs`.
 
 ## Calendar
 The fill-up date and the Reports month use the app's own calendar (rounded card, orange selected day). Arrow keys move between days, PageUp/PageDown change month, Enter picks, Esc closes. "Today" always means your local date. Code: `js/ui/calendar.js`.
@@ -155,7 +158,7 @@ Exact: km between full-tank fills / litres added since the previous full fill. N
 Until then an **estimate** from odometer readings is shown with a "~": (new odometer - previous odometer) / litres of the previous refill; overall (last - first odometer) / litres of every refill except the last. The tank level is unknown for partial fills, so treat it as a guide. Exact figures replace it automatically.
 
 ## Motion and layout
-Screens animate in when you change view (tab, sign-in, sign-out), not when the same screen refreshes. The gauge arc and chart bars move from their previous value to the new one. All animation is off when the device asks for reduced motion. The layout is mobile first and checked from 320 to 1440 px wide. See `render()` / `settle()` in `js/ui/render.js` and the "Motion" block at the end of `css/components.css`.
+Screens animate in when you change view (tab, sign-in, sign-out), not when the same screen refreshes. The gauge arc moves from its previous value to the new one. All animation is off when the device asks for reduced motion. The layout is mobile first and checked from 320 to 1440 px wide. See `render()` / `settle()` in `js/ui/render.js` and the "Motion" block at the end of `css/components.css`.
 
 ## Browser and device support
 Tested: Chrome (desktop and phone/tablet emulation with touch, portrait and landscape, 320 to 3840 px) and WebKit (Safari's engine). Not tested: Firefox, real iPhone/Android hardware. Modern features (`color-mix`, `svh`, `<input type=month>`) have fallbacks. Fonts are fixed px, so OS-level "larger text" is not followed (browser zoom is).

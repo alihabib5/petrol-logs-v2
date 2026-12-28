@@ -7,6 +7,7 @@ const isoOf=(y,m,d)=>y+"-"+pad2(m+1)+"-"+pad2(d);                 /* m is 0-base
 const todayISO=()=>{const t=new Date();return isoOf(t.getFullYear(),t.getMonth(),t.getDate())}; /* local day, not UTC */
 const todayYM=()=>todayISO().slice(0,7);
 const fmtDate=iso=>{const[y,m,d]=iso.split("-").map(Number);return d+" "+MONTHS[m-1].slice(0,3)+" "+y};
+const dayDate=iso=>{const[y,m,d]=iso.split("-").map(Number);return["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(y,m-1,d).getDay()]+" "+d+" "+MONTHS[m-1].slice(0,3)};   /* "Sat 26 Dec" */
 const fmtMonth=ym=>{const[y,m]=ym.split("-").map(Number);return MONTHS[m-1]+" "+y};
 const CAL_ICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CHEV=d=>'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="'+(d<0?"M15 6l-6 6 6 6":"M9 6l6 6-6 6")+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';

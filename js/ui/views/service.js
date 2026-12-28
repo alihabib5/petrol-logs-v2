@@ -3,13 +3,13 @@
 function viewService(){
   const top=(title,tools)=>`<div class="pt-top"><h1>${title}</h1><div class="pt-tools">${tools}</div></div>`;
   const flash=S.flash?`<div class="pt-flash" role="status">${S.flash}</div>`:"";
-  if(!S.vid)return top("Service","")+`<div class="card pt-empty"><b>No vehicles yet</b><p>Add a vehicle first, then record its services here.</p><button class="pri" data-act="addcar">Add vehicle</button></div>`;
+  if(!S.vid)return pageTop("Service","")+`<div class="card pt-empty"><b>No vehicles yet</b><p>Add a vehicle first, then record its services here.</p><button class="pri" data-act="addcar">Add vehicle</button></div>`;
   if(S.svcForm){
     const e=S.svcForm==="new"?null:S.svc.find(x=>x.id===S.svcForm),v=S.vehicles.find(x=>x.id===S.vid);
     return top(e?"Edit service":"New service","")+`<div class="card pt-form"><div class="pt-fveh">Vehicle <b>${esc(v.plate)} · ${esc(v.name)}</b></div>${svcFormHTML(e)}
     <div class="pt-fbtn"><button class="ghost" data-act="svccancel">Cancel</button><button class="pri" data-act="savesvc" ${e?`data-id="${esc(e.id)}"`:""}>${e?"Save changes":"Submit service"}</button></div></div>`;
   }
-  let h=pageTop("Service",`<button class="pri" data-act="addsvc">${PLUS}New service</button>`)+flash;
+  let h=pageTop("Service",`<button class="pri" data-act="addsvc">${PLUS}New service</button>`,true)+flash;
   const list=S.svc,today=todayISO(),last=list[0],odo=svcLastOdo();
   const spent=list.reduce((s,x)=>s+(x.total||0),0),prod=list.reduce((s,x)=>s+svcItemsTotal(x.items),0),nItems=list.reduce((s,x)=>s+x.items.length,0);
   let due="",dueSub="No reminder set",dueBad=false;
