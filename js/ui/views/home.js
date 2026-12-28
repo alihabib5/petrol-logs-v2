@@ -16,13 +16,13 @@ function dueHTML(){
 function viewHome(){
   const d=S.data,L=UL(curV());
   let h=pageTop("Home",S.vid?`<button class="pri" data-act="addlog">${PLUS}${L.Fill}</button>`:"");
-  if(!S.vid)return h+`<div class="card empty">Add a vehicle to start tracking.<br><br><button class="pri" data-act="addcar">Add vehicle</button></div>`;
+  if(!S.vid)return h+`<div class="card empty">Add a vehicle to start tracking.<br><br><button class="pri" data-act="addcar">Add vehicle</button></div>`+ridesCard();
   const eff=n=>n==null?"–":f1(n,d.approx)+" "+L.eff,fig=(l,v)=>`<div class="fig"><span>${l}</span><b class="num">${v}</b></div>`;
   h+=`<div class="card eff"><div class="eff-m"><div class="eff-g">${gauge(d.avg,true,gaugeMax(d,L))}<div class="eff-n num" id="effN">${f1(d.avg,d.approx)}</div></div><div class="eff-u num" id="effU">${d.approx?"estimated":"average"} ${L.effLong}</div>
     ${d.approx?`<div class="hint">Estimated from odometer readings. ${L.twoFull}</div>`:""}</div><div class="eff-c">${chartHTML(d.avg,L)}</div></div>`;
   h+=dueHTML();
   h+=`<div class="card figs">${fig("Last "+L.fill,eff(d.last))}${fig("Best",eff(d.best))}${fig("Cost per km",d.costKm?"Rs "+d.costKm.toFixed(1):"–")}
-    ${fig(`Total spent${vType(curV())==="petrol"?" (after subsidy)":""}`,d.unknownCost&&!d.spend?"–":(d.unknownCost?"≥ ":"")+money(d.spend))}</div>`;
+    ${fig(`Total spent${vType(curV())==="petrol"?" (after subsidy)":""}`,d.unknownCost&&!d.spend?"–":(d.unknownCost?"≥ ":"")+money(d.spend))}</div>`+ridesCard();
   if(d.unknownCost)h+=`<div class="card hint-card"><div><b>Home charging cost not set</b><small>Add your electricity rate${d.cap?"":" and battery size"} to see what home charging costs.</small></div><button class="ghost" data-evset="${esc(S.vid)}">Charging settings</button></div>`;
   return h;
 }

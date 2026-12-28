@@ -54,15 +54,19 @@ const Gs={
     await this.ensure();
     const m=await this.call(`${SHEETS}/${this.id}?fields=sheets.properties(sheetId,title)`);
     this.tabs={};m.sheets.forEach(s=>this.tabs[s.properties.title]=s.properties.sheetId);
-    const titles=Object.keys(this.tabs);if(!titles.length)return{vehicles:[],logs:{},services:{}};
+    const titles=Object.keys(this.tabs);if(!titles.length)return{vehicles:[],logs:{},services:{},rides:[]};
     const b=await this.call(`${SHEETS}/${this.id}/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&${titles.map(t=>"ranges="+enc(A1(t)+"!A1:M")).join("&")}`);
-    const vehicles=[],logs={},services={};
+    const vehicles=[],logs={},services={},rides=[];
     const day=d=>typeof d==="number"?new Date(Math.round((d-25569)*864e5)).toISOString().slice(0,10):String(d||"");
     const numN=x=>x===""||x==null||!Number.isFinite(+x)?null:+x;
     titles.forEach((t,i)=>{
       const v=(b.valueRanges[i]&&b.valueRanges[i].values)||[];
       if(t===SVC_TAB&&v[0]&&v[0][0]===SVC_TAB){       /* one shared tab for every vehicle's service visits, column B = plate */
         v.slice(2).filter(r=>r[0]&&r[1]).forEach(r=>{const p=String(r[1]);(services[p]=services[p]||[]).push({id:String(r[0]),vehicleId:p,date:day(r[2]),odometer:numN(r[3]),work:String(r[4]||""),charge:numN(r[5])||0,items:svcItems(r[11]),total:numN(r[8])||0,nextDate:r[9]?day(r[9]):"",nextKm:numN(r[10]),receipt:rcId(r[12])})});
+        return;
+      }
+      if(t===RIDE_TAB&&v[0]&&v[0][0]===RIDE_TAB){      /* rides from ride apps; the ID starts with the app's key */
+        v.slice(2).forEach(r=>{const x=RideService.build({id:r[0],app:String(r[0]||"").split(":")[0],date:day(r[2]),time:String(r[3]||""),km:r[4],price:r[5],from:r[6],to:r[7]});if(x)rides.push(x)});
         return;
       }
       if(!v[0]||v[0][0]!=="Plate")return;
@@ -73,7 +77,7 @@ const Gs={
       logs[t]=v.slice(2).filter(r=>r[0]).map(r=>({id:String(r[0]),vehicleId:t,date:day(r[1]),odometer:r[2]===""||r[2]==null||!Number.isFinite(+r[2])?null:+r[2],liters:+r[3],price:+r[4],subsidy:+r[5]||0,full:r[6]==="Yes"?1:0,
         src:r[10]==="Home"?"home":r[10]==="Public"?"public":"",bs:numN(r[8]),be:numN(r[9]),receipt:rcId(r[11])}));
     });
-    return{vehicles,logs,services};
+    return{vehicles,logs,services,rides};
   },
   async sheetId(plate){if(!this.tabs[plate])await this.all();if(!this.tabs[plate])throw new Error("Vehicle tab not found in your sheet");return this.tabs[plate]},
   async addVehicle({plate,name,type}){
@@ -123,6 +127,29 @@ const Gs={
     const sid=await this.svcTab(),i=await this.rowOf(SVC_TAB,id);
     if(i<0)return;
     await this.call(`${SHEETS}/${this.id}:batchUpdate`,{requests:[{deleteDimension:{range:{sheetId:sid,dimension:"ROWS",startIndex:i,endIndex:i+1}}}]});
+  },
+  /* Rides: created the first time rides are fetched */
+  async rideTab(){
+    await this.ensure();if(this.tabs[RIDE_TAB]==null)await this.all();
+    if(this.tabs[RIDE_TAB]!=null)return this.tabs[RIDE_TAB];
+    const sid=Math.floor(Math.random()*2e9);
+    await this.call(`${SHEETS}/${this.id}:batchUpdate`,{requests:[
+      {addSheet:{properties:{sheetId:sid,title:RIDE_TAB,gridProperties:{frozenRowCount:2}}}},
+      {repeatCell:{range:{sheetId:sid,startRowIndex:1,endRowIndex:2},cell:{userEnteredFormat:{backgroundColor:{red:.09,green:.243,blue:.184},textFormat:{bold:true,foregroundColor:{red:1,green:1,blue:1}}}},fields:"userEnteredFormat(backgroundColor,textFormat)"}},
+      {updateDimensionProperties:{range:{sheetId:sid,dimension:"COLUMNS",startIndex:0,endIndex:1},properties:{hiddenByUser:true},fields:"hiddenByUser"}}]});
+    await this.call(`${SHEETS}/${this.id}/values/${enc(A1(RIDE_TAB)+"!A1:H2")}?valueInputOption=RAW`,{values:[[RIDE_TAB,"One row per ride, fetched from your ride apps."],RIDE_HEAD]},"PUT");
+    return this.tabs[RIDE_TAB]=sid;
+  },
+  async rideIds(){return((await this.call(`${SHEETS}/${this.id}/values/${enc(A1(RIDE_TAB)+"!A:A")}`)).values||[]).map(r=>String(r[0]||""))},
+  /* rides another device already wrote are left out */
+  async addRides({rides}){
+    await this.rideTab();
+    const have=new Set(await this.rideIds()),fresh=rides.filter(r=>!have.has(r.id));
+    for(let i=0;i<fresh.length;i+=200)await this.call(`${SHEETS}/${this.id}/values/${enc(A1(RIDE_TAB)+"!A3")}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,{values:fresh.slice(i,i+200).map(rideRow)});
+  },
+  async deleteRides({app}){
+    const sid=await this.rideTab(),rows=(await this.rideIds()).map((id,k)=>k>=2&&id.startsWith(app+":")?k:-1).filter(k=>k>=0).reverse();   /* bottom row first so the indexes stay valid */
+    if(rows.length)await this.call(`${SHEETS}/${this.id}:batchUpdate`,{requests:rows.map(k=>({deleteDimension:{range:{sheetId:sid,dimension:"ROWS",startIndex:k,endIndex:k+1}}}))});
   },
   /* many rows in one go (restore): a few hundred per request */
   async addLogs({plate,logs}){

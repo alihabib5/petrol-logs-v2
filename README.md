@@ -171,3 +171,11 @@ Tested: Chrome (desktop and phone/tablet emulation with touch, portrait and land
 
 ## Version history
 See `change.md` for what changed in each version.
+
+## Rides from inDrive and Yango (switched off)
+
+The Rides page is hidden while `RIDES` is `false` in `js/config.js`. Open `/app?rides=preview` to try it with made-up rides, and `/app?rides=off` to leave.
+
+Rides are added by hand: **Add ride** → pick inDrive, Yango or Other and type the fare (distance, route and date are optional). `RideService.addManual()` validates and stores each one, writing it to the user's **Rides** sheet tab (best effort) so it is never lost offline.
+
+A connector flow is also built in for if inDrive or Yango ever provide an official API. To wire one up, add its connector to `RideConnectors` (see `js/services/ride.service.js`): `connect()` opens the company's own login, `fetch({since})` returns `{id, endedAt, price, km, from, to, status}` for each ride, `disconnect()` withdraws access. Access keys and user tokens belong on the server (Vercel environment variables), never in this public repo or in the browser. Update the privacy page and the terms before setting `RIDES` to `true`.

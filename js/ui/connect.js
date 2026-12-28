@@ -65,7 +65,7 @@ async function connectSheet(){
     await BackupService.apply(BackupService.plan(snap));
     S.sync="";S.tut=4;renderTut();await refresh();
   }catch(e){
-    DB.v=snap.vehicles;DB.l=snap.logs;DB.s=snap.services;DB.save();       /* put this device's records back as they were */
+    DB.v=snap.vehicles;DB.l=snap.logs;DB.s=snap.services;DB.r=snap.rides;DB.save();       /* put this device's records back as they were */
     Auth.unlinkGoogle();S.tutErr=e.message||"Could not connect. Try again.";S.tut=2;renderTut();refresh();
   }
 }

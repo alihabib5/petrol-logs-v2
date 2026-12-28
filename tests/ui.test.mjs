@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const FILES = ["services/vehicle.service", "services/fuel-log.service", "services/service-log.service", "services/analytics.service", "services/report.service",
-  "ui/state", "ui/calendar", "ui/components", "ui/chart", "ui/service-form", "ui/views/home", "ui/views/log"];
+const FILES = ["services/vehicle.service", "services/fuel-log.service", "services/service-log.service", "services/ride.service", "services/analytics.service", "services/report.service",
+  "ui/state", "ui/calendar", "ui/components", "ui/chart", "ui/service-form", "ui/views/home", "ui/views/log", "ui/views/rides"];
 
 const fill = (id, date, odometer, liters, price, full = 1, more = {}) => ({ id, vehicleId: "ABC-1", date, odometer, liters, price, subsidy: 0, full, src: "", bs: null, be: null, receipt: "", ...more });
 const FUEL = [fill("a", "2026-10-31", 1000, 30, 200), fill("b", "2026-11-14", 1300, 25, 200), fill("c", "2026-11-29", 1500, 10, 200, 0), fill("d", "2026-12-13", 1800, 30, 210, 1, { subsidy: 300 })];
@@ -16,7 +16,7 @@ function app({ logs = FUEL, services = [], type = "petrol", vehicle = {}, waitin
     document: { querySelector: none, querySelectorAll: () => [], addEventListener() {} }, localStorage: { getItem: none, setItem() {} },
     DB: { v: [{ id: "ABC-1", plate: "ABC-1", name: "Test <b>car</b>", type, ...vehicle }], l: { "ABC-1": logs }, s: { "ABC-1": services }, save() {} },
     Auth: { mode: "local", synced: () => false, user: null }, Outbox: { has: (id) => waiting.includes(id), list: () => [] },
-    Receipt: { link: (id) => "https://drive.example/" + id }, receiptLink: (id) => id ? `<a href="r/${id}">clip</a>` : "", CLIP: "", Prefs: { sym: () => "Rs" },
+    Receipt: { link: (id) => "https://drive.example/" + id }, receiptLink: (id) => id ? `<a href="r/${id}">clip</a>` : "", CLIP: "", Prefs: { sym: () => "Rs" }, PETROL_CONFIG: { RIDES: false },
   });
   for (const f of FILES) vm.runInContext(readFileSync(new URL(`../js/${f}.js`, import.meta.url), "utf8"), ctx, { filename: f });
   vm.runInContext(`S.vehicles=DB.v;S.vid="ABC-1";S.svc=ServiceLogService.list(S.vid);S.data=AnalyticsService.forVehicle(S.vid)`, ctx);

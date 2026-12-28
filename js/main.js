@@ -36,7 +36,7 @@ function openQuickAdd(){
     if(st==="expired"){Auth.signOut();S.sync="Your session ended. Please sign in again."}
     else if(Auth.synced()){try{if(Auth.needsReconnect)await Auth.request(true);await SyncService.pull()}catch(e){if(!Auth.token)Auth.needsReconnect=true}}
   }
-  refresh();
+  await refresh();rideAuto();
 })();
 
 /* Offline queue: upload waiting fill-ups as soon as the connection is back, or the app is opened again */

@@ -37,7 +37,7 @@ const VehicleService={
     if(!b.name)throw new Error("Vehicle name required");
     if(!VTYPES.some(t=>t[0]===type))throw new Error("Choose Petrol, Diesel or Electric");
     if(DB.v.find(x=>x.id===plate))throw new Error("This plate number already exists");
-    if(["README",SVC_TAB.toUpperCase()].includes(plate))throw new Error("That name is used by the app's own sheet tab. Enter the plate number");
+    if(["README",SVC_TAB.toUpperCase(),RIDE_TAB.toUpperCase()].includes(plate))throw new Error("That name is used by the app's own sheet tab. Enter the plate number");
     await remote("addVehicle",{plate,name:b.name,type});
     const v={id:plate,plate,name:b.name,type};DB.v.push(v);DB.l[plate]=[];DB.save();return v;
   },

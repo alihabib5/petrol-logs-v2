@@ -2,6 +2,10 @@
 
 All notable changes to Safri (formerly Sawari and Petrol Log). Newest first.
 
+## [2.23.0] - 2026-12-29
+### Added
+- **Rides (switched off for now).** A page for rides taken with ride apps. Tap **Add ride**, pick inDrive, Yango or Other, and type the fare; distance, route and date are optional (the date is today unless changed). Rides are grouped by month with each month's total, kept apart from fuel costs, and the month shows spend, distance and cost per km (rides without km are left out of distance and cost per km). They are saved in a **Rides** tab of the user's Google Sheet and in backups. The page stays hidden until it is switched on. A consent-and-fetch flow is built in behind it, ready for if inDrive or Yango ever give Safri an official way to bring rides in automatically. `?rides=preview` shows the page with made-up rides, which stay out of the Google Sheet and backups; `?rides=off` or **End preview** clears them.
+
 ## [2.22.1] - 2026-12-29
 ### Fixed
 - **Cost per km was too high.** It divided the cost of every fill-up by the km driven, so one tank too many was always counted; with two fill-ups it could show double. It now counts only the fuel burned over the km it drove, between full tanks, the same stretches as the average km/L. Electric vehicles count only the battery they used. The PDF report uses the same method for its month. Total spent and your records are unchanged.

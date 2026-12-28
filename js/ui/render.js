@@ -22,7 +22,7 @@ function render(){
     if(old)old.outerHTML=b;else if(b)app.insertAdjacentHTML("afterbegin",b);
     return;
   }
-  const views={home:viewHome,log:viewLog,svc:viewService,rep:viewReports,cars:viewVehicles,srv:viewAccount};
+  const views={home:viewHome,log:viewLog,svc:viewService,rep:viewReports,cars:viewVehicles,rides:viewRides,srv:viewAccount};
   app.innerHTML=reconnectBanner()+pendingBanner()+connectBanner()+views[S.tab]();
   if(S.tab==="svc"&&S.svcForm){bindSvcForm(app);if(S.entering||!app.dataset.formOpen)setTimeout(()=>$("#s_o")?.focus(),30)}
   app.dataset.formOpen=S.tab==="svc"&&S.svcForm?"1":"";

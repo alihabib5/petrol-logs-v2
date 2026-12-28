@@ -16,7 +16,7 @@ const findLog=id=>{for(const k of Object.keys(DB.l)){const x=DB.l[k].find(l=>l.i
 
 function downloadBackup(){
   const d=BackupService.make();
-  if(!d.vehicles.length)return alert("There is nothing to back up yet. Add a vehicle first.");
+  if(!d.vehicles.length&&!d.rides.length)return alert("There is nothing to back up yet. Add a vehicle first.");
   dl("safri-backup-"+new Date().toISOString().slice(0,10)+".json",new Blob([JSON.stringify(d)],{type:"application/json"}));
   toast("Backup downloaded. Keep the file somewhere safe.");
 }
@@ -25,10 +25,10 @@ async function startRestore(input){
   if(f.size>20e6)return alert("This file is too big to be a Safri backup.");
   let p;try{p=BackupService.plan(BackupService.parse(await f.text()))}catch(e){return alert(e.message)}
   S.restore=p;
-  const n=p.logs+p.services,newV=p.vehicles.filter(v=>v.isNew).length,when=p.exported?new Date(p.exported).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
+  const n=p.logs+p.services+p.rides.length,newV=p.vehicles.filter(v=>v.isNew).length,when=p.exported?new Date(p.exported).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
   const li=(c,t)=>c?`<li><b class="num">${c}</b> ${t}</li>`:"";
   sheet(`<h1 style="font-size:24px;margin:0 0 4px">Restore backup</h1><p class="hint" style="margin:0">${when?"Backup made on "+esc(when)+". ":""}Restoring only adds. Nothing you have now is changed or removed.</p>
-  ${n||newV?`<ul class="rs-list">${li(newV,"new vehicle"+(newV>1?"s":""))}${li(p.logs,"fill-up"+(p.logs===1?"":"s")+" and charges to add")}${li(p.services,"service visit"+(p.services===1?"":"s")+" to add")}</ul>`:`<div class="card" style="margin-top:12px"><b>Nothing new to restore.</b> Everything in this file is already here.</div>`}
+  ${n||newV?`<ul class="rs-list">${li(newV,"new vehicle"+(newV>1?"s":""))}${li(p.logs,"fill-up"+(p.logs===1?"":"s")+" and charges to add")}${li(p.services,"service visit"+(p.services===1?"":"s")+" to add")}${li(p.rides.length,"ride"+(p.rides.length===1?"":"s")+" to add")}</ul>`:`<div class="card" style="margin-top:12px"><b>Nothing new to restore.</b> Everything in this file is already here.</div>`}
   ${p.dupes?`<p class="hint">${p.dupes} entr${p.dupes===1?"y is":"ies are"} already here and will be skipped.</p>`:""}
   ${p.skipped.length?`<details class="hint"><summary>${p.skipped.length} could not be restored</summary><ul class="rs-list">${p.skipped.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join("")}${p.skipped.length>8?`<li>and ${p.skipped.length-8} more</li>`:""}</ul></details>`:""}
   ${Auth.synced()&&(n||newV)?`<p class="hint">New rows are added to your Google Sheet, which can take a little while for a big backup.</p>`:""}
@@ -38,8 +38,8 @@ async function startRestore(input){
 async function runRestore(btn){
   const p=S.restore;if(!p)return;
   btn.disabled=true;btn.setAttribute("aria-busy","true");btn.textContent="Restoring…";
-  const total=p.logs+p.services;
+  const rides=p.rides.length;
   try{await BackupService.apply(p)}catch(e){btn.disabled=false;btn.removeAttribute("aria-busy");btn.textContent="Restore";throw e}
   S.restore=null;closeSheet();await refresh();
-  toast("Restored "+p.logs+" fill-up"+(p.logs===1?"":"s")+" and "+p.services+" service"+(p.services===1?"":"s")+".");
+  toast("Restored "+p.logs+" fill-up"+(p.logs===1?"":"s")+(rides?", ":" and ")+p.services+" service"+(p.services===1?"":"s")+(rides?" and "+rides+" ride"+(rides===1?"":"s"):"")+".");
 }
