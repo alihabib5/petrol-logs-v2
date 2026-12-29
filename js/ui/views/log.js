@@ -1,6 +1,6 @@
 /* log view: fill-ups grouped by month. Tap one for its details (edit, delete, receipt); on phones swipe it left to delete; Select deletes several at once.
    Wide screens put each fill-up on one line with its buttons at the end. */
-const PEN='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>',CROSS='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',LENS='<svg class="dt-lens" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const PEN='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>',DEL=ico(BIN,18),LENS='<svg class="dt-lens" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const LF0={q:"",tmin:"",tmax:"",type:"all",kmin:"",kmax:""};
 const rowTotal=x=>x.src==="home"?x.cost:x.liters*x.price-(x.subsidy||0);   /* home charge: estimated cost, null when unknown */
 const rowKmL=x=>x.eff!==null?x.eff:x.est;                       /* exact km/L, else the odometer estimate, else null */
@@ -44,7 +44,7 @@ function logRowHTML(x){
   return `<li class="lr" data-id="${id}">${S.picking?"":`<button class="lr-del" data-del="${id}" tabindex="-1" aria-hidden="true">Delete</button>`}
   <button class="lr-f" ${S.picking?`data-pick="${id}" aria-pressed="${on}"`:`data-open="${id}" aria-haspopup="dialog"`}>${S.picking?`<span class="lr-c">${ico(TICK,16,3)}</span>`:""}
     <span class="lr-d"><b>${dayDate(x.date)}</b>${x.receipt?`<span class="lr-r" title="Has a receipt photo">${CLIP}</span>`:""}${pendTag(x)}</span> <b class="lr-t num">${totalText(x)}</b> <span class="lr-s num">${sub}<span class="lr-w">${more}</span></span> <span class="lr-k num" ${x.eff===null&&x.est?`title="Estimate from odometer readings"`:""}>${isPartial(x)?`<i class="part">Partial</i> `:""}${eff}</span></button>
-  ${S.picking?"":`<span class="lr-a">${receiptLink(x.receipt)}<button class="ghost" aria-label="Edit ${L.fill} on ${day}" data-edit="${id}">${PEN}</button><button class="ghost" aria-label="Delete ${L.fill} on ${day}" data-del="${id}">${CROSS}</button></span>`}</li>`;
+  ${S.picking?"":`<span class="lr-a">${receiptLink(x.receipt)}<button class="ghost" aria-label="Edit ${L.fill} on ${day}" data-edit="${id}">${PEN}</button><button class="ghost" aria-label="Delete ${L.fill} on ${day}" data-del="${id}">${DEL}</button></span>`}</li>`;
 }
 function logRowsHTML(list){
   if(!list.length)return `<div class="card empty">No ${UL(curV()).fills} match these filters.<br><br><button class="ghost" data-act="lfclear">Clear filters</button></div>`;
@@ -96,7 +96,7 @@ function logBarHTML(list,all){
 function viewLog(){
   const L=UL(curV()),all=logAll(),ids=new Set(all.map(x=>x.id));
   S.sel=new Set([...S.sel].filter(id=>ids.has(id)));if(!all.length)S.picking=false;
-  const h=pageTop(L.log,S.vid?`<button class="pri" data-act="addlog">${PLUS}${L.Fill}</button>`:"");
+  const h=pageTop(L.log,S.vid?`<button class="pri" data-act="addlog">${PLUS}${L.Fill}</button>`:"")+logSwitch("log");
   if(!S.vid)return h+`<div class="card empty">Add a vehicle to start tracking.<br><br><button class="pri" data-act="addcar">Add vehicle</button></div>`;
   if(!all.length)return h+`<div class="card empty">No ${L.fills} yet. Use the ${L.Fill} button to add your first one.</div>`;
   const list=logFiltered();

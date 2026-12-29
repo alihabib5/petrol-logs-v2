@@ -8,6 +8,12 @@ function toast(msg,action,ms=10000){
   if(action){const b=document.createElement("button");b.type="button";b.textContent=action.label;b.addEventListener("click",async()=>{el.hidden=true;clearTimeout(toastTimer);try{await action.run()}catch(e){alert(e.message)}});el.appendChild(b)}
   el.hidden=false;toastTimer=setTimeout(()=>{el.hidden=true},ms);
 }
+/* services have no Outbox: when putting one back fails (no signal), the Undo button comes back so the visit is not lost */
+function undoService(r){
+  toast("Service on "+fmtDate(r.date)+" deleted",{label:"Undo",run:async()=>{
+    try{await ServiceLogService.restore(r)}catch(e){undoService(r);throw e}
+    await refresh()}});
+}
 /* recs = the fill-ups just deleted; Undo puts them back with the same ids */
 function undoToast(recs){
   toast((recs.length>1?recs.length+" entries":"Entry")+" deleted",{label:"Undo",run:async()=>{for(const r of recs)await FuelLogService.restore(r);await refresh()}});
@@ -27,12 +33,12 @@ async function startRestore(input){
   S.restore=p;
   const n=p.logs+p.services+p.rides.length,newV=p.vehicles.filter(v=>v.isNew).length,when=p.exported?new Date(p.exported).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"";
   const li=(c,t)=>c?`<li><b class="num">${c}</b> ${t}</li>`:"";
-  sheet(`<h1 style="font-size:24px;margin:0 0 4px">Restore backup</h1><p class="hint" style="margin:0">${when?"Backup made on "+esc(when)+". ":""}Restoring only adds. Nothing you have now is changed or removed.</p>
+  sheet(`<h1>Restore backup</h1><p class="hint" style="margin:0">${when?"Backup made on "+esc(when)+". ":""}Restoring only adds. Nothing you have now is changed or removed.</p>
   ${n||newV?`<ul class="rs-list">${li(newV,"new vehicle"+(newV>1?"s":""))}${li(p.logs,"fill-up"+(p.logs===1?"":"s")+" and charges to add")}${li(p.services,"service visit"+(p.services===1?"":"s")+" to add")}${li(p.rides.length,"ride"+(p.rides.length===1?"":"s")+" to add")}</ul>`:`<div class="card" style="margin-top:12px"><b>Nothing new to restore.</b> Everything in this file is already here.</div>`}
   ${p.dupes?`<p class="hint">${p.dupes} entr${p.dupes===1?"y is":"ies are"} already here and will be skipped.</p>`:""}
   ${p.skipped.length?`<details class="hint"><summary>${p.skipped.length} could not be restored</summary><ul class="rs-list">${p.skipped.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join("")}${p.skipped.length>8?`<li>and ${p.skipped.length-8} more</li>`:""}</ul></details>`:""}
   ${Auth.synced()&&(n||newV)?`<p class="hint">New rows are added to your Google Sheet, which can take a little while for a big backup.</p>`:""}
-  <div class="err" id="ferr"></div>
+  <div class="err" id="ferr" role="alert"></div>
   <div class="two" style="margin-top:8px"><button data-act="close">${n||newV?"Cancel":"Close"}</button>${n||newV?`<button class="pri" data-act="dorestore">Restore</button>`:""}</div>`);
 }
 async function runRestore(btn){

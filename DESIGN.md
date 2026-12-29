@@ -1,6 +1,6 @@
 ---
 name: Safri
-description: A plain, familiar vehicle log in the owner's bottle green.
+description: A familiar vehicle log in the owner's bottle green, with floating controls of glass.
 colors:
   bottle-green: "#173e2f"
   bottle-green-deep: "#002317"
@@ -155,6 +155,21 @@ components:
 ---
 
 # Design System: Safri
+
+## The glass layer (3.0)
+
+This section is newer than the rest and wins where they differ. Styles: `css/glass.css`; header tint: `js/ui/glass.js`; sheets: `js/ui/sheet.js`.
+
+- **Glass floats, content is solid.** Only things above the page are glass: the header's plate and round buttons, the bottom bar, the sidebar, sheets, the calendar, the filter panel and the Undo message. Cards, lists, tables and fields are never glass, so figures read in sunlight. Never put glass on glass.
+- **The material:** blur 22px with saturation 1.5, a translucent fill (`--g-fill`), a bright top edge (`--g-edge`), a fine ring and rim, one soft shadow. Sheets hold text, so they use the thicker `--g-thick`.
+- **Text on glass must pass 4.5:1 at its worst**, whatever scrolls beneath. Make the fill denser rather than the text lighter.
+- **Home's efficiency card is the page's own green** (`--hero-*`): full width and joined to the header on phones, a 28px card on computers. The header glass is dark over it and light elsewhere.
+- **Bottom bar:** one floating capsule; a lens slides to the current page. The + adds what the page is about.
+- **Corners:** cards 20px, buttons 14px or full pills, fields in sheets 14px, sheets 32px.
+- **Fallback:** reduced transparency, increased contrast, or no blur support gives solid surfaces.
+- **No opacity fade on a parent of glass:** it cuts the blur off from the page behind. Fade the background colour instead.
+- **Text sizes are in rem** and follow the browser's text size; only text inside drawings uses px.
+- **Leaving typed work always asks.** Deleting offers Undo; what cannot be undone (removing a vehicle) says exactly what will go.
 
 ## Overview
 

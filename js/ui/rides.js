@@ -40,7 +40,7 @@ const RIDE_DO={
       const b={app:$("#sheetBody [data-ridepick][aria-pressed=true]").dataset.ridepick,date:$("#rd_dt").value,price:$("#rd_pr").value,km:$("#rd_km").value,from:$("#rd_fr").value,to:$("#rd_to").value};
       const r=id?await RideService.update(id,b):await RideService.addManual({...b,time:nowHM()});
       closeSheet();render();toast((id?"Ride updated · ":"Ride added · ")+money(r.price),null,5000);
-    }catch(e){btn.disabled=false;$("#sheetBody #ferr").textContent=e.message}
+    }catch(e){btn.disabled=false;showErr($("#sheetBody"),e.message)}
   },
   next:()=>sheet(rideConsentHTML(RideUI.pick)),
   consent:app=>sheet(rideConsentHTML(app)),

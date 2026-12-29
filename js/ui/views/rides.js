@@ -25,7 +25,7 @@ function rideRowHTML(r){
   /* same row as the Fuel Log: tap for details, swipe left to delete on phones, buttons at the end on wide screens */
   return `<li class="lr rd" data-id="${id}"><button class="lr-del" data-ride="del:${id}" tabindex="-1" aria-hidden="true">Delete</button>
   <button class="lr-f" data-ride="open:${id}" aria-haspopup="dialog"><b class="rd-r">${route}</b><b class="rd-p num">${money(r.price)}</b><span class="rd-s">${rideApp(r.app)} · ${dayDate(r.date)}${r.time?", "+clock(r.time):""}${pendTag(r)}</span><span class="rd-k num">${r.km==null?"km not given":kmShort(r.km)}</span></button>
-  <span class="lr-a"><button class="ghost" aria-label="Edit ${what}" data-ride="edit:${id}">${PEN}</button><button class="ghost" aria-label="Delete ${what}" data-ride="del:${id}">${CROSS}</button></span></li>`;
+  <span class="lr-a"><button class="ghost" aria-label="Edit ${what}" data-ride="edit:${id}">${PEN}</button><button class="ghost" aria-label="Delete ${what}" data-ride="del:${id}">${DEL}</button></span></li>`;
 }
 /* everything about one ride, with Edit and Delete */
 function rideDetailHTML(r){
@@ -75,7 +75,7 @@ function viewRides(){
   if(!apps.has(RideUI.show))RideUI.show="all";
   const b=RideUI.busy,fetchBtn=linked?`<button class="ghost rd-fetch" data-ride="fetch" ${b?'disabled aria-busy="true"':""}>${b?'<span class="spin" aria-hidden="true"></span>Fetching':ico(REFRESH,18)+"Fetch"}</button>`:"";
   const addBtn=`<button class="pri rd-add" data-ride="add">${ico(ADD_ICON,18)}Add ride</button>`;
-  const head=`<div class="pt-sub rd-h"><button class="hd-b" data-act="back" aria-label="Back">${ico("M15 5l-7 7 7 7",24)}</button><h1>Rides</h1>${fetchBtn}${addBtn}</div>`;
+  const head=`<div class="pt-sub rd-h"><h1>Rides</h1>${fetchBtn}${addBtn}${accountBtn()}</div>${logSwitch("rides")}`;
   const note=ridesDemo()?`<div class="pend" role="note"><div><b>Preview: Made-up rides</b><small>Nothing here comes from inDrive or Yango, and nothing is saved to your Google Sheet.</small></div><button class="ghost" data-ride="off">End preview</button></div>`:"";
   const err=RideUI.err?`<div class="rd-err" role="alert">${esc(RideUI.err)}</div>`:"";
   if(!linked&&!rides.length)return note+head+err+rideStartHTML();

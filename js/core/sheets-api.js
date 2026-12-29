@@ -190,6 +190,10 @@ const Gs={
     if(!l.src||evHeadDone.has(plate))return;evHeadDone.add(plate);
     try{await this.call(`${SHEETS}/${this.id}/values/${enc(A1(plate)+"!I2:K2")}?valueInputOption=RAW`,{values:[EV_COLS]},"PUT")}catch(e){}
   },
+  async updateVehicleInfo({plate,name,type}){
+    await this.ensure();
+    await this.call(`${SHEETS}/${this.id}/values/${enc(A1(plate)+"!C1:F1")}?valueInputOption=RAW`,{values:[["Vehicle",name,"Type",vTypeName({type})]]},"PUT");
+  },
   async updateVehicle({plate,cap,rate}){
     await this.ensure();
     await this.call(`${SHEETS}/${this.id}/values/${enc(A1(plate)+"!G1:J1")}?valueInputOption=RAW`,{values:[["Battery (kWh)",cap??"","Home rate (Rs/unit)",rate??""]]},"PUT");

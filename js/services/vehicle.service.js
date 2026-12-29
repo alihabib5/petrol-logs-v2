@@ -41,6 +41,16 @@ const VehicleService={
     await remote("addVehicle",{plate,name:b.name,type});
     const v={id:plate,plate,name:b.name,type};DB.v.push(v);DB.l[plate]=[];DB.save();return v;
   },
+  /* Name and fuel type. The plate is the vehicle's id and the name of its sheet tab, so it stays; electric vehicles record kWh, so they cannot become petrol or the other way round */
+  async update(id,b){
+    const old=DB.v.find(x=>x.id===id),name=String(b.name||"").trim().replace(/\s+/g," ").slice(0,80),type=b.type||vType(old);
+    if(!old)throw new Error("Vehicle not found");
+    if(!name)throw new Error("Vehicle name required");
+    if(!VTYPES.some(t=>t[0]===type))throw new Error("Choose Petrol, Diesel or Electric");
+    if((type==="electric")!==isEV(old))throw new Error("A vehicle cannot change to or from Electric. Add it as a new vehicle");
+    await remote("updateVehicleInfo",{plate:id,name,type});
+    const v={...old,name,type};DB.v=DB.v.map(x=>x.id===id?v:x);DB.save();return v;
+  },
   /* EV charging settings: battery size (kWh) and home electricity rate (Rs per unit); empty = not set */
   async updateCharging(id,b){
     const v=DB.v.find(x=>x.id===id);if(!v)throw new Error("Vehicle not found");

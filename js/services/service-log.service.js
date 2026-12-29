@@ -73,6 +73,12 @@ const ServiceLogService={
     await remote("addService",{log:r});
     (DB.s[b.vehicleId]=DB.s[b.vehicleId]||[]).push(r);DB.save();return r;
   },
+  /* put back a visit that was just deleted (Undo), with the same id */
+  async restore(r){
+    if((DB.s[r.vehicleId]||[]).some(x=>x.id===r.id))return;
+    await remote("addService",{log:r});
+    DB.s[r.vehicleId]=[...(DB.s[r.vehicleId]||[]),r];DB.save();
+  },
   async update(id,b){
     const r=this.build(b,id);
     await remote("updateService",{log:r});

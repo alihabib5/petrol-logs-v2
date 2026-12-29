@@ -51,13 +51,13 @@ portal.html           redirect to the Service page (old portal link)
 vercel.json           headers (needed for Google's sign-in popup); clean URLs, so the app is at /app
 privacy.html          privacy policy page (required by Google consent screen; linked from the sign-in screen and the Account tab)
 terms.html            terms of service page (linked from the consent screen, the sign-in screen and the Account tab)
-css/                  tokens.css | base.css | components.css | dashboard.css (sidebar layout, Service page)
+css/                  tokens.css | base.css | components.css | dashboard.css (sidebar layout, Service page) | rides.css | glass.css (the glass layer, loaded last)
 js/config.js          YOUR Google client ID
 js/core/              prefs.js (theme + currency) | storage.js (local cache) | auth.js (Google sign-in) | sheets-api.js (Sheets/Drive calls)
 js/services/          vehicle | fuel-log | service-log (workshop visits) | sync | analytics (km/L) | report
 js/gateway.js         routes /vehicles /logs /services /analytics /reports to services
 js/ui/                state, calendar (date + month picker), components, render, forms, fuel-fallback (price/litres/total linking), events
-js/ui/views/          home | log | service (+ sidebar) | reports | vehicles | account (Users) | login (hero sign-in screen)
+js/ui/views/          home | log | service (+ sidebar) | reports | vehicles | account | login (hero sign-in screen)
 js/reports/export.js  Excel / CSV monthly reports (and the PDF entry point)
 js/reports/pdf.js     designed PDF report
 js/main.js            startup
@@ -101,7 +101,7 @@ Choose the type when adding a vehicle. Electric vehicles log charges in kWh (pri
 ## Service log and dashboard layout
 Record each workshop visit: date, odometer, work done, the workshop's service charge, and the products you bought outside the workshop (name, qty, unit price). The total (service charge + products) is added up as you type and saved with the visit. An optional reminder stores the km of the next service.
 Each product can also have **Replace every N km** (filled in from your last purchase of that part, or a usual interval for common parts). The **Parts due** panel shows when each part is next due, with OK / Due soon / Overdue; buying the part again restarts its count. Logic: `ServiceLogService.parts()` and `interval()`.
-- **Layout:** on a computer the app is a sidebar dashboard (Home, Log, Service, Reports, Vehicles, Users; collapsible; your name and email at the bottom). On phones there is a bottom bar: Home, Log, a raised add button, Service and Reports (`BAR` in `js/ui/state.js`, `renderBar()` in `js/ui/render.js`). Vehicles and Account open from the page header: the plate number lists the vehicles, the round button opens Account.
+- **Layout:** on a computer the app is a sidebar dashboard (Home, Log, Service, Reports, Vehicles, Account; collapsible; your name and email at the bottom). On phones there is a bottom bar: Home, Log, a raised add button, Service and Reports (`BAR` in `js/ui/state.js`, `renderBar()` in `js/ui/render.js`). Vehicles and Account open from the page header: the plate number lists the vehicles, the round button opens Account.
 - **Service page:** stat cards, Parts due, the history table with totals, and New/Edit/Delete. `portal.html` redirects here (`index.html?tab=svc`).
 - **Google Sheet:** the **Service log** tab, one row per visit (column B = plate; readable products in column G; columns A and L hidden). Service costs are kept apart from fuel totals and reports.
 Code: `js/services/service-log.service.js`, `js/ui/service-form.js` (form and Parts due panel), `js/ui/views/service.js` (Service page and sidebar), `css/dashboard.css`.

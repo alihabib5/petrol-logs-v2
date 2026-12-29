@@ -28,14 +28,19 @@ function vehicleSheet(){
   sheet(sheetTop("Vehicles")+`<div class="vl">${S.vehicles.map(v=>`<button class="vl-r" data-setv="${esc(v.id)}" aria-pressed="${v.id===S.vid}"><span><b>${esc(v.plate)}</b><small>${esc(v.name)} · ${vTypeName(v)}</small></span>${v.id===S.vid?ico(TICK,22,2.6):""}</button>`).join("")}</div>
   <div class="two sh-b"><button class="ghost" data-t="cars">Manage vehicles</button><button class="ghost" data-act="addcar">Add vehicle</button></div>`);
 }
-/* live=true: the arc animates from where it was (or from empty on a new view) to the new value; live=false: static (logo) */
+/* Phones: fill-ups and rides are two halves of the Log page */
+function logSwitch(on){
+  if(!ridesOn())return"";
+  return `<nav class="seg phone log-sw" aria-label="Logs">${[["log",UL(curV()).log],["rides","Rides"]].map(([k,l])=>`<button data-t="${k}" ${k===on?'aria-current="page"':""}>${l}</button>`).join("")}</nav>`;
+}
+/* The efficiency gauge. max = top of its scale, written at the end of the arc. The arc moves from where it was (or from empty on a new view) to the new value */
 const ARC=Math.PI*90,arcOffset=(v,max)=>ARC*(1-(v?Math.min(v/max,1):0));
-function gauge(avg,live=true,max=30){   /* max: top of the scale (30 km/L, 12 km/kWh) */
-  const L=ARC,off=arcOffset(avg,max);
-  const from=live?(S.entering||S.gaugeOff==null?L:S.gaugeOff):off;
-  if(live)S.gaugeOff=off;
-  return `<svg viewBox="0 0 220 125" role="img" aria-label="Gauge"><path d="M20 110 A90 90 0 0 1 200 110" fill="none" stroke="var(--line)" stroke-width="16" stroke-linecap="round"/>
-  <path class="arc" d="M20 110 A90 90 0 0 1 200 110" fill="none" stroke="var(--acc)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${from}" ${live?`data-prop="stroke-dashoffset" data-to="${off}"`:""}/></svg>`;
+function gauge(avg,max){
+  const off=arcOffset(avg,max),from=S.entering||S.gaugeOff==null?ARC:S.gaugeOff;
+  S.gaugeOff=off;
+  return `<svg viewBox="0 0 220 138" role="img" aria-label="${avg?avg.toFixed(1):"No figure yet,"} on a scale from 0 to ${max}"><path d="M20 110 A90 90 0 0 1 200 110" fill="none" stroke="var(--line)" stroke-width="16" stroke-linecap="round"/>
+  <path class="arc" d="M20 110 A90 90 0 0 1 200 110" fill="none" stroke="var(--acc)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${ARC}" stroke-dashoffset="${from}" data-prop="stroke-dashoffset" data-to="${off}"/>
+  <text class="g-t num" x="20" y="135">0</text><text class="g-t num" x="200" y="135">${max}</text></svg>`;
 }
 
 /* Shown while a remembered Google account has no valid token: the app keeps working on saved data. */

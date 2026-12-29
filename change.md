@@ -2,6 +2,26 @@
 
 All notable changes to Safri (formerly Sawari and Petrol Log). Newest first.
 
+## [3.0.0] - 2026-12-29
+### Changed
+- **A new glass look.** The page header, bottom bar, sidebar, forms and pop-ups are now frosted glass that floats over the page. Home opens on bottle green. Cards and lists stay solid, so figures are easy to read in sunlight. If your device is set to reduce transparency or increase contrast, everything is solid.
+- **The header stays in view** while you scroll, and the round **+** in the bottom bar adds what the page is about: a fill-up, a service or a ride.
+- **Rides are easier to find on phones:** the Log page now switches between your fuel log and Rides.
+- **The gauge on Home has a scale** that fits your vehicle, so a normal figure no longer looks poor.
+- **Reports** show the cost first, with one main download, **Download PDF**.
+- **A shorter Service page.** It starts with the most urgent parts and the last five visits; **Show all** opens the rest. On phones each visit takes less room.
+- **Plainer words** on the Account and Vehicles pages, and a bin instead of an × wherever something is deleted.
+- **Text follows the text size set in your browser.**
+### Added
+- **Edit a vehicle:** change its name, or switch between petrol and diesel. The plate number stays, because your records are kept under it. **Remove** has moved into the same place and says how many records would go with it.
+- **Undo for a deleted service.**
+- Swipe a form down to close it.
+### Fixed
+- **Typed work is no longer lost by a stray tap.** Tapping outside a form, Cancel, Escape, or leaving a service half filled in now asks before anything is thrown away.
+- **Reports no longer average different vehicles together** (a car at 12.6 and a motorbike at 49.8 showed as 19.0 km/L). Each vehicle has its own figure under By vehicle.
+- A mistake in a form is marked on the field it is about, and read out by screen readers. The page behind an open form can no longer be reached by keyboard.
+- The quantity and price boxes for products were too narrow on phones.
+
 ## [2.25.0] - 2026-12-29
 ### Added
 - **Edit and delete a ride.** Tap a ride to see its details, with **Edit** and **Delete**. On phones you can also swipe it left to delete; on computers the two buttons are at the end of each ride. **Undo** brings a deleted ride back. The change is made in the **Rides** tab of your Google Sheet too.

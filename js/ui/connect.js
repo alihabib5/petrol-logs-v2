@@ -29,7 +29,7 @@ function connectBanner(){
 const TUT_STEPS=5;
 function tutDots(n){return `<div class="tut-dots" role="img" aria-label="Step ${Math.min(n+1,4)} of 4">${[0,1,2,3].map(i=>`<i class="${i<=Math.min(n,3)?"on":""}"></i>`).join("")}</div>`}
 function renderTut(){
-  const n=S.tut,top=(t)=>`${tutDots(n)}<h1 style="font-size:24px;margin:8px 0 8px">${t}</h1>`;
+  const n=S.tut,top=(t)=>`${tutDots(n)}<h1>${t}</h1>`;
   const nav=(back,next,nextAct,nextLabel)=>`<div class="two" style="margin-top:14px">${back?`<button data-act="tut-back">Back</button>`:`<button data-act="close">Do this later</button>`}<button class="pri" data-act="${nextAct}">${nextLabel}</button></div>`;
   let h="";
   if(n===0)h=top("Keep your records safe")+`<div class="tut"><p>Right now your fill-ups and services are saved <b>only on this device</b>. If you clear your browser or lose the phone, they are gone.</p>

@@ -12,10 +12,10 @@ function svcItemRow(it){
   <input class="si-q num" type="number" inputmode="decimal" step="any" min="0" aria-label="Quantity" placeholder="1" value="${it?it.qty:""}">
   <input class="si-p num" type="number" inputmode="decimal" step="0.01" min="0" aria-label="Unit price (${Prefs.sym()})" placeholder="Price" value="${it?it.price:""}">
   <span class="si-t num" aria-label="Line total">${money(0)}</span>
-  <button type="button" class="ghost si-x" data-si="rm" aria-label="Remove product">${CROSS_SM}</button>
+  <button type="button" class="ghost si-x" data-si="rm" aria-label="Remove product">${BIN_SM}</button>
   <div class="si-e"><span>Replace every</span><input class="si-ek num" type="number" inputmode="numeric" min="0" step="100" aria-label="Replace every (km)" placeholder="km" value="${it&&it.everyKm?it.everyKm:""}"><span>km</span><small class="si-eh" aria-live="polite"></small></div></div>`;
 }
-const CROSS_SM='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const BIN_SM=ico(BIN,18);
 
 function svcFormHTML(e){
   const odo=svcLastOdo(),rem=!!(e&&e.nextKm!=null),items=e&&e.items.length?e.items:[null];
@@ -53,7 +53,7 @@ function bindSvcForm(root){
     root.addEventListener("click",ev=>{
       const b=ev.target.closest("[data-si]"),box=root.querySelector("#s_items");if(!b||!box)return;
       if(b.dataset.si==="add"){box.insertAdjacentHTML("beforeend",svcItemRow());box.lastElementChild.querySelector(".si-n").focus()}
-      if(b.dataset.si==="rm"){const r=b.closest(".si-r");if(box.children.length>1)r.remove();else r.querySelectorAll("input").forEach(i=>i.value="");svcCalc(root)}
+      if(b.dataset.si==="rm"){const r=b.closest(".si-r");if(box.children.length>1)r.remove();else r.querySelectorAll("input").forEach(i=>i.value="");svcCalc(root);S.svcDirty=true}
     });
   }
   svcCalc(root);
@@ -74,17 +74,23 @@ function readSvcForm(root,vid){
     remind:rem,nextKm:rem?v("#s_k"):""};
 }
 
+/* "Show all 7 visits" under a list that starts short; nothing when it is all there */
+const shortTo=(n,want)=>n<=want+1?n:want;                           /* never hide just one */
+const moreBtn=(what,n,short,all)=>n>short?`<button class="ghost more" data-more="${what}" aria-expanded="${!!all}">${all?"Show fewer":`Show all ${n} ${what}`}</button>`:"";
+
 /* Parts due: one row per part that has an interval, most urgent first, with a bar showing how much of the interval is used.
-   limit = show only the first n rows (phone Home). */
+   Starts with the first few, but never hides one that is due soon or overdue; all = show every part. */
+const PARTS_SHORT=3;
 const SVC_ST={overdue:["Overdue","bad"],soon:["Due soon","soon"],ok:["OK","good"],none:["Needs km","soon"]};
-function partsHTML(parts,limit){
+function partsHTML(parts,all){
   if(!parts.length)return`<div class="empty">No parts tracked yet. Set "Replace every" on a product (for example engine oil every 3,000 km) and its next change shows here.</div>`;
-  const rows=(limit?parts.slice(0,limit):parts).map(p=>{
+  const short=shortTo(parts.length,Math.max(PARTS_SHORT,parts.filter(p=>p.status!=="ok").length));
+  const rows=(all?parts:parts.slice(0,short)).map(p=>{
     const st=SVC_ST[p.status];
     const due=p.dueKm==null?"Edit this service and add its odometer":`Due ${p.dueKm.toLocaleString()} km <span class="${p.kmLeft<=0?"bad":""}">(${p.kmLeft<0?(-p.kmLeft).toLocaleString()+" km over":p.kmLeft===0?"due now":p.kmLeft.toLocaleString()+" km to go"})</span>`;
     return`<div class="pd-r"><div class="pd-h"><b>${esc(p.name)}</b><span class="pd-st ${st[1]}">${st[0]}</span></div>
     <div class="pd-m"><span>Changed ${fmtDate(p.date)}${p.odometer!=null?" at "+p.odometer.toLocaleString()+" km":""} · every ${p.everyKm.toLocaleString()} km</span><span class="num">${due}</span></div>
     <div class="pd-bar ${st[1]}" role="progressbar" aria-label="${esc(p.name)} interval used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(p.used,1)*100)}"><i style="width:${Math.min(p.used,1)*100}%"></i></div></div>`;
   }).join("");
-  return rows+(limit&&parts.length>limit?`<div class="pd-more">+ ${parts.length-limit} more part${parts.length-limit>1?"s":""} tracked</div>`:"");
+  return rows+moreBtn("parts",parts.length,short,all);
 }
