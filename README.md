@@ -1,8 +1,15 @@
-# Safri (formerly Safri, and Petrol Log before that)
+# Safri (formerly Sawari, and Petrol Log before that)
 
-Mobile-first fuel log: average km/L, government subsidy deducted from totals, monthly reports (Excel, PDF, CSV).
-Customers sign in with Google. Their data is saved in a sheet called "Safri" in THEIR OWN Google Drive
-(one tab per vehicle, tab name = plate number). You store no customer data.
+A mobile-first vehicle log, live at https://safri.vercel.app. Current version: **3.0.0** (see `change.md`).
+- Fuel and home or public charging, with average km/L (or km per 1% / km per kWh) and government subsidy deducted from totals
+- Workshop visits, parts due by km, and reminder emails
+- Rides taken with inDrive, Yango or another app, added by hand
+- Monthly reports (PDF, Excel, CSV), and a backup file you can restore
+
+People sign in with Google, create an account with an email and password, or carry on without signing in.
+Vehicle records are kept on the device and, once Google is connected, in a sheet called "Safri" in THEIR OWN Google Drive
+(one tab per vehicle, tab name = plate number). They are never stored on our side. What we do keep in Supabase is who has
+an account or signed in, plus hashes and counters for the emails we send.
 
 ## 1. Google Cloud setup (one time, about 10 minutes)
 1. Go to https://console.cloud.google.com and create a project (e.g. "Safri").
@@ -32,9 +39,9 @@ Note: Vercel preview URLs are different origins and must be added too if you wan
 ```
 Client (mobile-first web UI, hosted on Vercel)
    |
-API Gateway   /vehicles  /logs  /analytics  /reports
+API Gateway   /vehicles  /logs  /services  /analytics  /reports
    |
-Services      VehicleService | FuelLogService | AnalyticsService | ReportService | SyncService
+Services      Vehicle | FuelLog | ServiceLog | Ride | Analytics | Report | Sync | Backup | Outbox | Reminder
    |
 Google Sign-In + Sheets API   (OAuth, drive.file scope)
    |
@@ -51,17 +58,30 @@ portal.html           redirect to the Service page (old portal link)
 vercel.json           headers (needed for Google's sign-in popup); clean URLs, so the app is at /app
 privacy.html          privacy policy page (required by Google consent screen; linked from the sign-in screen and the Account tab)
 terms.html            terms of service page (linked from the consent screen, the sign-in screen and the Account tab)
-css/                  tokens.css | base.css | components.css | dashboard.css (sidebar layout, Service page) | rides.css | glass.css (the glass layer, loaded last)
-js/config.js          YOUR Google client ID
-js/core/              prefs.js (theme + currency) | storage.js (local cache) | auth.js (Google sign-in) | sheets-api.js (Sheets/Drive calls)
-js/services/          vehicle | fuel-log | service-log (workshop visits) | sync | analytics (km/L) | report
-js/gateway.js         routes /vehicles /logs /services /analytics /reports to services
-js/ui/                state, calendar (date + month picker), components, render, forms, fuel-fallback (price/litres/total linking), events
-js/ui/views/          home | log | service (+ sidebar) | reports | vehicles | account | login (hero sign-in screen)
+css/                  tokens.css | base.css | components.css | dashboard.css (sidebar layout, Service page) | fonts.css | rides.css | glass.css (the glass layer, loaded last)
+js/config.js          YOUR Google client ID, the Supabase address and publishable key, and the Rides switch
+js/core/              prefs.js (theme + currency) | storage.js (local cache) | auth.js (Google sign-in) | account.js (email accounts) | sheets-api.js (Sheets/Drive calls) | receipts.js (receipt photos in the user's Drive) | track.js (sign-in records)
+js/services/          vehicle | fuel-log | service-log (workshop visits) | sync | analytics (km/L) | report | ride (+ ride-demo) | backup | outbox (changes made with no signal) | reminder
+js/gateway.js         routes /vehicles /logs /services /analytics /reports to services (rides call RideService directly)
+js/ui/                state, calendar (date + month picker), components, render, forms, service-form, rides, connect (accounts, Google Sheet tutorial), backup (and Undo),
+                      fuel-fallback (price/litres/total linking), chart, swipe, sheet (forms that float), errors (marks the wrong field), glass (header tint), events
+js/ui/views/          home | log | rides | service (+ sidebar) | reports | vehicles | account | login (hero sign-in screen)
 js/reports/export.js  Excel / CSV monthly reports (and the PDF entry point)
 js/reports/pdf.js     designed PDF report
 js/main.js            startup
+sw.js                 offline copy of the app. When you add a file, list it here and in app.html; raise the cache number (`safri-v16`) with each release
+api/                  Vercel functions that send email (see "Emails through Gmail")
+supabase/             database migrations and the track-signin function
+tests/                `npm test` (no browser needed)
+change.md             version history, shown in the app's site by changelog.html
+DESIGN.md             the design system, starting with the glass layer
 ```
+
+## Look and forms (3.0.0)
+- **Glass** is only for what floats: the header, bottom bar, sidebar, forms and pop-ups. Cards and lists stay solid. With reduced transparency, more contrast or no blur support, everything is solid. Rules: `DESIGN.md`; styles: `css/glass.css`.
+- **Typed work is never dropped silently.** Tapping outside a form, Cancel, Escape, swiping it down, or leaving a half-filled service asks first. Code: `leaveSheet` and `leavePage` in `js/ui/sheet.js`.
+- **Form errors** mark and focus the field they are about. The field is found from the message, so when you add or reword a check, update `ERR_FIELDS` in `js/ui/errors.js`.
+- **The + button** adds what the page is about: a fill-up, a service or a ride (`barAdd` in `js/ui/render.js`).
 
 ## Odometer is optional
 Leave the odometer empty and the fill-up still counts for litres, cost and the reports; add it when you want distance and km/L. Fill-ups without an odometer give no distance of their own.
@@ -89,6 +109,15 @@ One-time setup in the Supabase dashboard (project `ffzaaamamplyiiywuwiq`):
 3. Do the setup in "Emails through Gmail". Supabase's own email sender, its SMTP settings and its redirect URLs are not used.
 To see who has an account, or delete one: **Authentication → Users**.
 
+## Rides from inDrive and Yango (2.23.0)
+**Add ride** → pick inDrive, Yango or Other and type the fare; distance, route and date are optional. Rides have their own page and their own **Rides** tab in the Google Sheet. `RideService.addManual()` checks and stores each one; `update()` and `remove()` edit and delete. With no signal, changes wait in the Outbox (`js/services/outbox.js`) like fill-ups; any other error leaves the ride as it was.
+The page is on while `RIDES` is `true` in `js/config.js`. `/app?rides=preview` shows it with made-up rides, kept apart from real records; `/app?rides=off` leaves the preview.
+Rides are not fetched automatically, because inDrive and Yango offer no API for it. A connector flow is built in for if they ever do: add a connector to `RideConnectors` (see `js/services/ride.service.js`) with `connect()` (opens the company's own login), `fetch({since})` (returns `{id, endedAt, price, km, from, to, status}` for each ride) and `disconnect()`. Access keys and user tokens belong on the server (Vercel environment variables), never in this public repo or in the browser. Update the privacy page and the terms before switching a connector on.
+
+## Backup and receipts
+- **Account → Backup** downloads one JSON file with every vehicle, fill-up, service and ride. Restoring only adds: records already there are skipped. Code: `js/services/backup.service.js`.
+- **Receipt photos** go to a "Safri receipts" folder in the user's own Drive, and need Google connected and a signal. The sheet and the backup hold only their links. Code: `js/core/receipts.js`.
+
 ## Home charging (2.11.0)
 Electric vehicle charges are **Home** or **Public**, with the battery % at plug-in and at unplug. Efficiency = km between charges ÷ battery % used (km per 1%), or km/kWh once the battery size is known (typed in Charging settings, or learned from a public receipt: kWh ÷ % added). Home cost = % added × battery size ÷ 0.9 × the rate per unit (from the electricity bill: amount ÷ units). Code: `AnalyticsService.computeEV`, `learnedCap` / `evCap` / `CHARGE_LOSS` in `js/services/vehicle.service.js`, `evForm` in `js/ui/forms.js`. Government subsidy applies to petrol only.
 
@@ -96,13 +125,13 @@ Electric vehicle charges are **Home** or **Public**, with the battery % at plug-
 The app was called **Petrol Log**, then **Sawari** (2.9.0), and is now **Safri** (2.13.0). A user's existing sheet named "Sawari" or "Petrol Log" is still found (by its saved id, or by searching for the old names) and renamed to "Safri" in place, so no data moves and no empty sheet is created. Saved browser data keeps its internal `petrol-*` keys and `PETROL_CONFIG` keeps its name, so nobody is signed out. Outside the code: change the app name on the Google Cloud consent screen, and optionally add a new Vercel domain (add it to the OAuth client's Authorised JavaScript origins too).
 
 ## Vehicle types: petrol, diesel, electric
-Choose the type when adding a vehicle. Electric vehicles log charges in kWh (price per kWh, charged to full) and show km per kWh; petrol and diesel log litres and km per litre. All screens, exports and the PDF use the vehicle's own units, and "All vehicles" reports keep litres and kWh apart. The type is stored in row 1 of the vehicle's sheet tab (`Type | Electric`); older tabs without it count as Petrol. Labels: `UNITS` / `UL(vehicle)` in `js/services/vehicle.service.js`.
+Choose the type when adding a vehicle. **Vehicles → Edit** changes the name, or switches between petrol and diesel; the plate number and electric cannot be changed, because the records depend on them. **Remove** is in the same place and says how many records go with it. Electric vehicles log charges in kWh (price per kWh, charged to full) and show km per kWh; petrol and diesel log litres and km per litre. All screens, exports and the PDF use the vehicle's own units, and "All vehicles" reports keep litres and kWh apart. The type is stored in row 1 of the vehicle's sheet tab (`Type | Electric`); older tabs without it count as Petrol. Labels: `UNITS` / `UL(vehicle)` in `js/services/vehicle.service.js`.
 
 ## Service log and dashboard layout
 Record each workshop visit: date, odometer, work done, the workshop's service charge, and the products you bought outside the workshop (name, qty, unit price). The total (service charge + products) is added up as you type and saved with the visit. An optional reminder stores the km of the next service.
 Each product can also have **Replace every N km** (filled in from your last purchase of that part, or a usual interval for common parts). The **Parts due** panel shows when each part is next due, with OK / Due soon / Overdue; buying the part again restarts its count. Logic: `ServiceLogService.parts()` and `interval()`.
-- **Layout:** on a computer the app is a sidebar dashboard (Home, Log, Service, Reports, Vehicles, Account; collapsible; your name and email at the bottom). On phones there is a bottom bar: Home, Log, a raised add button, Service and Reports (`BAR` in `js/ui/state.js`, `renderBar()` in `js/ui/render.js`). Vehicles and Account open from the page header: the plate number lists the vehicles, the round button opens Account.
-- **Service page:** stat cards, Parts due, the history table with totals, and New/Edit/Delete. `portal.html` redirects here (`index.html?tab=svc`).
+- **Layout:** on a computer the app is a sidebar dashboard (Home, Log, Service, Reports, Rides, Vehicles, Account; collapsible; your name and email at the bottom). On phones there is a bottom bar: Home, Log, an add button, Service and Reports (`BAR` in `js/ui/state.js`, `renderBar()` in `js/ui/render.js`). Vehicles and Account open from the page header: the plate number lists the vehicles, the round button opens Account. Rides opens from the switch at the top of Log, or from Home.
+- **Service page:** stat cards, Parts due, the history table with totals, and New/Edit/Delete (with **Undo** for 10 seconds). It starts with the most urgent parts and the last five visits; **Show all** opens the rest. `portal.html` redirects here (`index.html?tab=svc`).
 - **Google Sheet:** the **Service log** tab, one row per visit (column B = plate; readable products in column G; columns A and L hidden). Service costs are kept apart from fuel totals and reports.
 Code: `js/services/service-log.service.js`, `js/ui/service-form.js` (form and Parts due panel), `js/ui/views/service.js` (Service page and sidebar), `css/dashboard.css`.
 
@@ -135,7 +164,7 @@ The two fields you touched most recently are kept; the remaining one is recalcul
 The total is the amount before subsidy. Logic: `js/ui/fuel-fallback.js` (`bindFillLinks`).
 
 ## Editing and deleting entries
-Log tab: tap a fill-up to open its details, with **Edit** and **Delete**. Edit reopens the fill-up form with that entry's values; Save updates it in place (and the same row in your Google Sheet). On phones you can also swipe a fill-up left to delete it; on wide screens the pencil and cross are on the row. **Undo** shows for 10 seconds after deleting. Edits follow the same rules as new entries.
+Log tab: tap a fill-up to open its details, with **Edit** and **Delete**. Edit reopens the fill-up form with that entry's values; Save updates it in place (and the same row in your Google Sheet). On phones you can also swipe a fill-up left to delete it; on wide screens the pencil and bin are on the row. **Undo** shows for 10 seconds after deleting. Edits follow the same rules as new entries.
 
 ## PDF report
 One designed report per vehicle: net spend (with the subsidy share and cost per km), fuel bought, average efficiency, distance, a km/L chart per fill, the price-per-litre trend, three plain-language insights, and the full fills table. Tiny top-ups are drawn dashed and marked † because their km/L is unreliable; "~" marks an estimate from odometer readings. Code: `js/reports/pdf.js`.
@@ -144,10 +173,10 @@ One designed report per vehicle: net spend (with the subsidy share and cost per 
 The Log tab lists your fill-ups by month, newest first, with each month's cost. The **Filter** button narrows it by date/odometer text, full or partial, total cost and km/L, with a count of what is shown. **Select** lets you tick fill-ups (or all that are shown) and delete them at once. A fill-up takes two lines; where the list is 760 px or wider it takes one, with its buttons at the end. Code: `js/ui/views/log.js`, swiping `js/ui/swipe.js`, styles `.lg` and `.lr` in `css/components.css`.
 
 ## Home
-One card with the average, its gauge and a line of the latest fill-ups; dragging across the line, or the arrow keys, puts one fill-up into the big number. Below it the part or service that is due next, and four figures. Code: `js/ui/views/home.js`, the line `js/ui/chart.js`. Screen tests: `tests/ui.test.mjs`.
+One card with the average, its gauge (scaled to the vehicle's own best figure) and a line of the latest fill-ups; dragging across the line, or the arrow keys, puts one fill-up into the big number. Below it the part or service that is due next, and four figures. Code: `js/ui/views/home.js`, the line `js/ui/chart.js`. Screen tests: `tests/ui.test.mjs`.
 
 ## Calendar
-The fill-up date and the Reports month use the app's own calendar (rounded card, orange selected day). Arrow keys move between days, PageUp/PageDown change month, Enter picks, Esc closes. "Today" always means your local date. Code: `js/ui/calendar.js`.
+The fill-up date and the Reports month use the app's own calendar (rounded card, green selected day). Arrow keys move between days, PageUp/PageDown change month, Enter picks, Esc closes. "Today" always means your local date. Code: `js/ui/calendar.js`.
 
 ## Subsidy switch
 The fill-up form has a **Government subsidy applied?** switch. Off (default): no subsidy, just log the fuel.
@@ -161,7 +190,7 @@ Until then an **estimate** from odometer readings is shown with a "~": (new odom
 Screens animate in when you change view (tab, sign-in, sign-out), not when the same screen refreshes. The gauge arc moves from its previous value to the new one. All animation is off when the device asks for reduced motion. The layout is mobile first and checked from 320 to 1440 px wide. See `render()` / `settle()` in `js/ui/render.js` and the "Motion" block at the end of `css/components.css`.
 
 ## Browser and device support
-Tested: Chrome (desktop and phone/tablet emulation with touch, portrait and landscape, 320 to 3840 px) and WebKit (Safari's engine). Not tested: Firefox, real iPhone/Android hardware. Modern features (`color-mix`, `svh`, `<input type=month>`) have fallbacks. Fonts are fixed px, so OS-level "larger text" is not followed (browser zoom is).
+Tested: Chrome (desktop and phone/tablet emulation with touch, portrait and landscape, 320 to 3840 px) and WebKit (Safari's engine). Not tested: Firefox, real iPhone/Android hardware. Modern features (`color-mix`, `svh`, `<input type=month>`) have fallbacks. Text sizes are in rem, so they follow the text size set in the browser; only text inside the gauge and chart is fixed. The 3.0.0 glass look was checked in Chromium at phone and laptop sizes, not yet on real phones.
 
 ## Notes
 - Staying signed in: your Google profile and token are remembered in this browser, so reopening the app goes straight to your data. Google's token lasts about an hour; after that the app keeps working on your saved data and shows a **Reconnect** button (one tap). **Sign out** clears everything stored on the device.
@@ -171,11 +200,3 @@ Tested: Chrome (desktop and phone/tablet emulation with touch, portrait and land
 
 ## Version history
 See `change.md` for what changed in each version.
-
-## Rides from inDrive and Yango (switched off)
-
-The Rides page is hidden while `RIDES` is `false` in `js/config.js`. Open `/app?rides=preview` to try it with made-up rides, and `/app?rides=off` to leave.
-
-Rides are added by hand: **Add ride** → pick inDrive, Yango or Other and type the fare (distance, route and date are optional). `RideService.addManual()` validates and stores each one, writing it to the user's **Rides** sheet tab. `update()` and `remove()` edit and delete. With no signal, changes wait in the Outbox (`js/services/outbox.js`) like fill-ups; any other error leaves the ride as it was.
-
-A connector flow is also built in for if inDrive or Yango ever provide an official API. To wire one up, add its connector to `RideConnectors` (see `js/services/ride.service.js`): `connect()` opens the company's own login, `fetch({since})` returns `{id, endedAt, price, km, from, to, status}` for each ride, `disconnect()` withdraws access. Access keys and user tokens belong on the server (Vercel environment variables), never in this public repo or in the browser. Update the privacy page and the terms before setting `RIDES` to `true`.
