@@ -30,7 +30,7 @@ const TUT_STEPS=5;
 function tutDots(n){return `<div class="tut-dots" role="img" aria-label="Step ${Math.min(n+1,4)} of 4">${[0,1,2,3].map(i=>`<i class="${i<=Math.min(n,3)?"on":""}"></i>`).join("")}</div>`}
 function renderTut(){
   const n=S.tut,top=(t)=>`${tutDots(n)}<h1>${t}</h1>`;
-  const nav=(back,next,nextAct,nextLabel)=>`<div class="two" style="margin-top:14px">${back?`<button data-act="tut-back">Back</button>`:`<button data-act="close">Do this later</button>`}<button class="pri" data-act="${nextAct}">${nextLabel}</button></div>`;
+  const nav=(back,next,nextAct,nextLabel)=>`<div class="two" style="margin-top:16px">${back?`<button data-act="tut-back">Back</button>`:`<button data-act="close">Do this later</button>`}<button class="pri" data-act="${nextAct}">${nextLabel}</button></div>`;
   let h="";
   if(n===0)h=top("Keep your records safe")+`<div class="tut"><p>Right now your fill-ups and services are saved <b>only on this device</b>. If you clear your browser or lose the phone, they are gone.</p>
     <p>A <b>Google Sheet</b> in your own Google Drive fixes that:</p><ul><li>Safri keeps a copy of everything there, automatically.</li><li>You can open it in Google Sheets, or download it as an Excel file.</li><li>You see the same records on every phone and computer.</li></ul>
@@ -50,7 +50,7 @@ function renderTut(){
     <li><b>Another phone or computer:</b> sign in with your Safri email and password, then Account → Google Sheet → Connect with the same Google account. Your records appear.</li>
     <li><b>Editing:</b> change records in Safri, not in the sheet. Do not rename the tabs or remove the first two rows.</li>
     <li><b>Offline:</b> entries made without signal wait on your phone and upload when you are back online.</li></ul></div>
-    <div class="two" style="margin-top:14px"><span></span><button class="pri" data-act="close">Done</button></div>`;
+    <div class="two" style="margin-top:16px"><span></span><button class="pri" data-act="close">Done</button></div>`;
   sheet(h);
 }
 function openTutorial(n=0){S.tut=n;S.tutErr="";renderTut()}

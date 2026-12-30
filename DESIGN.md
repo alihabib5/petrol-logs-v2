@@ -156,19 +156,20 @@ components:
 
 # Design System: Safri
 
-## The glass layer (3.0)
+## Scale, glass and light (3.1)
 
-This section is newer than the rest and wins where they differ. Styles: `css/glass.css`; header tint: `js/ui/glass.js`; sheets: `js/ui/sheet.js`.
+This section is newer than the rest (the front matter included) and wins where they differ. Text sizes: `css/scale.css`; colours, glass and light: `css/tokens.css`; layers: `css/glass.css`; header tint: `js/ui/glass.js`; sheets: `js/ui/sheet.js`. `tests/design-scale.test.mjs` checks sizes, grid and contrast.
 
-- **Glass floats, content is solid.** Only things above the page are glass: the header's plate and round buttons, the bottom bar, the sidebar, sheets, the calendar, the filter panel and the Undo message. Cards, lists, tables and fields are never glass, so figures read in sunlight. Never put glass on glass.
-- **The material:** blur 22px with saturation 1.5, a translucent fill (`--g-fill`), a bright top edge (`--g-edge`), a fine ring and rim, one soft shadow. Sheets hold text, so they use the thicker `--g-thick`.
+- **Four text sizes, no others:** display 2rem (page titles, the one big figure), title 1.25rem (section, card and form titles, figures in cards), body 1rem (rows, fields, buttons), caption .8125rem (units, dates, help, badges). More hierarchy comes from weight (400, 500, 600, 700) and colour. Text in the gauge and chart is the caption size times the drawing's scale.
+- **8px grid:** 8 16 24 32 40 48 56 64; 4px only inside one small unit. 8 or less inside a unit, 16 inside a card, 24 between cards, 40 above a section heading. Buttons and fields are 48px tall; 40px is the least (switches, calendar days).
+- **Three layers of glass:** 1 structure (`--g1-*`, blur 16px), 2 cards (`--g2-*`, denser, no blur: only smooth light lies under a card), 3 overlays (`--g3-*`, nearly opaque, blur 24px).
+- **Ambient light:** three soft lights in the brand greens and a 3% grain, fixed and still.
 - **Text on glass must pass 4.5:1 at its worst**, whatever scrolls beneath. Make the fill denser rather than the text lighter.
-- **Home's efficiency card is the page's own green** (`--hero-*`): full width and joined to the header on phones, a 28px card on computers. The header glass is dark over it and light elsewhere.
+- **Home's efficiency card is the page's own green** (`--hero-*`): full width and joined to the header on phones, a card on computers. The header glass is dark over it and light elsewhere.
 - **Bottom bar:** one floating capsule; a lens slides to the current page. The + adds what the page is about.
-- **Corners:** cards 20px, buttons 14px or full pills, fields in sheets 14px, sheets 32px.
+- **Corners:** cards 24px, buttons 14px or full pills, fields in sheets 14px, sheets 32px.
 - **Fallback:** reduced transparency, increased contrast, or no blur support gives solid surfaces.
 - **No opacity fade on a parent of glass:** it cuts the blur off from the page behind. Fade the background colour instead.
-- **Text sizes are in rem** and follow the browser's text size; only text inside drawings uses px.
 - **Leaving typed work always asks.** Deleting offers Undo; what cannot be undone (removing a vehicle) says exactly what will go.
 
 ## Overview

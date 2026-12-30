@@ -1,0 +1,8 @@
+/* The scale every page shares: the only four text sizes. Nothing else may set a size (tests/design-scale.test.mjs checks).
+   In rem, so they follow the text size set in the browser (1rem = 16px by default). Hierarchy beyond these comes from weight and colour.
+   Spacing is an 8px grid: 8 16 24 32 40 48 56 64, with 4px only inside one small unit (icon and label, label and value). */
+:root{
+  --text-display:2rem;       /* page titles, the one big figure of a page */
+  --text-title:1.25rem;      /* section headings, card and form titles, figures in cards */
+  --text-body:1rem;          /* rows, fields, buttons. Not smaller: iPhones zoom in on fields under 16px */
+  --text-caption:.8125rem}   /* units, dates, help text, badges, bottom bar */

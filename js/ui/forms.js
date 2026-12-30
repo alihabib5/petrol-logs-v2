@@ -4,7 +4,7 @@ function logForm(e){
   const showSub=vType(v)==="petrol"||!!(e&&e.subsidy);           /* government subsidy applies to petrol only */
   let src="";if(ev){try{src=e?(e.src||"public"):(localStorage.getItem("petrol-src")||"home")}catch(_){src="home"}}
   sheet(`<h1>${e?"Edit "+L.fill:"New "+L.fill}</h1>
-  ${ev?`<div class="seg" role="group" aria-label="Where did you charge?" style="margin-top:10px"><button type="button" data-src="home" aria-pressed="${src==="home"}">Home</button><button type="button" data-src="public" aria-pressed="${src==="public"}">Public charger</button></div>`:""}
+  ${ev?`<div class="seg" role="group" aria-label="Where did you charge?" style="margin-top:8px"><button type="button" data-src="home" aria-pressed="${src==="home"}">Home</button><button type="button" data-src="public" aria-pressed="${src==="public"}">Public charger</button></div>`:""}
   <label for="f_d_b">Date</label>${dateField("f_d",e?e.date:todayISO())}
   <label for="f_o">Odometer (km) <span id="f_on" style="font-weight:500">(optional)</span></label><input id="f_o" type="number" inputmode="numeric" min="0" placeholder="${lastOdo?lastOdo.odometer:"Optional"}" value="${e&&e.odometer!=null?e.odometer:""}">
   ${ev?`<div class="two"><div><label for="f_bs">Battery % at plug-in</label><input id="f_bs" type="number" inputmode="numeric" min="0" max="100" placeholder="e.g. 20" value="${e&&e.bs!=null?e.bs:""}"></div>
@@ -15,7 +15,7 @@ function logForm(e){
   <div class="hint" id="f_h" aria-live="polite" hidden></div>
   ${showSub?`<div class="sw"><label id="f_subl" for="f_sub">Government subsidy applied?</label><input id="f_sub" type="checkbox" role="switch" aria-labelledby="f_subl" ${e&&e.subsidy?"checked":""}></div>
   <div id="f_sw" ${e&&e.subsidy?"":"hidden"}><label for="f_s">Subsidy amount (${Prefs.sym()}, deducted from total)</label><input id="f_s" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" oninput="tot()" value="${e&&e.subsidy?e.subsidy:""}"></div>`:""}
-  <div class="card" style="margin-top:12px;display:flex;justify-content:space-between"><span style="color:var(--mute)">Net payable</span><b class="num" id="f_t">${money(0)}</b></div>
+  <div class="card" style="margin-top:16px;display:flex;justify-content:space-between"><span style="color:var(--mute)">Net payable</span><b class="num" id="f_t">${money(0)}</b></div>
   <div class="sw"><label for="f_f">${L.fullQ}</label><input id="f_f" type="checkbox" role="switch" ${!e||e.full?"checked":""}></div>
   </div>
   ${ev?`<div class="card ev-sum" id="f_home" aria-live="polite"></div>`:""}

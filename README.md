@@ -1,6 +1,6 @@
 # Safri (formerly Sawari, and Petrol Log before that)
 
-A mobile-first vehicle log, live at https://safri.vercel.app. Current version: **3.0.0** (see `change.md`).
+A mobile-first vehicle log, live at https://safri.vercel.app. Current version: **3.1.0** (see `change.md`).
 - Fuel and home or public charging, with average km/L (or km per 1% / km per kWh) and government subsidy deducted from totals
 - Workshop visits, parts due by km, and reminder emails
 - Rides taken with inDrive, Yango or another app, added by hand
@@ -58,7 +58,7 @@ portal.html           redirect to the Service page (old portal link)
 vercel.json           headers (needed for Google's sign-in popup); clean URLs, so the app is at /app
 privacy.html          privacy policy page (required by Google consent screen; linked from the sign-in screen and the Account tab)
 terms.html            terms of service page (linked from the consent screen, the sign-in screen and the Account tab)
-css/                  tokens.css | base.css | components.css | dashboard.css (sidebar layout, Service page) | fonts.css | rides.css | glass.css (the glass layer, loaded last)
+css/                  scale.css (the four text sizes, shared by every page) | tokens.css (colours, glass, ambient light) | base.css | components.css | dashboard.css (sidebar layout, Service page) | fonts.css | rides.css | glass.css (the glass layer, loaded last)
 js/config.js          YOUR Google client ID, the Supabase address and publishable key, and the Rides switch
 js/core/              prefs.js (theme + currency) | storage.js (local cache) | auth.js (Google sign-in) | account.js (email accounts) | sheets-api.js (Sheets/Drive calls) | receipts.js (receipt photos in the user's Drive) | track.js (sign-in records)
 js/services/          vehicle | fuel-log | service-log (workshop visits) | sync | analytics (km/L) | report | ride (+ ride-demo) | backup | outbox (changes made with no signal) | reminder
@@ -69,7 +69,7 @@ js/ui/views/          home | log | rides | service (+ sidebar) | reports | vehic
 js/reports/export.js  Excel / CSV monthly reports (and the PDF entry point)
 js/reports/pdf.js     designed PDF report
 js/main.js            startup
-sw.js                 offline copy of the app. When you add a file, list it here and in app.html; raise the cache number (`safri-v16`) with each release
+sw.js                 offline copy of the app. When you add a file, list it here and in app.html; raise the cache number (`safri-v17`) with each release
 api/                  Vercel functions that send email (see "Emails through Gmail")
 supabase/             database migrations and the track-signin function
 tests/                `npm test` (no browser needed)
@@ -78,7 +78,8 @@ DESIGN.md             the design system, starting with the glass layer
 ```
 
 ## Look and forms (3.0.0)
-- **Glass** is only for what floats: the header, bottom bar, sidebar, forms and pop-ups. Cards and lists stay solid. With reduced transparency, more contrast or no blur support, everything is solid. Rules: `DESIGN.md`; styles: `css/glass.css`.
+- **Four text sizes and an 8px grid**, on every page. `tests/design-scale.test.mjs` fails when a size or a gap outside them appears, or when text on glass drops below 4.5:1.
+- **Glass** comes in three layers: structure (header, bottom bar, sidebar), cards, and what floats over everything (forms and pop-ups). With reduced transparency, more contrast or no blur support, everything is solid. Rules: `DESIGN.md`; styles: `css/glass.css`.
 - **Typed work is never dropped silently.** Tapping outside a form, Cancel, Escape, swiping it down, or leaving a half-filled service asks first. Code: `leaveSheet` and `leavePage` in `js/ui/sheet.js`.
 - **Form errors** mark and focus the field they are about. The field is found from the message, so when you add or reword a check, update `ERR_FIELDS` in `js/ui/errors.js`.
 - **The + button** adds what the page is about: a fill-up, a service or a ride (`barAdd` in `js/ui/render.js`).
@@ -190,7 +191,7 @@ Until then an **estimate** from odometer readings is shown with a "~": (new odom
 Screens animate in when you change view (tab, sign-in, sign-out), not when the same screen refreshes. The gauge arc moves from its previous value to the new one. All animation is off when the device asks for reduced motion. The layout is mobile first and checked from 320 to 1440 px wide. See `render()` / `settle()` in `js/ui/render.js` and the "Motion" block at the end of `css/components.css`.
 
 ## Browser and device support
-Tested: Chrome (desktop and phone/tablet emulation with touch, portrait and landscape, 320 to 3840 px) and WebKit (Safari's engine). Not tested: Firefox, real iPhone/Android hardware. Modern features (`color-mix`, `svh`, `<input type=month>`) have fallbacks. Text sizes are in rem, so they follow the text size set in the browser; only text inside the gauge and chart is fixed. The 3.0.0 glass look was checked in Chromium at phone and laptop sizes, not yet on real phones.
+Tested: Chrome (desktop and phone/tablet emulation with touch, portrait and landscape, 320 to 3840 px) and WebKit (Safari's engine). Not tested: Firefox, real iPhone/Android hardware. Modern features (`color-mix`, `svh`, `<input type=month>`) have fallbacks. Text sizes are in rem, so they follow the text size set in the browser; text inside the gauge and chart is scaled with the drawing. The glass look was checked in Chromium at phone and laptop sizes, not yet on real phones.
 
 ## Notes
 - Staying signed in: your Google profile and token are remembered in this browser, so reopening the app goes straight to your data. Google's token lasts about an hour; after that the app keeps working on your saved data and shows a **Reconnect** button (one tap). **Sign out** clears everything stored on the device.

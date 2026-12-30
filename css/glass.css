@@ -1,125 +1,119 @@
-/* The glass layer (3.0): loaded last, over the plain components.
-   Rule: glass is only for things that float (header, bottom bar, sidebar, sheets, popovers). Cards and lists stay solid, so figures read in sunlight. */
-:root{
-  --g-fill:rgba(255,255,255,.74);--g-thick:rgba(249,251,250,.86);--g-lens:rgba(23,62,47,.11);
-  --g-edge:rgba(255,255,255,.75);--g-ring:rgba(255,255,255,.34);--g-rim:rgba(23,62,47,.12);
-  --g-shadow:0 1px 2px rgba(10,30,22,.08),0 10px 30px rgba(10,30,22,.16);
-  --g-blur:blur(22px) saturate(1.5);
-  --wash-a:#d7e7de;--wash-b:#e9efec;
-  --hero-a:#24604a;--hero-b:#173e2f;--hero-c:#0c2a1f;--hero-ink:#fff;--hero-mute:rgba(255,255,255,.8);--hero-acc:#9fe0bf;--hero-line:rgba(255,255,255,.2);
-  --edge-bg:rgba(240,244,242,.94);--dim:rgba(8,20,14,.34);--r-card:20px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --g-fill:rgba(28,38,33,.86);--g-thick:rgba(27,36,32,.88);--g-lens:rgba(143,212,176,.12);--g-edge:rgba(255,255,255,.16);--g-ring:rgba(255,255,255,.07);--g-rim:rgba(0,0,0,.5);
-  --g-shadow:0 1px 2px rgba(0,0,0,.4),0 12px 34px rgba(0,0,0,.5);--wash-a:#15291f;--wash-b:#0f1412;
-  --hero-a:#1c4a39;--hero-b:#123225;--hero-c:#0a1d15;--edge-bg:rgba(15,20,18,.94);--dim:rgba(0,0,0,.5)}}
-:root[data-theme="dark"]{
-  --g-fill:rgba(28,38,33,.86);--g-thick:rgba(27,36,32,.88);--g-lens:rgba(143,212,176,.12);--g-edge:rgba(255,255,255,.16);--g-ring:rgba(255,255,255,.07);--g-rim:rgba(0,0,0,.5);
-  --g-shadow:0 1px 2px rgba(0,0,0,.4),0 12px 34px rgba(0,0,0,.5);--wash-a:#15291f;--wash-b:#0f1412;
-  --hero-a:#1c4a39;--hero-b:#123225;--hero-c:#0a1d15;--edge-bg:rgba(15,20,18,.94);--dim:rgba(0,0,0,.5)}
+/* The glass layer: loaded last, over the plain components. The values are in tokens.css (--g1-*, --g2-*, --g3-*, --amb-*).
+   0 ground with ambient light | 1 structure: header, bottom bar, sidebar, pickers | 2 cards and panels | 3 what floats over everything: forms, calendar, menus, messages */
+:root{--r-card:24px}
 
-/* The material: blur, translucent fill, a bright edge where light catches the top, a fine rim, a soft shadow */
-.hd-v,.hd-u,.pt-sub .hd-b,.tabs,.sheet,.cal,.dt-fil,.toast{
-  background:var(--g-fill);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border:0;
-  box-shadow:inset 0 1px 0 var(--g-edge),inset 0 0 0 1px var(--g-ring),0 0 0 .5px var(--g-rim),var(--g-shadow)}
-
-/* Ground */
+/* 0. Ground: the brand green as light, and a fine grain so the soft gradients do not band. Fixed and still; nothing moves.
+   First in the page and everything after it is positioned, so it lies behind all of it */
 body{background:transparent}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 55% at 100% 0,var(--wash-a),transparent 70%),radial-gradient(80% 50% at 0 100%,var(--wash-b),transparent 70%)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:var(--grain),radial-gradient(110% 60% at 100% 0,var(--amb-1),transparent 72%),radial-gradient(90% 45% at 12% 34%,var(--amb-2),transparent 70%),radial-gradient(100% 55% at 0 100%,var(--amb-3),transparent 72%)}
+.app{position:relative}   /* above the light; no z-index, or the header could not float over the scroll fade */
+
+/* 1. Structure */
+.hd-v,.hd-u,.pt-sub .hd-b,.tabs{
+  background:var(--g1-bg);-webkit-backdrop-filter:var(--g1-blur);backdrop-filter:var(--g1-blur);border:1px solid var(--g1-line);box-shadow:inset 0 1px 0 var(--g1-hi),var(--g1-shadow)}
+/* 2. Cards: denser, a light top edge, a soft shadow. No blur (see tokens.css), so long lists scroll smoothly */
+.card,.ia{background:var(--g2-bg);border:1px solid var(--g2-line);box-shadow:inset 0 1px 0 var(--g2-hi),var(--g2-shadow)}
 .card,.recon,.pend,.ia{border-radius:var(--r-card)}
-.app.enter>.hd,.app.enter>.pt-sub{animation:none}
+.card .ia,.sheet .card{box-shadow:none}
+/* 3. Overlays */
+.sheet,.cal,.dt-fil,.toast,.auth-card{
+  background:var(--g3-bg);-webkit-backdrop-filter:var(--g3-blur);backdrop-filter:var(--g3-blur);border:1px solid var(--g3-line);box-shadow:inset 0 1px 0 var(--g3-hi),var(--g3-shadow)}
 
 /* Header: floats, stays while the page scrolls */
-.hd,.pt-sub{position:sticky;top:calc(10px + env(safe-area-inset-top,0px));z-index:7;pointer-events:none}
+.app.enter>.hd,.app.enter>.pt-sub{animation:none}
+.hd,.pt-sub{position:sticky;top:calc(8px + env(safe-area-inset-top,0px));z-index:7;pointer-events:none;margin-bottom:16px}
 .hd>*,.pt-sub>*{pointer-events:auto}
-.hd-v{padding:7px 18px 8px;border-radius:26px;max-width:calc(100% - 64px);transition:background-color .25s,color .25s}
-.hd-p{font-size:1.125rem;letter-spacing:-.01em}.hd-n{font-size:.8125rem;color:inherit;opacity:.94}.hd-p svg{color:inherit}
+.hd-v{height:calc(2.75rem + 8px);align-content:center;padding:0 16px;border-radius:32px;max-width:calc(100% - 64px);transition:background-color .25s,color .25s}
+.hd-p{line-height:1.5rem}.hd-n{font-size:var(--text-caption);line-height:1.25rem;color:inherit;opacity:.94}.hd-p svg{color:inherit}
 .hd-u,.pt-sub .hd-b{width:48px;height:48px;color:var(--ink);transition:background-color .25s,color .25s}
-.pt-sub .hd-b{margin:0 8px 0 0}.pt-sub h1{font-size:1.625rem}
+.pt-sub .hd-b{margin:0 8px 0 0}
 .hd.new>*{transition:none}
-.hd.dark .hd-v,.hd.dark .hd-u{background:rgba(24,72,54,.66);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 0 0 1px rgba(255,255,255,.14),0 8px 24px rgba(0,16,10,.25)}
+.hd.dark .hd-v,.hd.dark .hd-u{background:rgba(24,72,54,.72);color:#fff;border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 24px rgba(0,16,10,.25)}
 /* scroll edge: the page fades out under the header, with no solid bar */
-.edge{position:fixed;inset:0 0 auto;height:calc(92px + env(safe-area-inset-top,0px));z-index:6;pointer-events:none;opacity:0;transition:opacity .2s;
+.edge{position:fixed;inset:0 0 auto;height:calc(96px + env(safe-area-inset-top,0px));z-index:6;pointer-events:none;opacity:0;transition:opacity .2s;
   background:linear-gradient(var(--edge-bg) 45%,transparent)}
 .edge.on{opacity:1}
 
 /* Bottom bar: one floating capsule; the lens slides to the page you are on */
-.tabs{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:auto;max-width:440px;padding:5px;border-radius:36px}
+.tabs{left:16px;right:16px;bottom:calc(8px + env(safe-area-inset-bottom,0px));margin:auto;max-width:440px;padding:4px;border-radius:36px}
 .tabs nav{position:relative;align-items:stretch;max-width:none}
-.tabs button{position:relative;z-index:1;align-content:center;gap:2px;min-height:56px;padding:4px 0;color:var(--ink);font-size:min(.72rem,3.7vw);border-radius:30px}
-.tabs button svg{width:30px;height:30px;padding:3px 0}
+.tabs button{position:relative;z-index:1;align-content:center;gap:0;min-height:56px;padding:4px 0;color:var(--ink);border-radius:32px}
+.tabs button svg{width:32px;height:32px;padding:4px 0}
 .tabs [aria-current]{color:var(--acc-fg);font-weight:700}.tabs [aria-current] svg{background:none}
-.lens{position:absolute;z-index:0;inset:0 auto 0 0;width:20%;border-radius:30px;background:var(--g-lens);box-shadow:inset 0 1px 0 var(--g-edge),inset 0 0 0 1px var(--g-ring);transition:transform .42s cubic-bezier(.3,1.25,.5,1),opacity .2s}
+.lens{position:absolute;z-index:0;inset:0 auto 0 0;width:20%;border-radius:32px;background:var(--lens);transition:transform .42s cubic-bezier(.3,1.25,.5,1),opacity .2s}
 .tabs .tb-add{color:var(--ink)}
-.tabs .tb-add svg{width:50px;height:30px;padding:3px 0;margin:0;border-radius:99px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 12px rgba(12,42,31,.3)}
+.tabs .tb-add svg{width:48px;height:32px;padding:4px 0;margin:0;border-radius:99px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 
-/* Home: the green moves into the page itself, which is what gives the glass something to pick up */
-.eff{background:radial-gradient(110% 75% at 78% 0,var(--hero-a),transparent 72%),linear-gradient(var(--hero-b),var(--hero-c));color:var(--hero-ink);border:0;--line:var(--hero-line);--acc:var(--hero-acc);--mute:var(--hero-mute);--ink:#fff;--edge:rgba(255,255,255,.5);--card:var(--hero-b)}
-.eff .hint{color:var(--hero-mute)}
-.eff .ch:focus-visible{outline-color:#fff}
+/* Home: the green moves into the page itself, which gives the glass something to pick up */
+.eff{background:radial-gradient(110% 75% at 78% 0,var(--hero-a),transparent 72%),linear-gradient(var(--hero-b),var(--hero-c));color:var(--hero-ink);border:0;--line:var(--hero-line);--acc:var(--hero-acc);--acc-fg:#fff;--mute:var(--hero-mute);--ink:#fff;--edge:rgba(255,255,255,.5);--card:var(--hero-b)}
+.eff .hint{color:var(--hero-mute)}.eff .g-t{fill:var(--hero-mute)}
 @media (max-width:899px){
-  .app>.eff{margin:calc(-2.6rem - 44.4px) -16px 0;padding:calc(2.6rem + 58.4px) 24px 34px;border-radius:0 0 32px 32px}
-  .app>.eff+.due,.app>.eff+.recon,.app>.eff+.pend{margin-top:-20px;position:relative;box-shadow:0 10px 26px rgba(10,30,22,.14)}
+  /* up behind the header: its two lines (2.75rem) + 8 inside it + 16 under it + 16 at the top of the page */
+  .app>.eff{margin:calc(-2.75rem - 40px) -16px 0;padding:calc(2.75rem + 48px) 24px 40px;border-radius:0 0 32px 32px;box-shadow:none}
+  .app>.eff+.due,.app>.eff+.recon,.app>.eff+.pend{margin-top:-24px;position:relative;box-shadow:var(--g1-shadow)}
+  .app>.eff+.due{background:var(--card)}   /* it lies across the edge of the green, which must not show through */
   .app:has(>.eff){padding-top:16px}
-  .app>.eff .eff-c{margin-top:6px}
+  .app>.eff .eff-c{margin-top:8px}
 }
 @media (min-width:640px) and (max-width:899px){.app{max-width:none;padding-left:max(16px,calc(50% - 320px));padding-right:max(16px,calc(50% - 320px))}.app>.eff{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}}
 
-/* Sheets: float above the page with a grabber; swipe down closes them. Text-heavy, so the thick material */
+/* Sheets: float above the page with a grabber; swipe down closes them */
 .sheet-bg{background:var(--dim);padding:0 8px calc(8px + env(safe-area-inset-bottom,0px))}
-.sheet{--mute:#48504b;background:var(--g-thick);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);border-radius:32px;padding:10px 20px 20px;max-height:calc(100dvh - 24px);scrollbar-width:none}
-:root[data-theme="dark"] .sheet{--mute:#b6beb9}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sheet{--mute:#b6beb9}}
+.sheet,.cal,.dt-fil{--mute:var(--mute-3)}
+.sheet{border-radius:32px;padding:8px 24px 24px;max-height:calc(100dvh - 24px);scrollbar-width:none}
 .sheet.back{transition:transform .26s cubic-bezier(.2,.8,.2,1)}
-.grab{height:22px;margin:-6px 0 2px;cursor:grab}
+.grab{height:24px;cursor:grab}
 .grab,.sheet>h1,.sh-h h1{touch-action:none}
-.sheet>h1{margin:0 0 4px;font-size:1.5rem}
-.grab::before{content:"";display:block;width:38px;height:5px;margin:auto;border-radius:9px;background:var(--edge)}
-.sheet input:not([type=checkbox]),.sheet select,.sheet .datebtn{border-radius:14px;min-height:48px}
-.sheet .two>button,.sheet button.pri,.sheet button.ghost{min-height:50px;border-radius:99px}
+.sheet>h1{margin:0 0 8px;font-size:var(--text-title)}
+.grab::before{content:"";display:block;width:40px;height:4px;margin:auto;border-radius:8px;background:var(--edge)}
+.sheet input:not([type=checkbox]),.sheet select,.sheet .datebtn{border-radius:14px}
+.sheet .two>button,.sheet button.pri,.sheet button.ghost{border-radius:99px}
 .sheet button[data-act=close]:not(.sh-x){background:var(--card);box-shadow:inset 0 0 0 1px var(--line-2)}
-.eff .g-t{fill:var(--hero-mute)}
-.sheet .sh-x{background:var(--g-lens)}
+.sheet .sh-x{background:var(--lens)}
 .sheet .card{border-radius:16px}
-.keep{position:sticky;bottom:-4px;z-index:3;display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 10px 10px 16px;border-radius:20px;background:var(--ink);color:var(--bg);font-weight:600;animation:in .2s ease both}
-.keep span{flex:1}.sheet .keep button{min-height:44px;padding:0 14px;background:transparent;color:inherit;box-shadow:none}.sheet .keep [data-act=keepon]{background:var(--bg);color:var(--ink)}
-.err:not(:empty){padding:11px 14px;border-radius:14px;background:var(--err-soft);font-weight:600}.app .err[style]{padding:0;background:none;font-weight:400;min-height:0}
+.keep{position:sticky;bottom:-4px;z-index:3;display:flex;align-items:center;gap:8px;margin-top:16px;padding:8px 8px 8px 16px;border-radius:32px;background:var(--ink);color:var(--bg);font-weight:600;animation:in .2s ease both}
+.keep span{flex:1}.sheet .keep button{padding:0 16px;background:transparent;color:inherit;box-shadow:none}.sheet .keep [data-act=keepon]{background:var(--bg);color:var(--ink)}
+.err:not(:empty){padding:8px 16px;border-radius:16px;background:var(--err-soft);font-weight:600}.app .err[style]{padding:0;background:none;font-weight:400;min-height:0}
 input[aria-invalid=true]{border-color:var(--err);box-shadow:0 0 0 3px var(--err-soft)}
 
-.cal,.dt-fil{background:var(--g-thick);border-radius:26px}
-.toast{background:rgba(23,28,25,.84);color:#fff;border-radius:22px;--g-edge:rgba(255,255,255,.28);bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.cal,.dt-fil{border-radius:24px}
+.toast{background:rgba(23,28,25,.94);color:#fff;border-radius:32px;border-color:rgba(255,255,255,.12);--g3-hi:rgba(255,255,255,.2);--acc-fg:#fff}
 
 /* Controls */
 button,.lnk{border-radius:14px}
 .pt-top>button,.rd-add,.btns button,.dt-bt button,.pt-act button,.btns .lnk{border-radius:99px}
-button.pri{box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
-.seg{border-radius:99px;background:var(--g-lens);border-color:transparent}.seg button{border-radius:99px;color:var(--ink)}
+button.pri{box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.seg{border-radius:99px;background:var(--lens);border-color:transparent}.seg button{border-radius:99px;color:var(--ink)}
 .lr-f,.lr-del,.rd-a,.vl-r{border-radius:0}
 .app>select,.app .two select,.app .two .datebtn{border-radius:14px}
 
-/* Laptop: the sidebar becomes a floating pane of green glass */
+/* Laptop: the sidebar is a floating pane of green glass */
 @media (min-width:900px){
-  body::before{background:radial-gradient(46% 60% at 0 0,#a9cfbb,transparent 75%),radial-gradient(40% 55% at 8% 100%,#8fbfa6,transparent 75%),radial-gradient(60% 50% at 100% 0,var(--wash-a),transparent 70%)}
-  :root[data-theme="dark"] body::before{background:radial-gradient(46% 60% at 0 0,#1f5a43,transparent 75%),radial-gradient(40% 55% at 8% 100%,#174634,transparent 75%)}
-  body.dash .pt-side{inset:14px auto 14px 14px;border-radius:28px;background:linear-gradient(160deg,rgba(26,74,56,.9),rgba(16,48,36,.92));-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.12),0 18px 44px rgba(10,30,22,.28)}
-  body.dash .app{margin-left:calc(var(--sw) + 14px)}
+  body.dash .pt-side{inset:16px auto 16px 16px;border-radius:32px;background:linear-gradient(160deg,rgba(26,74,56,.9),rgba(16,48,36,.92));-webkit-backdrop-filter:var(--g1-blur);backdrop-filter:var(--g1-blur);
+    border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.1),var(--g1-shadow)}
+  body.dash .app{margin-left:calc(var(--sw) + 16px)}
   .pt-side{--on-brand-mute:rgba(255,255,255,.86)}
   .pt-nav button{border-radius:16px}
-  .pt-nav button[aria-current=page]{background:rgba(255,255,255,.15);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.12)}
-  .eff{border-radius:28px}.eff .ch-t{fill:#fff}
-  .sheet-bg.on{align-items:center;padding:20px}.sheet{padding:14px 26px 26px}.grab{display:none}
-  .pt-top{position:sticky;top:14px;z-index:7}.edge{left:calc(var(--sw) + 14px)}
-  .pt-top select{border-radius:99px;padding-left:18px}.pt-tools select{background-color:var(--g-fill);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);border-color:var(--g-rim);box-shadow:inset 0 1px 0 var(--g-edge),var(--g-shadow)}
-  .pt-sub{position:static}.toast{bottom:28px}
+  .pt-nav button[aria-current=page]{background:rgba(255,255,255,.15);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.1)}
+  .eff{border-radius:32px}.eff .ch-t{fill:#fff}
+  .sheet-bg.on{align-items:center;padding:24px}.sheet{padding:24px}.grab{display:none}
+  .pt-top{position:sticky;top:16px;z-index:7}.edge{left:calc(var(--sw) + 16px)}
+  .pt-top select{border-radius:99px;padding-left:16px}.pt-tools select{background-color:var(--g1-bg);-webkit-backdrop-filter:var(--g1-blur);backdrop-filter:var(--g1-blur);border-color:var(--g1-line);box-shadow:inset 0 1px 0 var(--g1-hi),var(--g1-shadow)}
+  .pt-sub{position:static}.toast{bottom:24px}
 }
 
-/* When the phone asks for less: solid surfaces, stronger edges, no sliding */
+/* When the device asks for less, or cannot blur: solid surfaces */
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
-  :root:root:root{--g-fill:var(--card);--g-thick:var(--card);--g-blur:none;--g-rim:var(--edge)}   /* three times: must win over the dark theme above */
-  .hd-v,.hd-u,.pt-sub .hd-b,.tabs,.sheet,.cal,.dt-fil,.toast,.edge,body.dash .pt-side,.pt-tools select{-webkit-backdrop-filter:none;backdrop-filter:none}
+  :root:root:root{--g1-bg:var(--card);--g2-bg:var(--card);--g3-bg:var(--card);--g1-line:var(--edge);--g2-line:var(--edge);--g3-line:var(--edge)}   /* three times: must win over the dark theme */
+  .hd-v,.hd-u,.pt-sub .hd-b,.tabs,.sheet,.cal,.dt-fil,.toast,.auth-card,body.dash .pt-side,.pt-tools select{-webkit-backdrop-filter:none;backdrop-filter:none}
   .hd.dark .hd-v,.hd.dark .hd-u{background:var(--card);color:var(--ink)}body.dash .pt-side{background:var(--brand)}.toast{background:#171c19}
+  body::before{background:none}
 }
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root:root:root{--g-fill:var(--card);--g-thick:var(--card)}.hd.dark .hd-v,.hd.dark .hd-u{background:var(--card);color:var(--ink)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root:root:root{--g1-bg:var(--card);--g2-bg:var(--card);--g3-bg:var(--card)}
+  .hd.dark .hd-v,.hd.dark .hd-u{background:var(--card);color:var(--ink)}body.dash .pt-side{background:var(--brand)}
+}
 
 /* A parent that fades with opacity cuts its children's glass off from the page behind, so the dimming fades by colour instead */
 .app.enter>*{animation-fill-mode:none}

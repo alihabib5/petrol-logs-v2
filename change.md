@@ -2,6 +2,12 @@
 
 All notable changes to Safri (formerly Sawari and Petrol Log). Newest first.
 
+## [3.1.0] - 2026-12-30
+### Changed
+- **Calmer, more even pages.** The whole site now uses just four text sizes, and all spacing follows one grid, so related things sit together and separate things stand apart.
+- **Cards are glass too,** in three layers: the header and bars, then cards, then forms and pop-ups. A soft green light lies behind the page. It does not move.
+- Figures line up in columns everywhere, buttons and fields are a little taller, and the ring that shows which field you are in is easier to see.
+
 ## [3.0.0] - 2026-12-29
 ### Changed
 - **A new glass look.** The page header, bottom bar, sidebar, forms and pop-ups are now frosted glass that floats over the page. Home opens on bottle green. Cards and lists stay solid, so figures are easy to read in sunlight. If your device is set to reduce transparency or increase contrast, everything is solid.
