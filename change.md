@@ -2,6 +2,14 @@
 
 All notable changes to Safri (formerly Sawari and Petrol Log). Newest first.
 
+## [3.2.0] - 2026-12-31
+### Changed
+- **A new sign-in screen.** On computers the form now stands beside a short example of a Safri log: one tab per vehicle, its fill-ups, and when the next service is due. On phones the form follows the headline.
+- **Where your records live is said plainly,** next to the form instead of in small print: in your own Google Drive, never on our servers.
+- **Show password** is an eye inside the field, and **Forgot your password?** sits beside the word Password.
+- **Sign in with Google** carries Google's logo, and **Continue without sign-in** is quieter, so the main choices stand out.
+- The sign-in screen is deep green in both the light and dark theme.
+
 ## [3.1.0] - 2026-12-30
 ### Changed
 - **Calmer, more even pages.** The whole site now uses just four text sizes, and all spacing follows one grid, so related things sit together and separate things stand apart.

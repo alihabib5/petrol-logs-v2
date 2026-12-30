@@ -1,6 +1,6 @@
 # Safri (formerly Sawari, and Petrol Log before that)
 
-A mobile-first vehicle log, live at https://safri.vercel.app. Current version: **3.1.0** (see `change.md`).
+A mobile-first vehicle log, live at https://safri.vercel.app. Current version: **3.2.0** (see `change.md`).
 - Fuel and home or public charging, with average km/L (or km per 1% / km per kWh) and government subsidy deducted from totals
 - Workshop visits, parts due by km, and reminder emails
 - Rides taken with inDrive, Yango or another app, added by hand
@@ -58,18 +58,18 @@ portal.html           redirect to the Service page (old portal link)
 vercel.json           headers (needed for Google's sign-in popup); clean URLs, so the app is at /app
 privacy.html          privacy policy page (required by Google consent screen; linked from the sign-in screen and the Account tab)
 terms.html            terms of service page (linked from the consent screen, the sign-in screen and the Account tab)
-css/                  scale.css (the four text sizes, shared by every page) | tokens.css (colours, glass, ambient light) | base.css | components.css | dashboard.css (sidebar layout, Service page) | fonts.css | rides.css | glass.css (the glass layer, loaded last)
+css/                  scale.css (the four text sizes, shared by every page) | tokens.css (colours, glass, ambient light) | base.css | components.css | dashboard.css (sidebar layout, Service page) | fonts.css | rides.css | glass.css (the glass layer) | auth.css (the sign-in screen, loaded last)
 js/config.js          YOUR Google client ID, the Supabase address and publishable key, and the Rides switch
 js/core/              prefs.js (theme + currency) | storage.js (local cache) | auth.js (Google sign-in) | account.js (email accounts) | sheets-api.js (Sheets/Drive calls) | receipts.js (receipt photos in the user's Drive) | track.js (sign-in records)
 js/services/          vehicle | fuel-log | service-log (workshop visits) | sync | analytics (km/L) | report | ride (+ ride-demo) | backup | outbox (changes made with no signal) | reminder
 js/gateway.js         routes /vehicles /logs /services /analytics /reports to services (rides call RideService directly)
 js/ui/                state, calendar (date + month picker), components, render, forms, service-form, rides, connect (accounts, Google Sheet tutorial), backup (and Undo),
                       fuel-fallback (price/litres/total linking), chart, swipe, sheet (forms that float), errors (marks the wrong field), glass (header tint), events
-js/ui/views/          home | log | rides | service (+ sidebar) | reports | vehicles | account | login (hero sign-in screen)
+js/ui/views/          home | log | rides | service (+ sidebar) | reports | vehicles | account | login (sign-in screen: what Safri does beside the form)
 js/reports/export.js  Excel / CSV monthly reports (and the PDF entry point)
 js/reports/pdf.js     designed PDF report
 js/main.js            startup
-sw.js                 offline copy of the app. When you add a file, list it here and in app.html; raise the cache number (`safri-v17`) with each release
+sw.js                 offline copy of the app. When you add a file, list it here and in app.html; raise the cache number (`safri-v18`) with each release
 api/                  Vercel functions that send email (see "Emails through Gmail")
 supabase/             database migrations and the track-signin function
 tests/                `npm test` (no browser needed)

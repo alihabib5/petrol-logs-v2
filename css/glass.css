@@ -17,7 +17,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 .card,.recon,.pend,.ia{border-radius:var(--r-card)}
 .card .ia,.sheet .card{box-shadow:none}
 /* 3. Overlays */
-.sheet,.cal,.dt-fil,.toast,.auth-card{
+.sheet,.cal,.dt-fil,.toast{
   background:var(--g3-bg);-webkit-backdrop-filter:var(--g3-blur);backdrop-filter:var(--g3-blur);border:1px solid var(--g3-line);box-shadow:inset 0 1px 0 var(--g3-hi),var(--g3-shadow)}
 
 /* Header: floats, stays while the page scrolls */
@@ -106,7 +106,7 @@ button.pri{box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
 /* When the device asks for less, or cannot blur: solid surfaces */
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
   :root:root:root{--g1-bg:var(--card);--g2-bg:var(--card);--g3-bg:var(--card);--g1-line:var(--edge);--g2-line:var(--edge);--g3-line:var(--edge)}   /* three times: must win over the dark theme */
-  .hd-v,.hd-u,.pt-sub .hd-b,.tabs,.sheet,.cal,.dt-fil,.toast,.auth-card,body.dash .pt-side,.pt-tools select{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .hd-v,.hd-u,.pt-sub .hd-b,.tabs,.sheet,.cal,.dt-fil,.toast,body.dash .pt-side,.pt-tools select{-webkit-backdrop-filter:none;backdrop-filter:none}
   .hd.dark .hd-v,.hd.dark .hd-u{background:var(--card);color:var(--ink)}body.dash .pt-side{background:var(--brand)}.toast{background:#171c19}
   body::before{background:none}
 }
