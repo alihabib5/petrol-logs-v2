@@ -172,6 +172,17 @@ This section is newer than the rest (the front matter included) and wins where t
 - **No opacity fade on a parent of glass:** it cuts the blur off from the page behind. Fade the background colour instead.
 - **Leaving typed work always asks.** Deleting offers Undo; what cannot be undone (removing a vehicle) says exactly what will go.
 
+## Sign-in screen (3.2)
+
+`css/auth.css`, `js/ui/views/login.js`; colours are the `--auth-*` tokens in `css/tokens.css`. Newer than the rest and wins where they differ.
+
+- **Always the deep green,** in both themes, so there is one set of contrasts to keep (checked in `tests/design-scale.test.mjs`).
+- **Lexend throughout,** this screen only. Caption is .75rem here; the display size is 1.75rem under 960px. Still four sizes.
+- **Two columns from 960px** (1088px at most, form 424px) with level tops; the top gap does not depend on the form's height, so nothing jumps between Sign in and Create account. One column below that, without the example.
+- **Three ways in, three weights:** road green (`--auth-cta`, as on the landing page) for the form, Google's own dark button, then plain text for offline.
+- **The example sheet** uses the landing page's made-up figures and says Example. No controls in it.
+- **The eye** is drawn by CSS over the button's text, because the click handler writes Show or Hide into it.
+
 ## Overview
 
 **Creative North Star: "The Glovebox Logbook"**

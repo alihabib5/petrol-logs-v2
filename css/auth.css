@@ -1,0 +1,117 @@
+/* The sign-in screen (js/ui/views/login.js). Loaded last. Its colours are the --auth-* tokens in tokens.css.
+   0 deep green ground with three still lights | 1 the example sheet | 2 the form, denser and lifted. Its overlays (layer 3) are the app's own --g3-*.
+   Lexend only, the four text sizes, and the 8px grid (4px inside one small unit). */
+html:has(.auth){background:var(--auth-base);color-scheme:dark;scrollbar-color:var(--auth-edge) transparent}
+.auth{
+  --text-caption:.75rem;
+  --ink:var(--auth-ink);--mute:var(--auth-mute);--card:transparent;--bg:var(--auth-line);--line:var(--auth-line);--line-2:var(--auth-line);--edge:var(--auth-edge);
+  --acc:var(--auth-cta);--acc-hover:var(--auth-cta-hover);--acc-ink:var(--auth-cta-ink);--acc-fg:var(--auth-link);--acc-soft:var(--auth-sel);--err:var(--auth-err);--err-soft:var(--auth-err-soft);
+  color-scheme:dark;color:var(--ink);font-family:"Lexend",system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  min-height:100vh;min-height:100svh;padding:24px 16px 32px}
+
+/* 0. Ground */
+.auth::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:var(--grain),radial-gradient(70% 80% at 12% 8%,var(--auth-l1),transparent 72%),radial-gradient(56% 64% at 88% 36%,var(--auth-l2),transparent 72%),radial-gradient(90% 60% at 60% 108%,var(--auth-l3),transparent 76%),var(--auth-base)}
+.auth-in{position:relative;z-index:1;display:grid;gap:24px;width:min(100%,424px);margin:0 auto}
+.auth p{margin:0;line-height:1.5}
+
+/* What Safri is */
+.auth-brand{display:flex;align-items:center;gap:8px;font-size:var(--text-title);font-weight:600}
+.auth h1{margin:16px 0 8px;font-size:var(--text-display);line-height:1.25;font-weight:600;letter-spacing:-.025em}
+.auth-intro p{color:var(--mute);max-width:48ch;text-wrap:pretty}
+.auth-trust{display:flex;align-items:flex-start;gap:16px;color:var(--mute);font-size:var(--text-caption)}
+.auth-trust svg{flex:none;color:var(--acc-fg)}
+.auth-trust b{display:block;color:var(--ink);font-size:var(--text-body);font-weight:500;margin-bottom:4px;text-wrap:balance}
+
+/* 1. The example: a sheet with a tab per plate */
+.auth-demo{display:none;margin:0;font-size:var(--text-body)}
+.ad-tabs{display:flex;gap:4px;padding:0 16px}
+.ad-tabs>div{padding:8px 16px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;color:var(--mute)}
+.ad-tabs .on,.ad-body{background:var(--auth-g1);-webkit-backdrop-filter:blur(16px) saturate(130%);backdrop-filter:blur(16px) saturate(130%)}
+.ad-tabs span,.ad-tabs small{font-size:var(--text-caption);font-weight:500}
+.ad-tabs b{display:block;font-size:var(--text-title);line-height:1.3;font-weight:500}
+.ad-tabs .on,.ad-tabs .on small{color:var(--ink)}.ad-tabs .on b{font-weight:600}
+.ad-body{border:1px solid var(--line);border-radius:24px;padding:8px 24px 16px;box-shadow:inset 0 1px 0 var(--auth-hi)}
+.ad-row{display:grid;grid-template-columns:80px minmax(0,1fr) auto;padding:8px 0;border-bottom:1px solid var(--line);color:var(--mute)}
+.ad-row b,.ad-due b{color:var(--ink);font-weight:500}
+.ad-due{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:16px 0;color:var(--mute)}
+.ad-due i{grid-column:1/-1;height:4px;border-radius:99px;background:linear-gradient(90deg,var(--acc-fg) 85%,var(--auth-well) 85%)}   /* 4,247 of 5,000 km used */
+.ad-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--mute);font-size:var(--text-caption)}
+.ad-foot span{display:flex;align-items:center;gap:8px}.ad-foot svg{width:16px;height:16px;color:var(--acc-fg)}
+
+/* 2. The form */
+.auth-card{min-width:0;padding:24px;border:1px solid var(--line);border-radius:24px;background:var(--auth-g2);
+  -webkit-backdrop-filter:blur(24px) saturate(130%);backdrop-filter:blur(24px) saturate(130%);box-shadow:inset 0 1px 0 var(--auth-hi),var(--auth-shadow)}
+.auth button{border-radius:12px}
+.auth-tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:16px;background:var(--auth-well);margin-bottom:24px}
+.auth-tabs button{position:relative;min-height:40px;padding:0 8px;background:transparent;color:var(--mute);font-weight:500}
+.auth-tabs button:hover,.auth-tabs [aria-pressed=true]{color:var(--ink)}.auth-tabs [aria-pressed=true]{font-weight:600}
+.auth-lens{position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);border-radius:12px;background:var(--auth-lens);box-shadow:inset 0 1px 0 var(--auth-hi),0 1px 2px var(--auth-shade);transform:translateX(var(--x));transition:transform .24s cubic-bezier(.2,0,0,1)}
+
+.auth-form{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.auth-form>*{grid-column:1/-1}
+.auth-form label{margin:0 0 8px;font-size:var(--text-caption);line-height:16px;font-weight:500}
+.auth-form label:not(:first-child){margin-top:16px}
+.auth-form input{background:var(--auth-well);border-radius:12px;box-shadow:inset 0 1px 2px var(--auth-shade)}
+.auth-form input:hover{border-color:var(--mute)}
+.auth-form input:focus{border-color:var(--acc-fg)}
+.auth-form input:-webkit-autofill{-webkit-text-fill-color:var(--ink);box-shadow:inset 0 0 0 48px var(--auth-solid)}
+.auth-form .hint{margin-top:4px;font-size:var(--text-caption);color:var(--mute)}
+.auth-form .err{min-height:0;margin:0;color:var(--err)}.auth-form .err:not(:empty){margin-top:16px;font-weight:500}
+.auth-go{width:100%;margin-top:24px;box-shadow:inset 0 1px 0 var(--auth-hi-cta)}
+/* On the Password row to the eye; after Sign in for the Tab key, so Tab goes from email to password to Sign in */
+.auth-form[data-form=in]{grid-template-rows:repeat(6,auto)}
+.auth-form[data-form=in]>label[for=a_p]{grid-area:3/1}
+.auth-form[data-form=in] .linkbtn{grid-area:3/2;align-self:end;min-height:40px;margin:-24px -8px 0 0;padding:16px 8px 8px;font-size:var(--text-caption);line-height:16px;font-weight:500}
+.auth-form .linkbtn{text-decoration:none;color:var(--acc-fg)}.auth-form .linkbtn:hover{text-decoration:underline;text-underline-offset:4px}
+
+/* Show password. The click handler writes "Show" or "Hide" into the button, so the eye is drawn here over that text; it follows the field itself */
+.pw{position:relative}.pw input{padding-right:56px}
+.pw input::-ms-reveal{display:none}   /* Edge has an eye of its own */
+.pw-t{position:absolute;top:4px;right:4px;width:40px;min-height:40px;height:40px;padding:0;overflow:hidden;font-size:var(--text-caption);
+  --eye:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E")}
+.pw input[type=text]~.pw-t{--eye:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.9 5.7A9 9 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.7 3.4M6.3 7.3A16.5 16.5 0 0 0 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4.5-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2M3.5 3.5l17 17'/%3E%3C/svg%3E")}
+.auth .pw-t{border:0;border-radius:8px;background:transparent;color:transparent}
+.auth .pw-t:hover{background:var(--auth-line)}
+.pw-t::before{content:"";position:absolute;inset:8px;background:var(--mute);-webkit-mask:var(--eye) center/24px no-repeat;mask:var(--eye) center/24px no-repeat}
+.pw-t:hover::before{background:var(--ink)}
+@media (forced-colors:active){.auth::before,.pw-t::before{display:none}.auth .pw-t{color:ButtonText}.auth-lens{border:2px solid Highlight}.auth-go{border:1px solid ButtonText}}
+
+.or{display:flex;align-items:center;gap:16px;margin:16px 0;color:var(--mute);font-size:var(--text-caption);line-height:16px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.auth-cta{display:grid;gap:8px}
+.auth-cta button{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.auth-cta .spin{margin:0}
+.auth-google{border:1px solid var(--google-line);background:var(--google-bg);color:var(--google-ink)}
+.auth-google:hover{border-color:var(--google-ink)}
+.auth-local{background:transparent;color:var(--mute);font-weight:500}
+.auth-local:hover{background:var(--auth-line);color:var(--ink)}
+.auth-h{margin:0 0 8px;font-size:var(--text-title)}
+.auth-form .auth-note{margin-bottom:24px}
+.auth-form .auth-go~.auth-note{margin:16px 0 0}
+.auth-form .auth-note~label{margin-top:0}.auth-form .pw~label{margin-top:16px}
+.auth-note{font-size:var(--text-caption);color:var(--mute)}
+.auth-card>.auth-note.err{margin-bottom:16px;color:var(--err)}
+.auth-note.legal{margin-top:8px;text-align:center;text-wrap:balance}
+.auth-note a{color:inherit;text-decoration-color:var(--auth-edge);text-underline-offset:4px}.auth-note a:hover{color:var(--ink)}
+.auth-msg p{overflow-wrap:anywhere}
+
+@media (max-width:959px){.auth{--text-display:1.75rem}}
+@media (max-width:359px){.auth-card{padding:16px}.auth-tabs button{padding:0}}
+@media (min-width:480px){.auth-card{padding:32px}}
+/* Computers: the story and the form side by side, with level tops. The top gap does not depend on the form's height, so nothing jumps between Sign in and Create account */
+@media (min-width:960px){
+  .auth{padding:max(32px,calc(50svh - 320px)) 32px 32px}
+  .auth-in{width:min(100%,1088px);grid-template:"intro card" auto "demo card" auto "trust card" 1fr/minmax(0,1fr) 424px;gap:32px clamp(48px,7vw,96px)}
+  .auth-intro{grid-area:intro}.auth-card{grid-area:card;align-self:start}.auth-demo{grid-area:demo;display:block}.auth-trust{grid-area:trust}
+  .auth h1{margin-top:24px}
+}
+
+/* When the device asks for less, or cannot blur: solid surfaces */
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .auth{--auth-g1:var(--auth-solid);--auth-g2:var(--auth-solid);--auth-well:var(--auth-base);--line:var(--auth-edge)}
+  .auth::before{background:var(--auth-base)}
+  .ad-tabs .on,.ad-body,.auth-card{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.auth{--auth-g1:var(--auth-solid);--auth-g2:var(--auth-solid)}}
+@media (prefers-reduced-motion:reduce){.auth-lens{transition:none}}

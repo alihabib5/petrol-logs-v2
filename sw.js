@@ -2,10 +2,10 @@
    - App files and fonts/libraries: served from cache, refreshed in the background.
    - Pages: network first, cache when offline.
    - Google sign-in, Sheets, Drive and Supabase calls are never touched. */
-const CACHE = "safri-v17";
+const CACHE = "safri-v18";
 const SHELL = [
   "/app", "/index.html", "/app.html", "/manifest.webmanifest",
-  "/css/fonts.css", "/fonts/lexend-latin.woff2", "/css/scale.css", "/css/tokens.css", "/css/base.css", "/css/components.css", "/css/dashboard.css", "/css/rides.css", "/css/glass.css", "/css/landing.css",
+  "/css/fonts.css", "/fonts/lexend-latin.woff2", "/css/scale.css", "/css/tokens.css", "/css/base.css", "/css/components.css", "/css/dashboard.css", "/css/rides.css", "/css/glass.css", "/css/auth.css", "/css/landing.css",
   "/img/safri-icon-192.png", "/img/safri-icon-512.png", "/img/favicon-64.png", "/img/apple-touch-icon.png",
   "/js/config.js", "/js/core/prefs.js", "/js/core/storage.js", "/js/core/auth.js", "/js/core/account.js", "/js/ui/connect.js", "/js/core/track.js", "/js/core/sheets-api.js", "/js/core/receipts.js",
   "/js/services/vehicle.service.js", "/js/services/fuel-log.service.js", "/js/services/service-log.service.js", "/js/services/reminder.service.js", "/js/services/ride.service.js", "/js/services/ride-demo.js",

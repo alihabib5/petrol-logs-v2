@@ -19,6 +19,12 @@
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");
   /* Home's green card */
   --hero-a:#24604a;--hero-b:#173e2f;--hero-c:#0c2a1f;--hero-ink:#fff;--hero-mute:rgba(255,255,255,.8);--hero-acc:#9fe0bf;--hero-line:rgba(255,255,255,.2);
+  /* The sign-in screen (css/auth.css): always on the deep green, whatever the theme. l1-l3 = its three lights, g1 = the example, g2 = the form, well = the fields */
+  --auth-base:#0d2b20;--auth-l1:rgba(46,122,92,.42);--auth-l2:rgba(31,168,122,.14);--auth-l3:rgba(0,35,23,.8);
+  --auth-g1:rgba(46,96,76,.4);--auth-g2:rgba(34,72,57,.72);--auth-line:rgba(255,255,255,.12);--auth-hi:rgba(255,255,255,.08);--auth-hi-cta:rgba(255,255,255,.24);--auth-shade:rgba(0,18,11,.4);--auth-sel:rgba(31,168,122,.4);--auth-solid:#1b3f32;--auth-well:rgba(0,26,16,.5);--auth-lens:rgba(255,255,255,.14);--auth-edge:#7f9f91;
+  --auth-ink:#f1f6f3;--auth-mute:#b9ccc3;--auth-link:#9fe0bf;--auth-err:#ffb4b4;--auth-err-soft:rgba(90,20,20,.5);
+  --auth-cta:#1fa87a;--auth-cta-hover:#27b986;--auth-cta-ink:#062a1f;--auth-shadow:0 8px 16px rgba(0,18,11,.2),0 24px 56px rgba(0,18,11,.4);
+  --google-bg:#131314;--google-line:#8e918f;--google-ink:#e3e3e3;   /* Google's own colours for its dark button */
   color-scheme:light;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){

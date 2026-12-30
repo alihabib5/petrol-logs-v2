@@ -43,3 +43,18 @@ for(const mode of ["light","dark"])test(`text on glass is readable in ${mode} mo
   for(const[g,list]of Object.entries(grounds))for(const u of list)for(const t of need[g]){const r=ratio(c(t),u);if(r<4.5)low.push(`${t} on ${g}: ${r.toFixed(2)}`)}
   assert.deepEqual(low,[]);
 });
+/* The sign-in screen has one look for both themes: its own ground, three lights, two layers of glass and the wells of the fields */
+const signIn=()=>{
+  const c=n=>rgba(val("light",n)),base=c("auth-base"),lit=a=>a.reduce((u,n)=>over(c(n),u),base);
+  const page=[[],["auth-l1"],["auth-l2"],["auth-l3"],["auth-l1","auth-l2"],["auth-l2","auth-l3"]].map(lit),on=(g,us)=>us.map(u=>over(c(g),u));
+  const form=[...on("auth-g2",page),c("auth-solid")],well=[...on("auth-well",form),base],demo=[...on("auth-g1",page),c("auth-solid")];
+  const pick=on("auth-lens",on("auth-well",form)),low=(t,gs)=>Math.min(...gs.map(g=>ratio(c(t),g)));
+  return{"headline on the page":[low("auth-ink",page),3],"muted text on the page":[low("auth-mute",page),4.5],"text in the example":[low("auth-ink",demo),4.5],"muted text in the example":[low("auth-mute",demo),4.5],
+    "text on the form":[low("auth-ink",form),4.5],"muted text on the form":[low("auth-mute",form),4.5],"links on the form":[low("auth-link",form),4.5],"text in a field":[low("auth-ink",well),4.5],
+    "other tab":[low("auth-mute",well),4.5],"chosen tab":[low("auth-ink",pick),4.5],"error":[low("auth-err",on("auth-err-soft",form)),4.5],
+    "main button label":[ratio(c("auth-cta-ink"),c("auth-cta")),4.5],"main button on the form":[low("auth-cta",form),3],"Google label":[ratio(c("google-ink"),c("google-bg")),4.5],
+    "field border on the form":[low("auth-edge",form),3],"field border on the field":[low("auth-edge",well),3],"eye in the field":[low("auth-mute",well),3],"focus ring":[low("auth-link",form),3]};
+};
+test("the sign-in screen is readable on its glass",()=>{
+  assert.deepEqual(Object.entries(signIn()).filter(([,[r,min]])=>r<min).map(([n,[r]])=>`${n}: ${r.toFixed(2)}`),[]);
+});
