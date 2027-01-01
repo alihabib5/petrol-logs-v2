@@ -2,6 +2,15 @@
 
 All notable changes to Safri (formerly Sawari and Petrol Log). Newest first.
 
+## [3.4.1] - 2027-01-02
+### Added
+- **Services can be saved with no signal.** Like fill-ups and rides, a service visit you add, edit or delete offline waits on your device, is marked "Not synced", and uploads when you are back online.
+### Fixed
+- **Your last change always wins, also on a bad connection.** A fill-up edited or deleted just after the signal dropped could come back in its old form, or the change could be lost.
+- **Saving during a sync is safe.** A fill-up added, edited or deleted while Safri was reading your Google Sheet could disappear from the app until the next sync, or show twice.
+- An entry that Google refuses no longer holds up the ones after it.
+- Removing a vehicle also removes its changes that were still waiting to upload.
+
 ## [3.4.0] - 2027-01-02
 ### Fixed
 - **Save works once, however often you tap it.** On a slow connection, tapping twice could store the same fill-up or vehicle twice. The button now says "Saving…" until it is done.

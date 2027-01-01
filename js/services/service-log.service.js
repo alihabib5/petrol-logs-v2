@@ -70,22 +70,22 @@ const ServiceLogService={
   },
   async add(b){
     const r=this.build(b,uid("s"));
-    await remote("addService",{log:r});
+    await FuelLogService.send("addService",b.vehicleId,r.id,r);
     (DB.s[b.vehicleId]=DB.s[b.vehicleId]||[]).push(r);DB.save();return r;
   },
   /* put back a visit that was just deleted (Undo), with the same id */
   async restore(r){
     if((DB.s[r.vehicleId]||[]).some(x=>x.id===r.id))return;
-    await remote("addService",{log:r});
+    await FuelLogService.send("addService",r.vehicleId,r.id,r);
     DB.s[r.vehicleId]=[...(DB.s[r.vehicleId]||[]),r];DB.save();
   },
   async update(id,b){
     const r=this.build(b,id);
-    await remote("updateService",{log:r});
+    await FuelLogService.send("updateService",b.vehicleId,id,r);
     DB.s[b.vehicleId]=DB.s[b.vehicleId].map(x=>x.id===id?r:x);DB.save();return r;
   },
   async remove(id){
     const vid=Object.keys(DB.s).find(k=>DB.s[k].some(x=>x.id===id));if(!vid)return;
-    await remote("deleteService",{id});DB.s[vid]=DB.s[vid].filter(x=>x.id!==id);DB.save();
+    await FuelLogService.send("deleteService",vid,id);DB.s[vid]=DB.s[vid].filter(x=>x.id!==id);DB.save();
   }
 };

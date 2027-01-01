@@ -221,5 +221,10 @@ const Gs={
 async function remote(action,p={}){
   if(!Auth.synced())return null;
   if(action==="all")return Gs.all();
-  await Gs[action](p);return{};
+  Writes.count++;
+  const w=Gs[action](p);Writes.now.add(w);
+  try{await w}finally{Writes.now.delete(w)}
+  return{};
 }
+/* Changes on their way to the sheet, so a sync can tell when what it read is already out of date */
+const Writes={now:new Set(),count:0,async done(){while(this.now.size)await Promise.allSettled([...this.now])}};

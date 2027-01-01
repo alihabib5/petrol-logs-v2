@@ -60,5 +60,5 @@ const VehicleService={
     await remote("updateVehicle",{plate:id,cap,rate});
     v.cap=cap;v.rate=rate;DB.save();return v;
   },
-  async remove(id){await remote("deleteVehicle",{plate:id});DB.v=DB.v.filter(x=>x.id!==id);delete DB.l[id];delete DB.s[id];DB.save()}
+  async remove(id){await remote("deleteVehicle",{plate:id});Outbox.dropVehicle(id);DB.v=DB.v.filter(x=>x.id!==id);delete DB.l[id];delete DB.s[id];DB.save()}
 };

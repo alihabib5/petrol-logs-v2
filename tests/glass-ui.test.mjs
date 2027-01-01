@@ -18,7 +18,7 @@ function app({ services = [], synced = false, rides = false, mode = "local" } = 
       l: { "CAR-1": [fill("a", "CAR-1", "2026-12-01", 1000, 20), fill("b", "CAR-1", "2026-12-10", 1240, 20)], "BIKE-1": [fill("c", "BIKE-1", "2026-12-02", 500, 5), fill("d", "BIKE-1", "2026-12-12", 750, 5)] },
       s: { "CAR-1": services } },
     remote: async (op, p) => { sent.push([op, p]); }, normPlate: (p) => String(p).toUpperCase(),
-    Auth: { mode, synced: () => synced, user: null, configured: () => true }, Account: { ok: () => true }, Gs: { id: null }, Outbox: { has: () => false, list: () => [] }, Reminder: { on: () => false },
+    Auth: { mode, synced: () => synced, user: null, configured: () => true }, Account: { ok: () => true }, Gs: { id: null }, navigator: { onLine: true }, Outbox: { has: () => false, clear: () => true, list: () => [] }, Reminder: { on: () => false },
     Receipt: { link: none }, receiptLink: () => "", receiptField: () => "", CLIP: "", CURRENCIES: [], Prefs: { sym: () => "Rs", d: {} }, PETROL_CONFIG: { RIDES: rides },
   });
   for (const f of FILES) vm.runInContext(readFileSync(new URL(`../js/${f}.js`, import.meta.url), "utf8"), ctx, { filename: f });
