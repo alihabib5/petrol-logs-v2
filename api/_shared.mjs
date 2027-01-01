@@ -7,9 +7,14 @@ import nodemailer from "nodemailer";
 
 export const APP_ORIGIN = "https://safri.vercel.app";
 const SUPABASE_URL = "https://ffzaaamamplyiiywuwiq.supabase.co";
+const PHONE_ORIGINS = ["https://localhost", "capacitor://localhost"];   // what the Android and iPhone apps' pages report
+/* Google sign-ins made by the website and by the Android app, in that order. Client IDs are public, not secrets. */
+const GOOGLE_CLIENT_IDS = ["488491697813-03g8gh1it1bdp66rq0ek5934u8go112h.apps.googleusercontent.com", "488491697813-peivneo15tt0ko60m065ahik9ksnjejo.apps.googleusercontent.com"];
+const MAX_TOKEN = 8192;
 const SMTPS_PORT = 465, SUBMISSION_PORT = 587, SMTP_TIMEOUT_MS = 8000;
 
 export const json = (body, status = 200) => Response.json(body, { status });
+const isToken = (v) => typeof v === "string" && v.length > 0 && v.length <= MAX_TOKEN;
 export const readBody = (req) => req.json().catch(() => null);
 
 /* null when something is missing, so a function can stop before doing anything */
@@ -31,7 +36,32 @@ export function readSettings(env = process.env) {
 /* Browsers say which site a request comes from; other websites may not use these functions */
 export function fromOtherSite(req) {
   const origin = req.headers.get("origin");
-  return !!origin && origin !== APP_ORIGIN && origin !== new URL(req.url).origin;
+  return !!origin && origin !== APP_ORIGIN && origin !== new URL(req.url).origin && !PHONE_ORIGINS.includes(origin);
+}
+
+/* The phone app is not on our website, so the browser inside it needs these headers, on refusals too. This is not a login check:
+   every function still verifies the caller or applies its limits. */
+const corsHeaders = (req) => PHONE_ORIGINS.includes(req.headers.get("origin"))
+  ? { "Access-Control-Allow-Origin": req.headers.get("origin"), "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Allow-Methods": "POST, OPTIONS", Vary: "Origin" }
+  : {};
+export const preflight = (req) => new Response(null, { status: 204, headers: corsHeaders(req) });
+export const withCors = (handler) => async (req) => {
+  const r = await handler(req);
+  return new Response(r.body, { status: r.status, headers: { ...Object.fromEntries(r.headers), ...corsHeaders(req) } });
+};
+
+/* Who is calling: { id, email } with a verified email, or null */
+export async function identify(settings, b) {
+  if (isToken(b.google_token)) {
+    const r = await fetch("https://oauth2.googleapis.com/tokeninfo?access_token=" + encodeURIComponent(b.google_token));
+    const t = r.ok ? await r.json() : {};
+    const ours = GOOGLE_CLIENT_IDS.includes(t.aud) || GOOGLE_CLIENT_IDS.includes(t.azp);
+    return ours && t.sub && t.email && String(t.email_verified) === "true" ? { id: "google:" + t.sub, email: t.email } : null;
+  }
+  if (!isToken(b.account_token)) return null;
+  const r = await supabase(settings, "/auth/v1/user", { method: "GET", token: b.account_token });
+  const u = r.ok ? await r.json() : {};
+  return u.id && u.email && u.email_confirmed_at ? { id: "account:" + u.id, email: u.email } : null;
 }
 
 /* token = a user's own token; without it the call is made with the secret key */

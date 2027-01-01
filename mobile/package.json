@@ -1,0 +1,27 @@
+{
+  "name": "safri-mobile",
+  "private": true,
+  "version": "3.3.0",
+  "description": "The Safri phone app: the website's own files inside a Capacitor shell. See README.md.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-web.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "sync": "npm run build && cap sync android",
+    "sync:ios": "npm run build && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/share": "^9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "esbuild": "^0.28.2",
+    "jspdf": "^2.5.1",
+    "xlsx": "^0.18.5"
+  }
+}

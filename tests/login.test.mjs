@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const read = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
-function screen(S = {}, { google = true, account = true } = {}) {
-  const ctx = vm.createContext({ S: { ...S }, esc: (s) => String(s).replace(/</g, "&lt;"), Auth: { configured: () => google }, Account: { ok: () => account } });
+function screen(S = {}, { google = true, account = true, iphone = false } = {}) {
+  const ctx = vm.createContext({ S: { ...S }, Platform: { native: iphone, google: !iphone }, esc: (s) => String(s).replace(/</g, "&lt;"), Auth: { configured: () => google }, Account: { ok: () => account } });
   vm.runInContext(read("js/ui/views/login.js"), ctx);
   return (av) => { if (av) ctx.S.av = av; return vm.runInContext("viewLogin()", ctx); };
 }
@@ -24,6 +24,12 @@ test("sign-in: every form keeps its fields, names and autocomplete", () => {
 
 test("sign-in: the Tab key goes email, password, Sign in, then the other ways in", () => {
   assert.deepEqual(order(screen()("in")), ["in", "up", "a_e", "a_p", "showpw", "submit", "forgot", "signin", "local", "terms.html", "privacy.html"]);
+});
+
+test("sign-in on iPhone: nothing offers Google or a Google Sheet", () => {
+  const html = screen({}, { iphone: true })("in");
+  assert.doesNotMatch(html, /Google|signin"|Safri sheet/);
+  assert.match(html, /data-act="local"[\s\S]*stay on your phone/);
 });
 
 test("sign-in: the password button is labelled and says whether it is on", () => {

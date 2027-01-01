@@ -34,7 +34,7 @@ const Reminder={
     if(Auth.mode==="google"){if(!Auth.token||Date.now()>=Auth.exp)return false;body.google_token=Auth.token}
     else{if(await Account.renew()!=="ok")return false;body.account_token=kv.get("petrol-acct").access}
     try{
-      const r=await fetch("/api/service-reminder",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      const r=await fetch(Platform.api("/api/service-reminder"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       if(r.ok)return true;
     }catch(e){}
     this.next=Date.now()+5*60000;return false;               /* do not hammer a server that is failing */

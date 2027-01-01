@@ -51,7 +51,11 @@ document.addEventListener("click",async e=>{
   if(a==="tut-back"){S.tut--;renderTut()}
   if(a==="tut-connect")connectSheet();
   if(a==="disconnect")disconnectSheet();
-  if(a==="backup")downloadBackup();
+  if(a==="backup")downloadBackup().catch(err=>alert(err.message));
+  if(a==="delacct")sheet(deleteAccountHTML());
+  if(a==="delacctgo"){setBusy(t,true);return guard(async()=>{
+    try{await Account.remove()}catch(err){setBusy(t,false);throw err}
+    closeSheet();S.vid=null;S.tab="home";S.av="in";S.sync="";await refresh();toast("Your account was deleted.",null,8000)})}
   if(a==="restorepick")$("#rs_f").click();
   if(a==="dorestore")guard(()=>runRestore(t));
   if(a==="addlog")logForm();
@@ -141,6 +145,18 @@ document.addEventListener("keydown",ev=>{
   if(ev.key==="Escape"&&S.tab==="svc"&&S.svcForm&&!$("#cal").classList.contains("on"))return leavePage(closeSvcForm);
   if(ev.key==="Escape"&&S.lfOpen&&!$("#cal").classList.contains("on")){lfToggle(false);document.querySelector("[data-act=lfopen]")?.focus()}
 });
+
+/* The phone's Back button (phone app): step out of what is open, then to Home. False: nothing left to close, so the app may leave the screen */
+function goBack(){
+  if($("#cal").classList.contains("on"))Cal.close();
+  else if($("#sheet").classList.contains("on")){if($("#sheetBody button"))leaveSheet()}   /* a sheet without buttons is busy and stays */
+  else if(!Auth.mode){if(!S.av||S.av==="in")return false;Account.dropLink();S.av="in";S.sync="";render()}
+  else if(S.tab==="svc"&&S.svcForm)leavePage(closeSvcForm);
+  else if(S.lfOpen)lfToggle(false);
+  else if(S.tab!=="home")goTab(S.trail.at(-1)||"home");
+  else return false;
+  return true;
+}
 
 /* One tap renews the Google token (a tap lets the browser open Google's small window), then syncs. */
 async function doReconnect(){

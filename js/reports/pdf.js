@@ -11,7 +11,7 @@ function exportPdf(R,fn){
   const d=new jsPDF({unit:"pt",format:[PW,plan[0]]});
   try{d.setProperties({title})}catch(e){}
   items.forEach((it,n)=>{if(n)d.addPage([PW,plan[n]]);pdfDraw(d,it,R.month,plan[n],PW)});
-  d.save(title+".pdf");
+  return dl(title+".pdf",d.output("blob"));
 }
 
 /* Draws one vehicle's report on the current page of d. Returns the height the whole report needs (content bottom + margin). */

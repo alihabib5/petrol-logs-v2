@@ -5,5 +5,6 @@ const PETROL_CONFIG = {
   GOOGLE_CLIENT_ID: "488491697813-03g8gh1it1bdp66rq0ek5934u8go112h.apps.googleusercontent.com",
   SUPABASE_URL: "https://ffzaaamamplyiiywuwiq.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_AzcZplhntA1cIh6PqhmLHw_QieX4Hco",
+  APP_ORIGIN: "https://safri.vercel.app",    /* where the phone app finds our /api functions */
   RIDES: true    /* the Rides page (inDrive, Yango, Other): add rides by hand. ?rides=preview shows it with made-up rides */
 };

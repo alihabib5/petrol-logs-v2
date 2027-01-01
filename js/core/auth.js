@@ -3,7 +3,8 @@
    goes straight to the user's data. Google gives browser-only apps no renewal without a click, so when the hour is up the app keeps
    working on its saved data and shows a "Reconnect" button; only an explicit Sign out returns to the sign-in screen. */
 const SCOPE="https://www.googleapis.com/auth/drive.file openid email profile";
-const kv={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const kv={box:k=>Platform.native&&Platform.n.isSecret(k)?Platform.n.secrets:localStorage,   /* the phone app keeps sign-in tokens encrypted, not in web storage */
+  get(k){try{return JSON.parse(this.box(k).getItem(k))}catch(e){return null}},set(k,v){try{this.box(k).setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{this.box(k).removeItem(k)}catch(e){}}};
 const Auth={
   mode:null,user:null,token:null,exp:0,client:null,_rej:null,needsReconnect:false,glink:null,   /* mode: "google" | "account" (email and password) | "local"; glink: the Google account connected to an account user */
   get id(){return(this.mode==="google"||this.mode==="account")&&this.user?this.user.sub:"local"},
@@ -24,7 +25,7 @@ const Auth={
     this.glink=g.email||"Google account";kv.set("petrol-glink:"+this.user.sub,this.glink);this.keep();
   },
   unlinkGoogle(){
-    try{if(this.token&&window.google)google.accounts.oauth2.revoke(this.token,()=>{})}catch(e){}
+    this.revoke();
     const sub=this.user&&this.user.sub;if(sub){kv.del("petrol-glink:"+sub);kv.del("petrol-gtoken:"+sub)}
     this.glink=null;this.token=null;this.exp=0;this.needsReconnect=false;Gs.id=null;
   },
@@ -44,7 +45,20 @@ const Auth={
     for(let i=0;i<100&&!(window.google&&google.accounts&&google.accounts.oauth2);i++)await new Promise(r=>setTimeout(r,100));
     if(!(window.google&&google.accounts&&google.accounts.oauth2))throw new Error("Google sign-in could not load. Check your internet connection.");
   },
+  /* Phone app: the phone's own Google sign-in, because Google blocks its web sign-in inside apps */
+  async nativeRequest(silent){
+    const t=await Platform.n.googleToken({silent:!!silent,scopes:SCOPE.split(" "),account:this.hint()});
+    this.token=t.token;this.exp=Date.now()+(t.expiresIn-60)*1000;this.needsReconnect=false;if(this.user)this.keep();
+    return t.token;
+  },
+  /* withdraw Safri's access at Google; nobody waits for it */
+  revoke(){
+    if(!this.token)return;
+    if(Platform.native)return void Platform.n.googleRevoke(this.token).catch(()=>{});
+    try{if(window.google)google.accounts.oauth2.revoke(this.token,()=>{})}catch(e){}
+  },
   request(silent){
+    if(Platform.native)return this.nativeRequest(silent);
     return new Promise(async(res,rej)=>{
       try{await this.lib()}catch(e){return rej(e)}
       this._rej=rej;
@@ -68,7 +82,7 @@ const Auth={
     }
   },
   signOut(){
-    try{if(this.token&&window.google)google.accounts.oauth2.revoke(this.token,()=>{})}catch(e){}
+    this.revoke();
     const sub=this.user&&this.user.sub;
     if(this.synced())DB.clear();Gs.id=null;   /* records of a synced user are safe in their Sheet; records that exist only on this device are kept */
     if(this.mode==="account"){kv.del("petrol-acct");if(sub)kv.del("petrol-gtoken:"+sub)}else{kv.del("petrol-user");kv.del("petrol-token")}

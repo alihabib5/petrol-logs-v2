@@ -1,0 +1,45 @@
+apply plugin: 'com.android.application'
+
+// The release key stays on the owner's computer: see "Release" in mobile/README.md
+def keyFile = rootProject.file('keystore.properties')
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace = "app.vercel.safri"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId = "app.vercel.safri"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode = 1            // must go up by one with every upload to Google Play
+        versionName = "3.3.0"      // the website's version (change.md)
+    }
+    signingConfigs {
+        if (keyFile.exists()) {
+            release {
+                storeFile = file(key['storeFile'])
+                storePassword = key['storePassword']
+                keyAlias = key['keyAlias']
+                keyPassword = key['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keyFile.exists()) signingConfig = signingConfigs.release
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation "com.google.android.gms:play-services-auth:$playServicesAuthVersion"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'

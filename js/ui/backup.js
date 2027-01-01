@@ -20,11 +20,11 @@ function undoToast(recs){
 }
 const findLog=id=>{for(const k of Object.keys(DB.l)){const x=DB.l[k].find(l=>l.id===id);if(x)return{...x}}return null};
 
-function downloadBackup(){
+async function downloadBackup(){
   const d=BackupService.make();
   if(!d.vehicles.length&&!d.rides.length)return alert("There is nothing to back up yet. Add a vehicle first.");
-  dl("safri-backup-"+new Date().toISOString().slice(0,10)+".json",new Blob([JSON.stringify(d)],{type:"application/json"}));
-  toast("Backup downloaded. Keep the file somewhere safe.");
+  const done=await dl("safri-backup-"+new Date().toISOString().slice(0,10)+".json",new Blob([JSON.stringify(d)],{type:"application/json"}),true);
+  if(done!==false)toast("Backup downloaded. Keep the file somewhere safe.");
 }
 async function startRestore(input){
   const f=input.files[0];input.value="";if(!f)return;
