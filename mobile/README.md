@@ -59,6 +59,6 @@ With a free Apple account the app stops opening after 7 days and has to be insta
 
 **Building with xtool alone** (`xtool dev build --ipa` in `ios/App`) also needs Swift and the Xcode `.xip` from Apple. Its files are ready, but this route has not been tried.
 
-**No Google sign-in on iPhone yet**, so the app offers email sign-in and use without an account, and no Google Sheet. `google: !IPHONE` in `src/native.js` is the switch. Apple's guideline 4.8 asks for a second, private sign-in choice (such as Sign in with Apple) in any app that offers Google's, so add both together.
+**Google sign-in** needs an **iOS** OAuth client in the same Google Cloud project, bundle ID `app.vercel.safri`. Put its client ID in `IPHONE_CLIENT_ID` (`src/native.js`) and in `GOOGLE_CLIENT_IDS` (`api/_shared.mjs`, `supabase/functions/track-signin/index.ts`). While it is empty the app offers only email sign-in and use without an account. Before the App Store, add a private sign-in choice such as Sign in with Apple: guideline 4.8 asks for one next to Google's.
 
 **App Store.** xtool cannot upload to it. That needs the paid Apple Developer Program and a signed build sent from a Mac runner. Answers for the store forms are in `store/app-store.md`.

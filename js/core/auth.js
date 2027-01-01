@@ -53,8 +53,8 @@ const Auth={
   },
   /* withdraw Safri's access at Google; nobody waits for it */
   revoke(){
+    if(Platform.native)return void Platform.n.googleRevoke(this.token).catch(()=>{});   /* also without a token: the iPhone may still hold a renewal key */
     if(!this.token)return;
-    if(Platform.native)return void Platform.n.googleRevoke(this.token).catch(()=>{});
     try{if(window.google)google.accounts.oauth2.revoke(this.token,()=>{})}catch(e){}
   },
   request(silent){

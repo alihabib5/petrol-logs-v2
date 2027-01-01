@@ -1,4 +1,6 @@
+import AuthenticationServices
 import Capacitor
+import CryptoKit
 import Foundation
 import Security
 import UIKit
@@ -6,16 +8,18 @@ import UIKit
 /// What Safri needs from the iPhone: encrypted sign-in tokens and "Save to Files" for a backup.
 /// The Android twin is SafriPlugin.java; the web side is mobile/src/native.js.
 @objc(SafriPlugin)
-public class SafriPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate {
+public class SafriPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate, ASWebAuthenticationPresentationContextProviding {
     public let identifier = "SafriPlugin"
     public let jsName = "Safri"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "loadSecrets", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "saveSecrets", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "saveDocument", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "saveDocument", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "googlePage", returnType: CAPPluginReturnPromise)
     ]
 
     private var saving: CAPPluginCall?
+    private var page: ASWebAuthenticationSession?
 
     // MARK: Encrypted tokens (the iPhone's Keychain; never copied to another phone)
 
@@ -54,6 +58,40 @@ public class SafriPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate 
             status = SecItemAdd(item.merging(value) { _, new in new } as CFDictionary, nil)
         }
         if status == errSecSuccess { call.resolve() } else { call.reject("The sign-in could not be stored (\(status))") }
+    }
+
+    // MARK: Google's sign-in page (the rest is in mobile/src/google-iphone.js)
+
+    @objc func googlePage(_ call: CAPPluginCall) {
+        guard let address = call.getString("url"), let verifier = call.getString("verifier"), let scheme = call.getString("scheme") else {
+            return call.reject("url, verifier or scheme is missing")
+        }
+        let challenge = Data(SHA256.hash(data: Data(verifier.utf8))).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-").replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+        guard let url = URL(string: address + "&code_challenge_method=S256&code_challenge=" + challenge), url.host == "accounts.google.com" else {
+            return call.reject("url is not valid")
+        }
+        DispatchQueue.main.async {
+            guard self.page == nil else { return call.reject("Google sign-in is already open", "BUSY") }
+            let page = ASWebAuthenticationSession(url: url, callbackURLScheme: scheme) { back, error in
+                DispatchQueue.main.async {
+                    self.page = nil
+                    if let back { return call.resolve(["url": back.absoluteString]) }
+                    let closed = (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin
+                    call.reject("Google sign-in did not finish", closed ? "CANCELLED" : "FAILED")
+                }
+            }
+            page.presentationContextProvider = self
+            self.page = page
+            if !page.start() {
+                self.page = nil
+                call.reject("Google sign-in could not open", "FAILED")
+            }
+        }
+    }
+
+    public func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        bridge?.viewController?.view.window ?? ASPresentationAnchor()
     }
 
     // MARK: "Save to Files"

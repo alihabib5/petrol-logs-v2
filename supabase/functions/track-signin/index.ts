@@ -5,9 +5,9 @@
 // Deploy with JWT verification off (the caller is a Google user, not a Supabase user): see supabase/config.toml.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-// The website's client, then the Android app's (same list as GOOGLE_CLIENT_IDS in api/_shared.mjs). https://localhost and capacitor://localhost below are the phone apps.
+// The website's client, then the Android and iPhone apps' (same list as GOOGLE_CLIENT_IDS in api/_shared.mjs). https://localhost and capacitor://localhost below are the phone apps.
 const GOOGLE_CLIENT_IDS = (Deno.env.get("GOOGLE_CLIENT_ID") ??
-  "488491697813-03g8gh1it1bdp66rq0ek5934u8go112h.apps.googleusercontent.com,488491697813-peivneo15tt0ko60m065ahik9ksnjejo.apps.googleusercontent.com").split(",").map((s) => s.trim());
+  "488491697813-03g8gh1it1bdp66rq0ek5934u8go112h.apps.googleusercontent.com,488491697813-peivneo15tt0ko60m065ahik9ksnjejo.apps.googleusercontent.com,488491697813-2b5pbf3ovm08ka8qbltstv2j51ni0i6e.apps.googleusercontent.com").split(",").map((s) => s.trim());
 const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ??
   "https://safri.vercel.app,https://petrol-logs.vercel.app,http://localhost:8000,https://localhost,capacitor://localhost").split(",").map((s) => s.trim());
 

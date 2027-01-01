@@ -6,6 +6,7 @@ import { Share } from "@capacitor/share";
 import { createVault } from "./vault.js";
 import { createSecrets, isSecret } from "./secrets.js";
 import { createGoogle } from "./google.js";
+import { createIphoneGoogle } from "./google-iphone.js";
 
 const Safri = registerPlugin("Safri"), SHARED = "shared";
 const IPHONE = Capacitor.getPlatform() === "ios";
@@ -18,7 +19,10 @@ const vault = createVault({
   read: async (path) => (await Filesystem.readFile({ path, directory: RECORDS, encoding: Encoding.UTF8 })).data,
   write: (path, data) => Filesystem.writeFile({ path, data, directory: RECORDS, encoding: Encoding.UTF8 }),
 });
-const google = createGoogle({ plugin: Safri, fetch: (...a) => fetch(...a) });
+/* From Google Cloud, type iOS, bundle app.vercel.safri. Public, not a secret. Empty: the iPhone app does not offer Google */
+const IPHONE_CLIENT_ID = "488491697813-2b5pbf3ovm08ka8qbltstv2j51ni0i6e.apps.googleusercontent.com";
+const web = (...a) => fetch(...a);
+const google = createGoogle({ plugin: IPHONE ? createIphoneGoogle({ clientId: IPHONE_CLIENT_ID, open: (o) => Safri.googlePage(o), fetch: web, secrets }) : Safri, fetch: web });
 
 const base64 = (blob) => new Promise((res, rej) => {
   const r = new FileReader();
@@ -36,7 +40,7 @@ async function saveFile(name, blob, keep) {
 }
 
 window.SafriNative = {
-  google: !IPHONE,                        // no Google sign-in on iPhone yet: README, "iPhone"
+  google: !IPHONE || !!IPHONE_CLIENT_ID,
   secrets, isSecret, saveFile,
   googleToken: (o) => google.token(o),
   googleRevoke: (t) => google.revoke(t),

@@ -27,8 +27,8 @@ export function createGoogle({ plugin, fetch }) {
       return { token, expiresIn: Number(info.expires_in) || 0 };
     },
     async revoke(token) {
-      await plugin.googleForget({ token });
-      await fetch("https://oauth2.googleapis.com/revoke", { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "token=" + encodeURIComponent(token) });
+      const active = (await plugin.googleForget({ token }))?.token || token;
+      if (active) await fetch("https://oauth2.googleapis.com/revoke", { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "token=" + encodeURIComponent(active) });
     },
   };
 }

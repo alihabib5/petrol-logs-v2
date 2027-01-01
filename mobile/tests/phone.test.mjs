@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { createVault } from "../src/vault.js";
 import { createSecrets, isSecret } from "../src/secrets.js";
 import { createGoogle } from "../src/google.js";
+import { createIphoneGoogle } from "../src/google-iphone.js";
 import { buildWeb, makePage } from "../scripts/build-web.mjs";
 
 class Store extends Map { get length() { return this.size; } key(i) { return [...this.keys()][i]; } getItem(k) { return this.get(k) ?? null; } setItem(k, v) { this.set(k, String(v)); } removeItem(k) { this.delete(k); } }
@@ -128,4 +129,47 @@ test("Android: no backup, no clear-text traffic, one permission, current target"
   assert.match(m, /usesCleartextTraffic="false"/);
   assert.deepEqual([...m.matchAll(/<uses-permission[^>]*name="([^"]+)"/g)].map((x) => x[1]), ["android.permission.INTERNET"]);
   assert.ok(+/targetSdkVersion = (\d+)/.exec(read("variables.gradle"))[1] >= 36);
+});
+
+const iphone = (answers, { back = (q) => `?code=c1&state=${q.get("state")}`, kept } = {}) => {
+  const box = new Map(kept ? [["petrol-gtoken:iphone", JSON.stringify(kept)]] : []), log = [];
+  const g = createIphoneGoogle({
+    clientId: "1-a.apps.googleusercontent.com",
+    open: async ({ url, scheme, verifier }) => { log.push("page"); assert.ok(verifier.length >= 43); return { url: scheme + ":/oauth" + back(new URL(url).searchParams) }; },
+    fetch: async (url, o) => { const b = Object.fromEntries(o.body); log.push(b); const r = answers.shift(); if (r instanceof Error) throw r; return Response.json(r, { status: r.error ? 400 : 200 }); },
+    secrets: { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, v), removeItem: (k) => box.delete(k) },
+  });
+  return { g, log, box };
+};
+const ID = "x." + Buffer.from(JSON.stringify({ email: "a@b.co" })).toString("base64url") + ".x", ASK = { scopes: ["openid"] };
+test("iPhone Google: signs in, then renews for the same person without a page", async () => {
+  const { g, log } = iphone([{ access_token: "t1", refresh_token: "r1", id_token: ID }, { access_token: "t2" }]);
+  assert.deepEqual(await g.googleToken(ASK), { token: "t1" });
+  assert.equal(log[1].redirect_uri, "com.googleusercontent.apps.1-a:/oauth");
+  assert.deepEqual(await g.googleToken({ ...ASK, silent: true, account: "a@b.co" }), { token: "t2" });
+  assert.equal(log[2].refresh_token, "r1");
+});
+test("iPhone Google: one person's renewal key is never used for another", async () => {
+  for (const account of ["other@b.co", undefined]) {
+    const { g, log } = iphone([], { kept: { email: "a@b.co", refresh: "r1" } });
+    await assert.rejects(g.googleToken({ ...ASK, silent: true, account }), { code: "NEEDS_TAP" });
+    assert.deepEqual(log, []);
+  }
+});
+test("iPhone Google: refusals, a forged answer and a lost connection", async () => {
+  await assert.rejects(iphone([], { back: () => "?error=access_denied" }).g.googleToken(ASK), { code: "CANCELLED" });
+  await assert.rejects(iphone([], { back: () => "?code=c1&state=wrong" }).g.googleToken(ASK), { code: "FAILED" });
+  await assert.rejects(iphone([{ error: "invalid_client" }]).g.googleToken(ASK), { code: "NOT_SET_UP" });
+  const kept = { email: "a@b.co", refresh: "r1" }, again = { ...ASK, silent: true, account: "a@b.co" };
+  const off = iphone([new Error("net")], { kept }), old = iphone([{ error: "invalid_grant" }], { kept });
+  await assert.rejects(off.g.googleToken(again), { code: "OFFLINE" });
+  assert.equal(off.box.size, 1);
+  await assert.rejects(old.g.googleToken(again), { code: "NEEDS_TAP" });
+  assert.equal(old.box.size, 0);
+});
+test("iPhone Google: signing out withdraws the renewal key, even without a token", async () => {
+  const { g: plugin, box } = iphone([], { kept: { email: "a@b.co", refresh: "r1" } }), sent = [];
+  await createGoogle({ plugin, fetch: async (u, o) => { sent.push(o.body); return new Response(""); } }).revoke(null);
+  assert.deepEqual(sent, ["token=r1"]);
+  assert.equal(box.size, 0);
 });

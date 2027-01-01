@@ -8,8 +8,8 @@ import nodemailer from "nodemailer";
 export const APP_ORIGIN = "https://safri.vercel.app";
 const SUPABASE_URL = "https://ffzaaamamplyiiywuwiq.supabase.co";
 const PHONE_ORIGINS = ["https://localhost", "capacitor://localhost"];   // what the Android and iPhone apps' pages report
-/* Google sign-ins made by the website and by the Android app, in that order. Client IDs are public, not secrets. */
-const GOOGLE_CLIENT_IDS = ["488491697813-03g8gh1it1bdp66rq0ek5934u8go112h.apps.googleusercontent.com", "488491697813-peivneo15tt0ko60m065ahik9ksnjejo.apps.googleusercontent.com"];
+/* Google sign-ins made by the website, the Android app and the iPhone app, in that order. Client IDs are public, not secrets. */
+const GOOGLE_CLIENT_IDS = ["488491697813-03g8gh1it1bdp66rq0ek5934u8go112h.apps.googleusercontent.com", "488491697813-peivneo15tt0ko60m065ahik9ksnjejo.apps.googleusercontent.com", "488491697813-2b5pbf3ovm08ka8qbltstv2j51ni0i6e.apps.googleusercontent.com"];
 const MAX_TOKEN = 8192;
 const SMTPS_PORT = 465, SUBMISSION_PORT = 587, SMTP_TIMEOUT_MS = 8000;
 
