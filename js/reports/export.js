@@ -16,7 +16,7 @@ function loadLib(k){
 }
 async function exportReport(fmt){
   const R=S.report,m=R.month,fn="safri-report-"+m;
-  if(!R.items.some(i=>i.rows.length))return alert("No fill-ups or charges in "+m+".");
+  if(!R.items.some(i=>i.rows.length))return toast("No fill-ups or charges in "+fmtMonth(m)+".");
   if(fmt==="xlsx"){
     await loadLib("xlsx");
     const wb=XLSX.utils.book_new();

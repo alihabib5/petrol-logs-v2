@@ -62,7 +62,7 @@ function rideFormHTML(r){
   const val=v=>r&&v!=null?`value="${esc(v)}"`:"";
   return sheetTop(r?"Edit ride":"Add ride")+`<label>Ride app</label>${RIDE_PICK(r?r.app:RideUI.pick)}
     <label for="rd_dt">Date</label>${dateField("rd_dt",r?r.date:todayISO())}
-    <div class="two"><div><label for="rd_pr">Fare (${Prefs.sym()})</label><input id="rd_pr" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g. 450" ${val(r?.price)}></div>
+    <div class="two"><div><label for="rd_pr">Fare (Rs)</label><input id="rd_pr" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g. 450" ${val(r?.price)}></div>
       <div><label for="rd_km">Distance (km) <span class="opt">optional</span></label><input id="rd_km" type="number" inputmode="decimal" step="0.1" min="0" placeholder="Shown in the app" ${val(r?.km)}></div></div>
     <div class="two"><div><label for="rd_fr">From <span class="opt">optional</span></label><input id="rd_fr" maxlength="120" placeholder="e.g. Home" ${val(r?.from)}></div>
       <div><label for="rd_to">To <span class="opt">optional</span></label><input id="rd_to" maxlength="120" placeholder="e.g. Office" ${val(r?.to)}></div></div>

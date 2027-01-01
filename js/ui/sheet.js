@@ -1,8 +1,10 @@
 /* Sheets: forms and details that float over the page. The page behind is out of reach while one is open, and typed work is never lost to a stray tap. */
 let sheetOpener=null,sheetDirty=false;                              /* what had the focus before the sheet opened (it gets it back); whether something was typed */
+const sheetOpen=()=>$("#sheet").classList.contains("on");
 const SHEET_DROP=110,SHEET_TAP=4;                                   /* px: dragged further than this closes it; less than this was a tap */
 const sheetBehind=on=>["#app","#side",".tabs"].forEach(s=>{$(s).inert=on});
 function sheet(html){
+  settleAsk(false);
   const bg=$("#sheet"),body=$("#sheetBody");
   if(!bg.classList.contains("on"))sheetOpener=document.activeElement;
   body.innerHTML=`<div class="grab" aria-hidden="true"></div>`+html;body.style.transform="";sheetDirty=false;
@@ -11,9 +13,19 @@ function sheet(html){
 }
 function closeSheet(){
   const bg=$("#sheet");if(!bg.classList.contains("on"))return;
+  settleAsk(false);
   bg.classList.remove("on");sheetBehind(false);sheetDirty=false;$("#sheetBody").style.transform="";
   if(sheetOpener&&sheetOpener.isConnected)sheetOpener.focus({preventScroll:true});sheetOpener=null;
 }
+/* A question before something that matters. Resolves to true for the yes button; false for every other way out, also when another sheet takes its place */
+let answer=null;
+function settleAsk(yes){const done=answer;answer=null;if(done)done(yes)}
+function ask({title,text,yes,no="Cancel",danger}){
+  return new Promise(done=>{
+    sheet(`<h1>${esc(title)}</h1>${text?`<p class="hint">${esc(text)}</p>`:""}<div class="two sh-b"><button class="ghost" data-act="close">${esc(no)}</button><button class="${danger?"ghost danger":"pri"}" data-act="answer">${esc(yes)}</button></div>`);
+    answer=done});
+}
+function answerSheet(){const done=answer;answer=null;closeSheet();if(done)done(true)}
 /* Every way out of a sheet that is not Save comes through here: with typed work in it, ask first */
 function leaveSheet(){
   const body=$("#sheetBody");

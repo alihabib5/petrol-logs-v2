@@ -70,6 +70,6 @@ async function connectSheet(){
   }
 }
 async function disconnectSheet(){
-  if(!confirm("Disconnect the Google Sheet? Your records stay in the sheet and on this device. You can connect again any time."))return;
+  if(!await ask({title:"Disconnect the Google Sheet?",text:"Your records stay in the sheet and on this device. You can connect again any time.",yes:"Disconnect",danger:true}))return;
   Auth.unlinkGoogle();S.sync="";await refresh();
 }

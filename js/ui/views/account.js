@@ -17,9 +17,7 @@ function viewAccount(){
   <div class="btns"><button class="ghost" data-act="backup">Download backup</button><button class="ghost" data-act="restorepick">Restore from backup</button></div><input id="rs_f" type="file" accept=".json,application/json" hidden aria-label="Choose a Safri backup file"></div>
   <h2>About</h2><div class="card"><a class="row lnkrow" href="privacy.html"><span class="t">Privacy Policy</span><span class="s" aria-hidden="true">›</span></a><a class="row lnkrow" href="terms.html"><span class="t">Terms of Service</span><span class="s" aria-hidden="true">›</span></a></div>
   <h2>Appearance</h2><div class="card"><label style="margin-top:0">Theme</label>
-  <div class="seg" role="group" aria-label="Theme">${[["system","System"],["light","Light"],["dark","Dark"]].map(([k,l])=>`<button data-theme="${k}" aria-pressed="${th===k}">${l}</button>`).join("")}</div>
-  <label for="cur">Currency</label><select id="cur">${CURRENCIES.map(c=>`<option value="${c[0]}" ${Prefs.d.cur===c[0]?"selected":""}>${c[0]} (${c[1]}) · ${c[2]}</option>`).join("")}</select>
-  <div class="s" style="color:var(--mute);font-size:var(--text-caption);margin-top:8px">Currency is a display label only. Amounts are not converted.</div></div>
+  <div class="seg" role="group" aria-label="Theme">${[["system","System"],["light","Light"],["dark","Dark"]].map(([k,l])=>`<button data-theme="${k}" aria-pressed="${th===k}">${l}</button>`).join("")}</div></div>
   ${g&&Account.ok()?`<h2>Delete account</h2><div class="card"><p class="s" style="margin:0 0 16px;color:var(--mute);font-size:var(--text-caption)">Removes your sign-in from Safri. Your Google Sheet stays in your own Drive.</p>
   <div class="btns"><button class="ghost danger" data-act="delacct">Delete account</button></div></div>`:""}`;
 }

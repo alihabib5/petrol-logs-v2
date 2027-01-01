@@ -9,7 +9,7 @@ const IC={rides:'<path d="M6 21a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM18 9.5c2-2.300 
  log:'<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
  car:'<path d="M4 15l2-6h12l2 6v4h-3v-2H7v2H4zM7 14h.01M17 14h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  rep:'<path d="M5 20V10M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
- svc:'<path d="M14.7 6.3a4 4 0 005 5L21 13l-8 8-3-3 6.3-6.3a4 4 0 01-5-5L9 4.4 7.6 3 3 7.6 4.4 9l2.3-2.3a4 4 0 005 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+ svc:'<path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
  srv:'<path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
 /* [key, label]. The sidebar shows them all; the phone's bottom bar shows BAR, Vehicles and Account open from the page header there, and Rides from Log and Home */
 const TABS=[["home","Home"],["log","Log"],["svc","Service"],["rep","Reports"],...(ridesOn()?[["rides","Rides"]]:[]),["cars","Vehicles"],["srv","Account"]];

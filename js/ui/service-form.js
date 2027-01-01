@@ -10,7 +10,7 @@ const svcLastOdo=()=>S.vid?ServiceLogService.odo(S.vid):0;
 function svcItemRow(it){
   return `<div class="si-r"><input class="si-n" list="s_pl" maxlength="80" autocomplete="off" placeholder="Product, e.g. Engine oil" aria-label="Product name" value="${it?esc(it.name):""}">
   <input class="si-q num" type="number" inputmode="decimal" step="any" min="0" aria-label="Quantity" placeholder="1" value="${it?it.qty:""}">
-  <input class="si-p num" type="number" inputmode="decimal" step="0.01" min="0" aria-label="Unit price (${Prefs.sym()})" placeholder="Price" value="${it?it.price:""}">
+  <input class="si-p num" type="number" inputmode="decimal" step="0.01" min="0" aria-label="Unit price (Rs)" placeholder="Price" value="${it?it.price:""}">
   <span class="si-t num" aria-label="Line total">${money(0)}</span>
   <button type="button" class="ghost si-x" data-si="rm" aria-label="Remove product">${BIN_SM}</button>
   <div class="si-e"><span>Replace every</span><input class="si-ek num" type="number" inputmode="numeric" min="0" step="100" aria-label="Replace every (km)" placeholder="km" value="${it&&it.everyKm?it.everyKm:""}"><span>km</span><small class="si-eh" aria-live="polite"></small></div></div>`;
@@ -23,7 +23,7 @@ function svcFormHTML(e){
   <div><label for="s_o">Odometer (km)</label><input id="s_o" type="number" inputmode="numeric" min="0" placeholder="${odo?"Last: "+odo:"Optional"}" value="${e&&e.odometer!=null?e.odometer:""}"></div></div>
   <label for="s_w">Work done</label><input id="s_w" list="s_wl" maxlength="200" autocomplete="off" placeholder="e.g. Oil change, tuning" value="${e?esc(e.work):""}">
   <datalist id="s_wl">${SVC_WORK.map(w=>`<option value="${w}">`).join("")}</datalist><datalist id="s_pl">${SVC_PRODUCTS.map(w=>`<option value="${w}">`).join("")}</datalist>
-  <label for="s_c">Service charge (${Prefs.sym()}) <span style="font-weight:500">(workshop labour, optional)</span></label><input id="s_c" class="num" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" value="${e&&e.charge?e.charge:""}">
+  <label for="s_c">Service charge (Rs) <span style="font-weight:500">(workshop labour, optional)</span></label><input id="s_c" class="num" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0" value="${e&&e.charge?e.charge:""}">
   <div class="si"><div class="si-h"><b>Products bought</b><span>Bought outside the workshop for this service</span></div>
   <div class="si-cols" aria-hidden="true"><span>Product</span><span>Qty</span><span>Unit price</span><span>Amount</span><span></span></div>
   <div id="s_items">${items.map(svcItemRow).join("")}</div>

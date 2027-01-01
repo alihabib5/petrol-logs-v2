@@ -2,6 +2,19 @@
 
 All notable changes to Safri (formerly Sawari and Petrol Log). Newest first.
 
+## [3.4.0] - 2027-01-02
+### Fixed
+- **Save works once, however often you tap it.** On a slow connection, tapping twice could store the same fill-up or vehicle twice. The button now says "Saving…" until it is done.
+- **Service history is readable on laptops.** The work done and the products have the full width until the screen has room for columns.
+- The wrench in the menu, the switches, the arrows of menus in the dark theme, and a few lines that wrapped badly on small phones.
+### Changed
+- **Reports says when a month has no fill-ups,** and offers the newest month that has some, instead of showing zeros.
+- **A message confirms each saved fill-up and vehicle.** When something fails, the message is Safri's own and has a **Try again** button where that helps.
+- **Enter saves** in the fill-up, vehicle and ride forms.
+- **The currency setting is gone.** It changed only some labels. Amounts are in rupees everywhere, as they always were in reports.
+### Added
+- A page for addresses that do not exist, with the way back.
+
 ## [3.2.0] - 2026-12-31
 ### Changed
 - **A new sign-in screen.** On computers the form now stands beside a short example of a Safri log: one tab per vehicle, its fill-ups, and when the next service is due. On phones the form follows the headline.

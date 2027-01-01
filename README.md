@@ -60,7 +60,7 @@ privacy.html          privacy policy page (required by Google consent screen; li
 terms.html            terms of service page (linked from the consent screen, the sign-in screen and the Account tab)
 css/                  scale.css (the four text sizes, shared by every page) | tokens.css (colours, glass, ambient light) | base.css | components.css | dashboard.css (sidebar layout, Service page) | fonts.css | rides.css | glass.css (the glass layer) | auth.css (the sign-in screen, loaded last)
 js/config.js          YOUR Google client ID, the Supabase address and publishable key, and the Rides switch
-js/core/              prefs.js (theme + currency) | storage.js (local cache) | auth.js (Google sign-in) | account.js (email accounts) | sheets-api.js (Sheets/Drive calls) | receipts.js (receipt photos in the user's Drive) | track.js (sign-in records)
+js/core/              prefs.js (theme, service emails) | storage.js (local cache) | auth.js (Google sign-in) | account.js (email accounts) | sheets-api.js (Sheets/Drive calls) | receipts.js (receipt photos in the user's Drive) | track.js (sign-in records)
 js/services/          vehicle | fuel-log | service-log (workshop visits) | sync | analytics (km/L) | report | ride (+ ride-demo) | backup | outbox (changes made with no signal) | reminder
 js/gateway.js         routes /vehicles /logs /services /analytics /reports to services (rides call RideService directly)
 js/ui/                state, calendar (date + month picker), components, render, forms, service-form, rides, connect (accounts, Google Sheet tutorial), backup (and Undo),
@@ -195,7 +195,7 @@ Tested: Chrome (desktop and phone/tablet emulation with touch, portrait and land
 
 ## Notes
 - Staying signed in: your Google profile and token are remembered in this browser, so reopening the app goes straight to your data. Google's token lasts about an hour; after that the app keeps working on your saved data and shows a **Reconnect** button (one tap). **Sign out** clears everything stored on the device.
-- Account tab: a Google Sheet row with a **Sync now** button (spinner while syncing, then a status line); Theme (System / Light / Dark) and Currency (display label only, no conversion); saved on the device.
+- Account tab: a Google Sheet row with a **Sync now** button (spinner while syncing, then a status line); Theme (System / Light / Dark), saved on the device. Amounts are always in rupees.
 - "Continue without sign-in" keeps data in the browser only (demo / offline).
 - Cost = litres x price - subsidy. Cost per km is the cost of the fuel burned over the km it drove, measured between full tanks (electric: the battery % used), so the first tank and fuel not driven on yet are left out. On Home it needs an exact km/L; the PDF report falls back to an odometer estimate marked "~".
 
