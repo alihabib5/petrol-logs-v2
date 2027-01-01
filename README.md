@@ -61,7 +61,7 @@ terms.html            terms of service page (linked from the consent screen, the
 css/                  scale.css (the four text sizes, shared by every page) | tokens.css (colours, glass, ambient light) | base.css | components.css | dashboard.css (sidebar layout, Service page) | fonts.css | rides.css | glass.css (the glass layer) | auth.css (the sign-in screen, loaded last)
 js/config.js          YOUR Google client ID, the Supabase address and publishable key, and the Rides switch
 js/core/              prefs.js (theme, service emails) | storage.js (local cache) | auth.js (Google sign-in) | account.js (email accounts) | sheets-api.js (Sheets/Drive calls) | receipts.js (receipt photos in the user's Drive) | track.js (sign-in records)
-js/services/          vehicle | fuel-log | service-log (workshop visits) | sync | analytics (km/L) | report | ride (+ ride-demo) | backup | outbox (changes made with no signal) | reminder
+js/services/          vehicle | fuel-log | service-log (workshop visits) | sync | analytics (km/L) | report | ride (+ ride-demo) | backup | outbox (fill-ups, services and rides changed with no signal; they upload at the next sync) | reminder
 js/gateway.js         routes /vehicles /logs /services /analytics /reports to services (rides call RideService directly)
 js/ui/                state, calendar (date + month picker), components, render, forms, service-form, rides, connect (accounts, Google Sheet tutorial), backup (and Undo),
                       fuel-fallback (price/litres/total linking), chart, swipe, sheet (forms that float), errors (marks the wrong field), glass (header tint), events
@@ -69,7 +69,7 @@ js/ui/views/          home | log | rides | service (+ sidebar) | reports | vehic
 js/reports/export.js  Excel / CSV monthly reports (and the PDF entry point)
 js/reports/pdf.js     designed PDF report
 js/main.js            startup
-sw.js                 offline copy of the app. When you add a file, list it here and in app.html; raise the cache number (`safri-v18`) with each release
+sw.js                 offline copy of the app. When you add a file, list it here and in app.html; raise the cache number (now `safri-v20`) with each release
 api/                  Vercel functions that send email (see "Emails through Gmail")
 supabase/             database migrations and the track-signin function
 tests/                `npm test` (no browser needed)

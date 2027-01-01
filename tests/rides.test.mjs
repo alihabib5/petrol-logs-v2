@@ -1,48 +1,10 @@
 // Rides from inDrive and Yango: made-up rides and a made-up Google Sheet. Nothing leaves this computer.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import vm from "node:vm";
+import { app } from "./sheet-app.mjs";
 
-const FILES = ["core/storage", "core/sheets-api", "services/vehicle.service", "services/fuel-log.service", "services/service-log.service", "services/outbox", "services/sync.service", "services/backup.service",
-  "services/ride.service", "services/ride-demo", "ui/state", "ui/calendar", "ui/components", "ui/views/log", "ui/views/rides"];
 const ride = (id, endedAt, price, km, more = {}) => ({ id, endedAt, price, km, from: "Gulberg", to: "Johar Town", status: "completed", ...more });
 
-/* a Google Sheet that keeps its tabs in memory and answers the few calls Safri makes */
-function fakeSheet() {
-  const tabs = new Map([["README", { id: 0, rows: [] }]]), byId = (id) => [...tabs.values()].find((t) => t.id === id);
-  const answer = (url, method, body) => {
-    const u = decodeURIComponent(url), name = /'([^']+)'!/.exec(u)?.[1];
-    if (u.includes("/drive/v3/files")) return { files: [{ id: "sheet1" }] };
-    if (u.includes(":append")) { tabs.get(name).rows.push(...body.values.map((r) => r.map((c) => typeof c === "string" ? c.replace(/^'/, "") : c))); return {}; }
-    if (u.includes("values:batchGet")) return { valueRanges: [...tabs.values()].map((t) => ({ values: t.rows })) };
-    if (u.includes(":batchUpdate")) {
-      for (const q of body.requests) {
-        if (q.addSheet) tabs.set(q.addSheet.properties.title, { id: q.addSheet.properties.sheetId, rows: [] });
-        if (q.deleteDimension) { const r = q.deleteDimension.range; byId(r.sheetId).rows.splice(r.startIndex, r.endIndex - r.startIndex); }
-      }
-      return {};
-    }
-    if (u.includes("/values/") && method === "PUT") { const at = /!A(\d+)/.exec(u)[1] - 1; tabs.get(name).rows.splice(at, body.values.length, ...body.values.map((r) => r.map((c) => typeof c === "string" ? c.replace(/^'/, "") : c))); return {}; }
-    if (u.includes("/values/")) return { values: tabs.get(name).rows.map((r) => u.includes("!B:B") ? [r[1]] : [r[0]]) };
-    return { properties: { title: "Safri" }, sheets: [...tabs].map(([title, t]) => ({ properties: { title, sheetId: t.id } })) };
-  };
-  return { tabs, fetch: async (url, o = {}) => ({ ok: true, status: 200, json: async () => answer(url, o.method, o.body && JSON.parse(o.body)) }) };
-}
-function app({ mode = "live", synced = false, saved = {}, feed = {} } = {}) {
-  const store = new Map(Object.entries(saved)), sheet = fakeSheet(), none = () => null;
-  if (mode === "demo") store.set("safri-rides-preview", "1");
-  const ctx = vm.createContext({
-    document: { querySelector: none, querySelectorAll: () => [], addEventListener() {} }, URLSearchParams, navigator: { onLine: true }, fetch: sheet.fetch, feed, console,
-    localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
-    PETROL_CONFIG: { RIDES: mode === "live" }, Prefs: { sym: () => "Rs", d: {} }, Receipt: { link: none }, receiptLink: none,
-    Auth: { id: "u1", mode: "local", synced: () => synced, bearer: async () => "t", user: null }, Reminder: { logged() {} },
-  });
-  for (const f of FILES) vm.runInContext(readFileSync(new URL(`../js/${f}.js`, import.meta.url), "utf8"), ctx, { filename: f });
-  vm.runInContext(`DB.load();if(${mode === "live"})for(const k of ["indrive","yango"])RideConnectors[k]={connect:async()=>{},disconnect:async()=>{},fetch:async q=>{const r=feed[k];if(r instanceof Error||r&&r.fail)throw Object.assign(new Error(r.message),r);feed.asked=q;return r||[]}}`, ctx);
-  const run = async (code) => JSON.parse(await vm.runInContext(`(async()=>JSON.stringify((await(${code}))??null))()`, ctx));
-  return { run, sheet, store, feed };
-}
 const TWO = [ride("7", "2026-12-20T09:00:00", 450, 8.4), ride("8", "2026-12-26T18:40:00", 620, 11)];
 const text = (h) => h.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 

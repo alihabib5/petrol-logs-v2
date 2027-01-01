@@ -133,6 +133,7 @@ body.collapsed .pt-out{margin-left:0}
   .svc-t .pt-tf>.pt-total{grid-column:2}.svc-t .pt-tf>.pt-total::before{content:none}
 }
 .svc-t .num:not(.chip){white-space:nowrap}
+@container (min-width:1041px){.svc-t .pend-tag{display:block;width:max-content;margin-top:4px}}   /* under the date, not over the odometer */
 .datebtn{white-space:nowrap}
 .svc-t .pt-total[data-l]{text-align:right}
 .more{width:100%;margin-top:16px}.pd-g .more{grid-column:1/-1}

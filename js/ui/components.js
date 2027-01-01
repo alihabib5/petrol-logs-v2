@@ -50,7 +50,7 @@ function reconnectBanner(){
   return `<div class="recon" role="status"><div><b>Showing your saved data</b><small>${esc(!b&&/^Could not/.test(S.sync)?S.sync:"Reconnect Google to sync with your Drive.")}</small></div><button class="pri" data-act="reconnect" ${b?'disabled aria-busy="true"':""}>${b?'<span class="spin" aria-hidden="true"></span>Connecting':"Reconnect"}</button></div>`;
 }
 
-/* Shown while fill-ups made offline are waiting to upload (or Google refused one) */
+/* Shown while changes made offline are waiting to upload (or Google refused one) */
 function pendingBanner(){
   if(!Auth.synced())return"";
   const n=Outbox.list().length;if(!n)return"";

@@ -21,12 +21,12 @@ const FuelLogService={
     if(o!==null&&this.list(b.vehicleId).some(x=>x.id!==selfId&&x.odometer!=null&&x.odometer>=o&&x.date<=b.date))throw new Error("Odometer must be higher than earlier entries");
     return{id,vehicleId:b.vehicleId,date:b.date,odometer:o,liters:l,price:p,subsidy:sb,full:src==="home"?(be>=100?1:0):(b.full?1:0),src,bs:src?bs:null,be:src?be:null,receipt:b.receipt||""};
   },
-  /* Send a change to the sheet. With no signal (or earlier changes still waiting) it goes to the Outbox instead, so it is never lost
+  /* Send a change to the sheet (fill-ups, and service visits too). With no signal (or earlier changes still waiting) it goes to the Outbox instead, so it is never lost
      and order is kept; any other error (for example Google refusing it) is shown to the user as before. */
   async send(op,plate,id,log){
     if(!Auth.synced())return;
-    if(!Outbox.list().length&&navigator.onLine!==false){
-      try{return await remote(op,op==="deleteLog"?{plate,id}:{plate,log})}
+    if(navigator.onLine!==false&&Outbox.clear(id)){
+      try{return await remote(op,op.startsWith("delete")?{plate,id}:{plate,log})}
       catch(e){if(!Outbox.retryable(e))throw e}
     }
     Outbox.push(op,plate,id,log);
