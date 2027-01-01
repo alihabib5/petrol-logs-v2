@@ -2,6 +2,9 @@
 # Result: Safri-unsigned.ipa. xtool signs it with your own Apple account and puts it on the iPhone (mobile/README.md).
 name: iphone
 on:
+  push:
+    branches: [android-app]
+    paths: [mobile/**, js/**, css/**, app.html, .github/workflows/iphone.yml]
   pull_request:
     paths: [mobile/**, js/**, css/**, app.html, .github/workflows/iphone.yml]
   workflow_dispatch:
@@ -26,13 +29,13 @@ jobs:
       - run: npm run sync:ios
       - name: Build for iPhone
         run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { tail -60 build.log; grep -E 'error:' build.log | sort -u | head -9 | sed 's/^/::error::/'; exit 1; }
           mkdir Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/
           test -f Payload/App.app/PrivacyInfo.xcprivacy && test -f Payload/App.app/public/index.html
           zip -qry Safri-unsigned.ipa Payload
       - name: Open it in the simulator
         run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath build-sim build
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath build-sim build > sim.log 2>&1 || { tail -60 sim.log; grep -E 'error:' sim.log | sort -u | head -9 | sed 's/^/::error::/'; exit 1; }
           phone=$(xcrun simctl list devices available | grep -m1 iPhone | grep -oE '[0-9A-F-]{36}')
           xcrun simctl bootstatus "$phone" -b
           xcrun simctl install "$phone" build-sim/Build/Products/Release-iphonesimulator/App.app

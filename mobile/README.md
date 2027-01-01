@@ -47,7 +47,7 @@ It works only after an **Android** OAuth client exists in the same Google Cloud 
 
 ## iPhone
 
-Xcode runs only on a Mac, so GitHub's Mac builds the app (`.github/workflows/iphone.yml`): on a pull request, or by hand from the Actions tab once the file is on `main`. It gives `Safri-unsigned.ipa` and a picture of the first screen in the simulator.
+Xcode runs only on a Mac, so GitHub's Mac builds the app (`.github/workflows/iphone.yml`): on a push to `android-app`, on a pull request, or by hand from the Actions tab once the file is on `main`. It gives `Safri-unsigned.ipa` and a picture of the first screen in the simulator.
 
 **Put it on your iPhone with [xtool](https://github.com/xtool-org/xtool).** On Windows xtool runs inside WSL. Sign in to your own Apple account when `xtool setup` asks, connect the iPhone by cable, then:
 
