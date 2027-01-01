@@ -6,7 +6,7 @@
 // and public.claim_auth_email limits how many emails go to one address, come from one connection, and leave in a day.
 import { createHmac, randomBytes } from "node:crypto";
 import { waitUntil } from "@vercel/functions";
-import { APP_ORIGIN, json, readBody, readSettings, fromOtherSite, supabase, sendMail } from "./_shared.mjs";
+import { APP_ORIGIN, json, readBody, readSettings, fromOtherSite, preflight, withCors, supabase, sendMail } from "./_shared.mjs";
 
 const EMAIL_RE = /^[^\s@,;:<>()"\\]+@[^\s@,;:<>()"\\]+\.[^\s@,;:<>()"\\]{2,}$/;
 const MAX_EMAIL = 254, MAX_NAME = 60, KEY_RE = /^[0-9a-f]{32}$/;
@@ -98,7 +98,8 @@ async function deliver(settings, request) {
   return mail && !await sendMail(settings, { to: request.email, ...mail }) ? 502 : status;
 }
 
-export async function POST(req) {
+export const OPTIONS = preflight;
+export const POST = withCors(async (req) => {
   if (fromOtherSite(req)) return json({ error: "Not allowed" }, 403);
   const settings = readSettings();
   if (!settings) return json({ error: TRY_AGAIN }, 500);
@@ -119,4 +120,4 @@ export async function POST(req) {
     console.error("Account email failed:", e.message);
     return json({ error: TRY_AGAIN }, 500);
   }
-}
+});

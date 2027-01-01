@@ -3,15 +3,13 @@
 // verified Google or Safri account token, never from the request, so this cannot be used to email anyone else.
 // Plate, odometer and part names are used to write the email and are not stored. Only a hash per reminder is kept, so it is sent once.
 import { createHash } from "node:crypto";
-import { APP_ORIGIN, json, readBody, readSettings, fromOtherSite, supabase, sendMail } from "./_shared.mjs";
+import { APP_ORIGIN, json, readBody, readSettings, fromOtherSite, identify, preflight, withCors, supabase, sendMail } from "./_shared.mjs";
 
-const GOOGLE_CLIENT_ID = "488491697813-03g8gh1it1bdp66rq0ek5934u8go112h.apps.googleusercontent.com";
-const MAX_ITEMS = 20, MAX_KM = 1e8, MAX_TOKEN = 8192;
+const MAX_ITEMS = 20, MAX_KM = 1e8;
 
 const text = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 const km = (v) => { const n = Math.round(Number(v)); return n > 0 && n < MAX_KM ? n : null; };
 const fmt = (n) => n.toLocaleString("en-US") + " km";
-const isToken = (v) => typeof v === "string" && v.length > 0 && v.length <= MAX_TOKEN;
 
 /* What is really due, cleaned up; null when nothing is */
 function parse(b) {
@@ -20,20 +18,6 @@ function parse(b) {
     .map((x) => ({ key: text(x?.key, 200), label: text(x?.label, 80), dueKm: km(x?.dueKm) }))
     .filter((x) => x.key && x.label && x.dueKm && odometer && x.dueKm <= odometer);
   return plate && items.length ? { odometer, items, vehicle: name && name !== plate ? `${name} (${plate})` : plate } : null;
-}
-
-/* Who is calling: { id, email } with a verified email, or null */
-async function identify(settings, b) {
-  if (isToken(b.google_token)) {
-    const r = await fetch("https://oauth2.googleapis.com/tokeninfo?access_token=" + encodeURIComponent(b.google_token));
-    const t = r.ok ? await r.json() : {};
-    const ours = t.aud === GOOGLE_CLIENT_ID || t.azp === GOOGLE_CLIENT_ID;
-    return ours && t.sub && t.email && String(t.email_verified) === "true" ? { id: "google:" + t.sub, email: t.email } : null;
-  }
-  if (!isToken(b.account_token)) return null;
-  const r = await supabase(settings, "/auth/v1/user", { method: "GET", token: b.account_token });
-  const u = r.ok ? await r.json() : {};
-  return u.id && u.email && u.email_confirmed_at ? { id: "account:" + u.id, email: u.email } : null;
 }
 
 function mailFor({ odometer, items, vehicle }) {
@@ -64,7 +48,8 @@ async function remind(settings, due, user) {
   return json({ error: "Could not send the email" }, 502);
 }
 
-export async function POST(req) {
+export const OPTIONS = preflight;
+export const POST = withCors(async (req) => {
   if (fromOtherSite(req)) return json({ error: "Not allowed" }, 403);
   const settings = readSettings();
   if (!settings) return json({ error: "Server is missing its settings" }, 500);
@@ -77,4 +62,4 @@ export async function POST(req) {
     console.error("Service reminder failed:", e.message);
     return json({ error: "Could not send the email" }, 500);
   }
-}
+});
