@@ -25,6 +25,7 @@
   --auth-ink:#f1f6f3;--auth-mute:#b9ccc3;--auth-link:#9fe0bf;--auth-err:#ffb4b4;--auth-err-soft:rgba(90,20,20,.5);
   --auth-cta:#1fa87a;--auth-cta-hover:#27b986;--auth-cta-ink:#062a1f;--auth-shadow:0 8px 16px rgba(0,18,11,.2),0 24px 56px rgba(0,18,11,.4);
   --google-bg:#131314;--google-line:#8e918f;--google-ink:#e3e3e3;   /* Google's own colours for its dark button */
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235a615c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");   /* the arrow of a menu: the muted text colour */
   color-scheme:light;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -39,6 +40,7 @@
   --mute-3:#b6beb9;--lens:rgba(143,212,176,.14);--dim:rgba(0,0,0,.55);--edge-bg:rgba(15,20,18,.94);
   --amb-1:rgba(46,122,92,.28);--amb-2:rgba(143,212,176,.05);--amb-3:rgba(46,122,92,.2);
   --hero-a:#1c4a39;--hero-b:#123225;--hero-c:#0a1d15;
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a2aaa5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0f1412;--card:#18201c;--ink:#eef1ef;--mute:#a2aaa5;--line:#28302c;--line-2:#3a443f;--edge:#66726c;
@@ -52,4 +54,5 @@
   --mute-3:#b6beb9;--lens:rgba(143,212,176,.14);--dim:rgba(0,0,0,.55);--edge-bg:rgba(15,20,18,.94);
   --amb-1:rgba(46,122,92,.28);--amb-2:rgba(143,212,176,.05);--amb-3:rgba(46,122,92,.2);
   --hero-a:#1c4a39;--hero-b:#123225;--hero-c:#0a1d15;
+  --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a2aaa5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   color-scheme:dark}

@@ -1,0 +1,12 @@
+{
+  "packageName": "app.vercel.safri",
+  "name": "Safri: Fuel & Service Log",
+  "shortDescription": "Log fuel, EV charging, services and rides. See your real cost per km.",
+  "fullDescription": "Safri shows what your car, motorbike or electric vehicle really costs to run.\n\n- Log a fill-up or a charge in seconds, also without signal\n- See km per litre or per kWh, and cost per km\n- Keep workshop visits and parts, and see what is due next\n- Add rides you took with ride apps and see the month's total\n- Export a monthly report as Excel, PDF or CSV\n\nYour records stay yours. Use Safri without an account and everything stays on your phone. Or sign in and keep a copy in a Google Sheet in your own Google Drive. Safri can only open the files it creates there.\n\nNo ads.",
+  "category": "Auto & Vehicles",
+  "privacyPolicy": "https://safri.vercel.app/privacy",
+  "accountDeletion": "https://safri.vercel.app/delete-account",
+  "contactEmail": "support.thekashkolcompany@gmail.com",
+  "containsAds": false,
+  "inAppPurchases": false
+}

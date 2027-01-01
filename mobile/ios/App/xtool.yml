@@ -1,0 +1,10 @@
+version: 1
+bundleID: app.vercel.safri
+product: Safri
+infoPath: xtool-Info.plist
+iconPath: App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+resources:
+  - App/public
+  - App/capacitor.config.json
+  - App/config.xml
+  - App/PrivacyInfo.xcprivacy

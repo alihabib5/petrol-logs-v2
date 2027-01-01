@@ -15,7 +15,7 @@ const Account={
   /* ask our server to send an account email; its error text is written for people */
   async mail(body){
     let r;
-    try{r=await fetch("/api/auth-email",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}
+    try{r=await fetch(Platform.api("/api/auth-email"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}
     catch(e){throw new Error("No internet connection. Connect and try again.")}
     if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Could not send the email. Try again in a few minutes.")}
   },
@@ -120,6 +120,25 @@ const Account={
     const pe=this.pwError(password);if(pe)throw new Error(pe);
     if(password!==confirm)throw new Error("The two passwords do not match");
     await this.setPassword(password);
+  },
+  /* Delete the signed-in user's sign-in and reminder records on our side, then everything this device keeps for them. Their Google Sheet is theirs and stays. */
+  async remove(){
+    const body={};
+    if(Auth.mode==="google")body.google_token=await Auth.bearer();
+    else{
+      const st=await this.renew();
+      if(st==="offline")throw new Error("No internet connection. Connect and try again.");
+      if(st!=="ok")throw new Error("Your session ended. Sign in again, then delete the account.");
+      body.account_token=kv.get("petrol-acct").access;
+    }
+    let r;
+    try{r=await fetch(Platform.api("/api/delete-account"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}
+    catch(e){throw new Error("No internet connection. Connect and try again.")}
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Could not delete the account. Try again in a few minutes.")}
+    const mine=":"+Auth.id;
+    DB.clear();Auth.signOut();                                      /* in this order: once signed out, DB means the records kept without an account */
+    Object.keys(localStorage).filter(k=>(k+":").includes(mine+":")).forEach(k=>localStorage.removeItem(k));
+    if(Platform.native)await Platform.n.forget();
   },
   restore(){
     const s=kv.get("petrol-acct");if(!s||!s.user||!s.user.sub)return false;

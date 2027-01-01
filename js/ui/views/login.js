@@ -29,7 +29,7 @@ function authForms(av){
     <button type="button" class="linkbtn" data-av="in">Back to sign in</button></form>`;
   if(av==="reset")return `<form class="auth-form" data-form="reset" novalidate><h2 class="auth-h">Choose a password</h2><p class="auth-note">${S.rec&&S.rec.type==="signup"?"Your email is verified. Choose the password":"Choose a new password"} for your Safri account${S.rec&&S.rec.email?` <b>${esc(S.rec.email)}</b>`:""}.</p>${authField("a_p","password","New password","password","new-password","At least 8 characters")}${authField("a_c","confirm","Confirm new password","password","new-password","")}${err}${authSubmit("Save and sign in")}
     <button type="button" class="linkbtn" data-av="in">Back to sign in</button></form>`;
-  if(av==="sent")return `<div class="auth-msg" role="status"><h2 class="auth-h">Verify your email</h2><p>We sent a link to <b>${esc(S.ainfo||"your email")}</b>. Open it in this browser and click <b>Verify Email</b> to finish. It can take a few minutes; look in spam too.</p><button class="pri auth-go" type="button" data-av="in">Back to sign in</button></div>`;
+  if(av==="sent")return `<div class="auth-msg" role="status"><h2 class="auth-h">Verify your email</h2><p>We sent a link to <b>${esc(S.ainfo||"your email")}</b>. ${Platform.native?"Open it, click <b>Verify Email</b>, choose your password once more if asked, then sign in here.":"Open it in this browser and click <b>Verify Email</b> to finish."} It can take a few minutes; look in spam too.</p><button class="pri auth-go" type="button" data-av="in">Back to sign in</button></div>`;
   if(av==="sentreset")return `<div class="auth-msg" role="status"><h2 class="auth-h">Check your email</h2><p>If an account matches, we sent a link to choose a new password. It can take a few minutes; look in spam too.</p><button class="pri auth-go" type="button" data-av="in">Back to sign in</button></div>`;
   return "";
 }
@@ -40,7 +40,7 @@ function viewLogin(){
   const at=k=>k==="up"?"100%":"0%",from=at(authTabWas||av);authTabWas=main?av:"";
   const tabs=main?`<div class="auth-tabs" role="group" aria-label="Sign in or create an account"><i class="auth-lens" style="--x:${from}" data-prop="--x" data-to="${at(av)}" aria-hidden="true"></i><button type="button" data-av="in" aria-pressed="${av==="in"}">Sign in</button><button type="button" data-av="up" aria-pressed="${av==="up"}">Create account</button></div>`:"";
   const alt=!acc||main?`${acc?`<div class="or" aria-hidden="true"><span>or</span></div>`:""}<div class="auth-cta alt">
-      <button class="auth-google" data-act="signin" ${g&&!busy?"":"disabled"} ${busy?'aria-busy="true"':""}>${busy?'<span class="spin" aria-hidden="true"></span>Signing in…':G_ICON+"Sign in with Google"}</button>
+      ${Platform.google?`<button class="auth-google" data-act="signin" ${g&&!busy?"":"disabled"} ${busy?'aria-busy="true"':""}>${busy?'<span class="spin" aria-hidden="true"></span>Signing in…':G_ICON+"Sign in with Google"}</button>`:""}
       <button class="auth-local" data-act="local" ${busy?"disabled":""}>Continue without sign-in</button></div>`:"";
   return `<section class="auth"><div class="auth-in">
   <header class="auth-intro">
@@ -54,7 +54,7 @@ function viewLogin(){
     ${g?"":`<p class="auth-note">Setup needed: add your Google client ID in js/config.js (see README).</p>`}
     ${!acc||main?`<p class="auth-note legal">By continuing you agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p>`:""}
   </div>
-  ${AUTH_DEMO}
-  ${g?`<p class="auth-trust">${authIcon(SHIELD)}<span><b>Your records stay in your own Google Drive, never on our servers.</b> Safri can only see the sheet it creates.</span></p>`:""}
+  ${Platform.google?AUTH_DEMO:""}
+  ${!Platform.google?`<p class="auth-trust">${authIcon(SHIELD)}<span><b>Your records stay on your phone, never on our servers.</b> Download a backup from Account to keep a copy.</span></p>`:g?`<p class="auth-trust">${authIcon(SHIELD)}<span><b>Your records stay in your own Google Drive, never on our servers.</b> Safri can only see the sheet it creates.</span></p>`:""}
   </div></section>`;
 }

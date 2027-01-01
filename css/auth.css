@@ -97,7 +97,7 @@ html:has(.auth){background:var(--auth-base);color-scheme:dark;scrollbar-color:va
 .auth-msg p{overflow-wrap:anywhere}
 
 @media (max-width:959px){.auth{--text-display:1.75rem}}
-@media (max-width:359px){.auth-card{padding:16px}.auth-tabs button{padding:0}}
+@media (max-width:399px){.auth-card{padding:16px}.auth-tabs button{padding:0}}
 @media (min-width:480px){.auth-card{padding:32px}}
 /* Computers: the story and the form side by side, with level tops. The top gap does not depend on the form's height, so nothing jumps between Sign in and Create account */
 @media (min-width:960px){

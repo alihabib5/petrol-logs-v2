@@ -58,7 +58,7 @@ body.collapsed .pt-out{margin-left:0}
 
 /* Stat cards */
 .pt-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
-.pt-stat{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pt-stat{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
 .pt-stat .l{font-size:var(--text-caption);color:var(--mute);font-weight:600}
 .pt-stat b{font-size:var(--text-title);letter-spacing:-.01em}
 .pt-stat small{color:var(--mute);font-size:var(--text-caption)}
@@ -72,9 +72,9 @@ body.collapsed .pt-out{margin-left:0}
 .pt-tr:not(.pt-th):not(.pt-tf):hover{background:var(--bg)}
 .pt-tf{font-weight:700;background:var(--bg)}
 .pt-total{font-weight:700}
-.pt-wk{display:flex;flex-direction:column;gap:8px;min-width:0}
+.pt-wk{display:flex;flex-direction:column;gap:8px;min-width:0;overflow-wrap:anywhere}
 .pt-chips{display:flex;flex-wrap:wrap;gap:4px 8px}
-.chip{font-size:var(--text-caption);padding:4px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.chip{font-size:var(--text-caption);padding:4px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
 .pt-act{display:flex;gap:8px;justify-content:flex-end}
 .pt-act button{display:grid;place-items:center;width:48px;padding:0}
 .pt-vr{grid-template-columns:144px minmax(0,1fr) 88px 88px 128px 144px}
@@ -93,19 +93,16 @@ body.collapsed .pt-out{margin-left:0}
 .pt-pbtn{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .pt-sync{flex-basis:100%;color:var(--mute)}.pt-sync.bad{color:var(--err)}
 
-@container (max-width:460px){.pt-tr,.pt-vr{grid-template-columns:1fr}}
 @media (max-width:1080px){.pt-stats{grid-template-columns:repeat(2,1fr)}}
 /* the table switches to stacked rows by its own width (the sidebar takes part of the window) */
 .pt-table{container-type:inline-size}
-@container (max-width:880px){
-  .pt-th{display:none}
-  .pt-tr,.pt-vr{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px}
-  .pt-wk{grid-column:1/-1}
-  .pt-tr [data-l]{text-align:left}
-  .pt-tr [data-l]::before{content:attr(data-l) ": ";color:var(--mute);font-weight:500}
-  .pt-act{grid-column:1/-1;justify-content:flex-start}
-  .pt-tf span:empty{display:none}
+@container (max-width:880px){                                       /* Vehicles on the Account page */
+  .pt-vr{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px}
+  .pt-vr.pt-th{display:none}
+  .pt-vr [data-l]{text-align:left}
+  .pt-vr [data-l]::before{content:attr(data-l) ": ";color:var(--mute);font-weight:500}
 }
+@container (max-width:460px){.pt-vr{grid-template-columns:1fr}}
 @media (max-width:760px){
   .pt-form{padding:16px}
   .pt-stats{grid-template-columns:1fr 1fr}
@@ -119,7 +116,11 @@ body.collapsed .pt-out{margin-left:0}
   body.dash .app[data-view=svc] .pt-top>button,.rd-h .rd-add{display:none}   /* the bar's + now adds what the page is about */
   .app[data-view=svc] .pt-top{margin-bottom:16px}
 }
-@container (max-width:880px){                                       /* a service visit: date and total on one line, nothing wraps mid-amount */
+@container (max-width:1040px){                                      /* a service visit: date and total on one line, nothing wraps mid-amount. Wider than this, the work column has at least 200px */
+  .svc-t .pt-th,.svc-t .pt-tf span:empty{display:none}
+  .svc-t .pt-wk{grid-column:1/-1}
+  .svc-t [data-l]{text-align:left}
+  .svc-t [data-l]::before{content:attr(data-l) ": ";color:var(--mute);font-weight:500}
   .svc-t .pt-tr{grid-template-columns:1fr auto;row-gap:4px;padding:16px 16px}
   .svc-t .pt-tr:not(.pt-tf)>:nth-child(2){grid-row:2;grid-column:1;color:var(--mute);font-size:var(--text-caption)}
   .svc-t .pt-tr:not(.pt-tf)>.pt-total{grid-row:1;grid-column:2;font-size:var(--text-body)}
@@ -131,7 +132,7 @@ body.collapsed .pt-out{margin-left:0}
   .svc-t .pt-tf>:nth-child(4),.svc-t .pt-tf>:nth-child(5){display:none}
   .svc-t .pt-tf>.pt-total{grid-column:2}.svc-t .pt-tf>.pt-total::before{content:none}
 }
-.svc-t .num{white-space:nowrap}
+.svc-t .num:not(.chip){white-space:nowrap}
 .datebtn{white-space:nowrap}
 .svc-t .pt-total[data-l]{text-align:right}
 .more{width:100%;margin-top:16px}.pd-g .more{grid-column:1/-1}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="icon_ground">#133A37</color>
+    <!-- The page colour of css/tokens.css, so the screen does not flash white before the page is drawn -->
+    <color name="page">#F4F5F4</color>
+</resources>

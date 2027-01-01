@@ -1,0 +1,52 @@
+# Builds the iPhone app on GitHub's Mac, because Xcode does not run on Windows.
+# Result: Safri-unsigned.ipa. xtool signs it with your own Apple account and puts it on the iPhone (mobile/README.md).
+name: iphone
+on:
+  push:
+    branches: [android-app]
+    paths: [mobile/**, js/**, css/**, app.html, .github/workflows/iphone.yml]
+  pull_request:
+    paths: [mobile/**, js/**, css/**, app.html, .github/workflows/iphone.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run sync:ios
+      - name: Build for iPhone
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || { tail -60 build.log; grep -E 'error:' build.log | sort -u | head -9 | sed 's/^/::error::/'; exit 1; }
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          test -f Payload/App.app/PrivacyInfo.xcprivacy && test -f Payload/App.app/public/index.html
+          zip -qry Safri-unsigned.ipa Payload
+      - name: Open it in the simulator
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath build-sim build > sim.log 2>&1 || { tail -60 sim.log; grep -E 'error:' sim.log | sort -u | head -9 | sed 's/^/::error::/'; exit 1; }
+          phone=$(xcrun simctl list devices available | grep -m1 iPhone | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl bootstatus "$phone" -b
+          xcrun simctl install "$phone" build-sim/Build/Products/Release-iphonesimulator/App.app
+          xcrun simctl launch "$phone" app.vercel.safri
+          sleep 15
+          xcrun simctl io "$phone" screenshot first-screen.png
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: ${{ !cancelled() }}
+        with:
+          name: Safri-iphone
+          path: |
+            mobile/Safri-unsigned.ipa
+            mobile/first-screen.png
+          retention-days: 7

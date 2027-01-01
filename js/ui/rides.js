@@ -31,7 +31,7 @@ const RIDE_DO={
       await RideService.remove(id);
       toast("Ride deleted",{label:"Undo",run:async()=>{await RideService.restore(r);render()}});
       await rowLeaves(row);
-    }catch(e){alert(e.message)}
+    }catch(e){oops(e.message,()=>RIDE_DO.del(id))}
     render();
   },
   save:async(id,btn)=>{

@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
-const code = readFileSync(new URL("../js/core/account.js", import.meta.url), "utf8") + ";Account";
+const read = (f) => readFileSync(new URL("../js/core/" + f, import.meta.url), "utf8");
+const code = read("platform.js") + read("account.js") + ";Account";
 let calls, passwordReply, verifyOk;
 
 /* one browser: its own storage */

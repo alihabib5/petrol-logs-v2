@@ -5,7 +5,7 @@ import {readFileSync,readdirSync} from "node:fs";
 
 const read=f=>readFileSync(new URL("../"+f,import.meta.url),"utf8").replace(/\/\*[\s\S]*?\*\//g,"");
 const list=(d,x)=>readdirSync(new URL("../"+d,import.meta.url)).filter(f=>f.endsWith(x)).map(f=>d+"/"+f);
-const css=list("css",".css"),pages=["index.html","app.html","privacy.html","terms.html","changelog.html"],js=[...list("js/ui",".js"),...list("js/ui/views",".js")];
+const css=list("css",".css"),pages=["index.html","app.html","privacy.html","terms.html","changelog.html","404.html"],js=[...list("js/ui",".js"),...list("js/ui/views",".js")];
 const scale=read("css/scale.css");
 /* every "prop:value" in the stylesheets, the pages' <style> blocks and style="" attributes */
 const styles=[...css.map(f=>[f,read(f)]),...pages.map(f=>[f,[...read(f).matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m=>m[1]).join("\n")]),

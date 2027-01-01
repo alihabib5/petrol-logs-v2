@@ -28,7 +28,7 @@ Data lives in the owner's own Google Drive (a "Safri" Google Sheet), not on a co
 - Reports per month and vehicle; PDF, Excel, CSV.
 - Tabs: Home, Log, Service, Reports, Vehicles, Users/Account. Bottom tabs on phones, a sidebar on screens 900px and wider.
 - Stack: plain HTML, CSS and JavaScript, no build step, hosted on Vercel; Google sign-in with the `drive.file` scope only.
-- Currency is a display label; amounts are in rupees ("Rs") throughout.
+- Amounts are in rupees ("Rs") throughout; there is no currency setting.
 
 ## Brand Commitments
 - The name **Safri** is fixed.

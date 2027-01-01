@@ -9,7 +9,7 @@ function viewAccount(){
   return subTop("Account",true)+`<div class="card"><div class="row" style="padding-top:0"><div style="display:flex;gap:16px;align-items:center">${u.picture?`<img src="${esc(u.picture)}" alt="" width="44" height="44" style="border-radius:50%" referrerpolicy="no-referrer">`:""}<div><div class="t">${g?esc(u.name||(a?"Safri account":"Google account")):"Offline mode"}</div><div class="s">${a?esc(u.email||""):g?esc(u.email||""):"Not signed in"}</div></div></div><span class="pill ${sy?"":"na"}">${sy?"Google Sheet":"This device only"}</span></div>
   <div class="btns">${sy&&Gs.id?`<a class="lnk" href="https://docs.google.com/spreadsheets/d/${Gs.id}" target="_blank" rel="noopener">Open my Google Sheet</a>`:""}<button class="ghost" data-act="signout">${g?"Sign out":"Back to sign-in"}</button></div>
   ${sy&&Gs.id?inlineSync():`<div class="err" style="color:var(--mute)">${esc(S.sync||"")}</div>`}</div>
-  ${a?connectCard():""}
+  ${a&&Platform.google?connectCard():""}
   ${vehicles}${manage}
   ${g&&Account.ok()?`<h2>Service emails</h2><div class="card"><div class="sw" style="margin-top:0"><label id="mail_l" for="mail">Email me when a service is due</label><input id="mail" type="checkbox" role="switch" aria-labelledby="mail_l" ${Prefs.d.mail!==false?"checked":""}></div>
   <div class="s" style="color:var(--mute);font-size:var(--text-caption);margin-top:8px">Sent to ${esc(u.email||"your address")} when a fuel log saved on this device reaches the service km.</div></div>`:""}
@@ -17,9 +17,18 @@ function viewAccount(){
   <div class="btns"><button class="ghost" data-act="backup">Download backup</button><button class="ghost" data-act="restorepick">Restore from backup</button></div><input id="rs_f" type="file" accept=".json,application/json" hidden aria-label="Choose a Safri backup file"></div>
   <h2>About</h2><div class="card"><a class="row lnkrow" href="privacy.html"><span class="t">Privacy Policy</span><span class="s" aria-hidden="true">›</span></a><a class="row lnkrow" href="terms.html"><span class="t">Terms of Service</span><span class="s" aria-hidden="true">›</span></a></div>
   <h2>Appearance</h2><div class="card"><label style="margin-top:0">Theme</label>
-  <div class="seg" role="group" aria-label="Theme">${[["system","System"],["light","Light"],["dark","Dark"]].map(([k,l])=>`<button data-theme="${k}" aria-pressed="${th===k}">${l}</button>`).join("")}</div>
-  <label for="cur">Currency</label><select id="cur">${CURRENCIES.map(c=>`<option value="${c[0]}" ${Prefs.d.cur===c[0]?"selected":""}>${c[0]} (${c[1]}) · ${c[2]}</option>`).join("")}</select>
-  <div class="s" style="color:var(--mute);font-size:var(--text-caption);margin-top:8px">Currency is a display label only. Amounts are not converted.</div></div>`;
+  <div class="seg" role="group" aria-label="Theme">${[["system","System"],["light","Light"],["dark","Dark"]].map(([k,l])=>`<button data-theme="${k}" aria-pressed="${th===k}">${l}</button>`).join("")}</div></div>
+  ${g&&Account.ok()?`<h2>Delete account</h2><div class="card"><p class="s" style="margin:0 0 16px;color:var(--mute);font-size:var(--text-caption)">Removes your sign-in from Safri. Your Google Sheet stays in your own Drive.</p>
+  <div class="btns"><button class="ghost danger" data-act="delacct">Delete account</button></div></div>`:""}`;
+}
+/* Asks before deleting. Without a sheet the records exist only here, so they are lost: say it, and offer the backup first */
+function deleteAccountHTML(){
+  const sy=Auth.synced(),n=DB.v.length;
+  return `<h1>Delete your account?</h1><p>Your Safri sign-in and reminder records are deleted now. This cannot be undone.</p>
+  <p>${sy?"Your records stay in the <b>Safri</b> sheet in your own Google Drive. Delete the sheet there if you want. The copy on this device is removed.":n?"<b>Your records are only on this device and will be deleted too.</b> Download a backup first if you want to keep them.":"Nothing else is stored."}</p>
+  ${!sy&&n?`<div class="btns"><button class="ghost" data-act="backup">Download backup</button></div>`:""}
+  <div class="err" id="ferr" role="alert"></div>
+  <div class="two sh-b"><button class="ghost" data-act="close">Keep account</button><button class="ghost danger" data-act="delacctgo">Delete account</button></div>`;
 }
 
 /* Account users: the Google Sheet connection */

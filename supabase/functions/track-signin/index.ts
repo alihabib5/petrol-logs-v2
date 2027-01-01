@@ -5,10 +5,11 @@
 // Deploy with JWT verification off (the caller is a Google user, not a Supabase user): see supabase/config.toml.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const GOOGLE_CLIENT_ID = Deno.env.get("GOOGLE_CLIENT_ID") ??
-  "488491697813-03g8gh1it1bdp66rq0ek5934u8go112h.apps.googleusercontent.com";
+// The website's client, then the Android and iPhone apps' (same list as GOOGLE_CLIENT_IDS in api/_shared.mjs). https://localhost and capacitor://localhost below are the phone apps.
+const GOOGLE_CLIENT_IDS = (Deno.env.get("GOOGLE_CLIENT_ID") ??
+  "488491697813-03g8gh1it1bdp66rq0ek5934u8go112h.apps.googleusercontent.com,488491697813-peivneo15tt0ko60m065ahik9ksnjejo.apps.googleusercontent.com,488491697813-2b5pbf3ovm08ka8qbltstv2j51ni0i6e.apps.googleusercontent.com").split(",").map((s) => s.trim());
 const ALLOWED_ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ??
-  "https://safri.vercel.app,https://petrol-logs.vercel.app,http://localhost:8000").split(",").map((s) => s.trim());
+  "https://safri.vercel.app,https://petrol-logs.vercel.app,http://localhost:8000,https://localhost,capacitor://localhost").split(",").map((s) => s.trim());
 
 function cors(origin: string | null): Record<string, string> {
   return {
@@ -39,7 +40,7 @@ Deno.serve(async (req) => {
   const info = await fetch("https://oauth2.googleapis.com/tokeninfo?access_token=" + encodeURIComponent(token));
   if (!info.ok) return json({ error: "Google did not accept the token" }, 401);
   const ti = await info.json();
-  if (ti.aud !== GOOGLE_CLIENT_ID && ti.azp !== GOOGLE_CLIENT_ID) return json({ error: "Token was issued to another app" }, 401);
+  if (!GOOGLE_CLIENT_IDS.includes(ti.aud) && !GOOGLE_CLIENT_IDS.includes(ti.azp)) return json({ error: "Token was issued to another app" }, 401);
   if (!ti.sub) return json({ error: "Token has no account id" }, 401);
 
   // 2. Who is it? (name and picture come from the profile scope)

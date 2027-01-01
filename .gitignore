@@ -13,3 +13,10 @@ safri-hail/
 
 # Packages for /api (installed by Vercel)
 node_modules/
+
+# Android app: generated web files and anything that can sign a release
+mobile/www/
+mobile/dist/
+*.jks
+*.keystore
+keystore.properties

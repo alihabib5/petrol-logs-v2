@@ -31,7 +31,7 @@ export function setEnv(port) {
 }
 
 export function fakeSupabase() {
-  const db = { users: {}, claimed: new Set(), limit: "ok", reminderLimit: false, calls: [], failAdmin: false, codes: 0 };
+  const db = { users: {}, claimed: new Set(), limit: "ok", reminderLimit: false, calls: [], failAdmin: false, codes: 0, deleted: [], failDelete: "", gone: false };
   const reply = (body, status = 200) => Response.json(body, { status });
   const link = (b) => {
     if (db.failAdmin) return reply({ msg: "boom" }, 500);
@@ -48,7 +48,7 @@ export function fakeSupabase() {
     if (u.includes("tokeninfo")) return reply({ aud: u.endsWith("bad") ? "other" : GOOGLE_CLIENT_ID, sub: "9", email: "g@example.com", email_verified: "true" });
     if (u.endsWith("/rpc/claim_auth_email")) return reply(db.limit);
     if (u.endsWith("/admin/generate_link")) return link(body);
-    if (u.includes("/admin/users/")) {
+    if (u.includes("/admin/users/") && o.method !== "DELETE") {
       if (db.failPassword) return reply({ msg: "boom" }, 500);
       const user = Object.values(db.users).find((x) => u.endsWith(encodeURIComponent(x.id)));
       Object.assign(user, { password: body.password, code: null });   // like Supabase: a new password cancels the code
@@ -64,6 +64,11 @@ export function fakeSupabase() {
       const fresh = body.p_hashes.filter((x) => !db.claimed.has(x));
       fresh.forEach((x) => db.claimed.add(x));
       return reply(fresh);
+    }
+    if (o.method === "DELETE" && !u.includes("item_hash") && /\/admin\/users\/|user_key=eq|google_sub=eq/.test(u)) {
+      if (db.failDelete && u.includes(db.failDelete)) return reply({ msg: "secret detail" }, 500);
+      db.deleted.push(decodeURIComponent(u.replace(/^https:\/\/[^/]+/, "")));
+      return db.gone && u.includes("/admin/users/") ? reply({ msg: "not found" }, 404) : new Response(null, { status: 204 });
     }
     if (o.method === "DELETE") {
       decodeURIComponent(u).match(/in\.\((.*)\)/)[1].split(",").forEach((x) => db.claimed.delete(x));

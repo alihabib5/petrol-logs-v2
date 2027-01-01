@@ -11,12 +11,12 @@ function openQuickAdd(){
   Account.dropOldSignup();
   const link=Account.readHash();                                    /* an email link: Verify Email (new account) or forgotten password */
   const who=(kv.get({account:"petrol-acct",google:"petrol-user"}[localStorage.getItem("petrol-mode")])||{}),now=who.email||who.user&&who.user.email;
-  if(link&&(!now||confirm("You are signed in as "+now+". Open this email link and leave that account?"))){
+  if(link&&(!now||await ask({title:"Open this email link?",text:"You are signed in as "+now+". Opening the link leaves that account.",yes:"Open the link",no:"Stay signed in"}))){
     try{
       if(await Account.followLink(link)){await afterAccountSignIn();return}
       Auth.mode=null;S.av="reset";render();return;
     }
-    catch(e){S.sync=e.message;if(now)alert(e.message)}              /* signed in: there is no sign-in screen to show it on */
+    catch(e){S.sync=e.message;if(now)oops(e.message)}               /* signed in: there is no sign-in screen to show it on */
   }
   const m=localStorage.getItem("petrol-mode");
   if(m==="local"){Auth.mode="local";DB.load();await refresh();openQuickAdd()}

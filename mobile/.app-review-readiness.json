@@ -1,0 +1,17 @@
+{
+  "build": "3.3.0 (1)",
+  "checked_on": "2027-01-01",
+  "enforce": true,
+  "checks": {
+    "demo_account": "todo",
+    "live_backend": "todo",
+    "review_notes": "pass",
+    "screenshots_match_build": "todo",
+    "account_deletion_device_test": "todo",
+    "privacy_labels_match_runtime": "todo",
+    "iap_reachable_by_reviewer": "n/a"
+  },
+  "notes": {
+    "iap_reachable_by_reviewer": "Safri sells nothing."
+  }
+}

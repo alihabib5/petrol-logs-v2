@@ -77,7 +77,7 @@ label{display:block;font-size:var(--text-caption);color:var(--ink);margin:16px 0
 .sw input:checked{background:var(--acc)}
 .sw input::before{content:"";position:absolute;inset:-8px}
 .sw input::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
-.sw input:checked::after{left:32px}
+.sw input:checked::after{transform:translateX(24px)}
 .err{color:var(--err);min-height:24px;margin-top:8px}
 .nw{white-space:nowrap}
 .ico{width:16px;height:16px;vertical-align:-3px;margin-right:8px}
@@ -225,7 +225,7 @@ input[type=file]{width:100%;padding:8px;border:1px dashed var(--edge);border-rad
 .si-e input{width:96px;min-height:48px;padding:8px 8px;text-align:right}
 .si-eh{flex-basis:100%;font-size:var(--text-caption)}.si-eh:empty{display:none}
 /* Parts due (service intervals) */
-.pd-r{padding:16px 0;border-bottom:1px solid var(--line)}.pd-r:first-child{padding-top:0}.pd-r:last-child{border-bottom:0;padding-bottom:0}
+.pd-r{padding:16px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.pd-r:first-child{padding-top:0}.pd-r:last-child{border-bottom:0;padding-bottom:0}
 .pd-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .pd-st{font-size:var(--text-caption);font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:4px 8px;border-radius:99px}
 .pd-st.bad{background:var(--err-soft);color:var(--err)}.pd-st.soon{background:var(--warn-soft);color:var(--warn)}.pd-st.good{background:var(--ok-soft);color:var(--ok)}
